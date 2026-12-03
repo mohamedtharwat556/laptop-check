@@ -30,7 +30,10 @@ $r = [ordered]@{
 }
 $json = $r | ConvertTo-Json -Depth 5 -Compress
 Set-Clipboard -Value $json
-$path = Join-Path ([Environment]::GetFolderPath('Desktop')) 'laptop-check-result.txt'
+$dir = [Environment]::GetFolderPath('Desktop')
+if (-not $dir -or -not (Test-Path $dir)) { $dir = $env:USERPROFILE }
+if (-not $dir -or -not (Test-Path $dir)) { $dir = $env:TEMP }
+$path = Join-Path $dir 'laptop-check-result.txt'
 $json | Out-File -FilePath $path -Encoding utf8
 Write-Host ''
 Write-Host "Model : $($r.maker) $($r.model)"
@@ -41,5 +44,5 @@ Write-Host "GPU   : $($r.gpus -join ' | ')"
 foreach ($d in $r.disks) { Write-Host "Disk  : $($d.name) $($d.sizeGB)GB $($d.type) health=$($d.health)" }
 if ($batHealth) { Write-Host "Battery health: $batHealth %" }
 Write-Host ''
-Write-Host 'Result copied to clipboard and saved on Desktop (laptop-check-result.txt).'
+Write-Host "Result copied to clipboard and saved as: $path"
 Write-Host 'Go back to the page and paste it (Ctrl+V).'
