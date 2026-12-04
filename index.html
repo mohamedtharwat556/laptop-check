@@ -160,7 +160,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 }
 @media print{
  @page{margin:14mm}
- .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint{display:none!important}
+ .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard{display:none!important}
  .shell{display:block;padding:0;max-width:none}
  main{padding:0}
  .panel{display:none!important}
@@ -306,6 +306,10 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <div class="fld" style="grid-template-columns:1fr;margin-top:10px"><textarea id="notes" style="direction:rtl;text-align:right;font-family:inherit;font-size:14px;min-height:70px" placeholder="ملاحظات"></textarea></div>
 <div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" id="pr">طباعة / PDF</button></div>
 <div class="note" id="cpn"></div></div>
+<div class="card" id="sigcard"><h3>توقيع العميل / البائع</h3>
+<p class="note">اختياري. وقّع بالإصبع على الموبايل أو بالماوس، والتوقيع بيظهر في التقرير وفي الـ PDF المطبوع.</p>
+<canvas id="sig" width="640" height="200" style="display:block;width:100%;max-width:520px;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;touch-action:none;cursor:crosshair"></canvas>
+<div class="row noprint"><button class="sec" id="sigclear">مسح التوقيع</button><span class="note" id="sign"></span></div></div>
 <div class="nav"><button class="sec" data-go="4">السابق</button><button class="acc" data-go="6">التالي: نصائح</button><button class="acc" id="newchk">فحص جديد</button></div>
 </section>
 
@@ -752,10 +756,24 @@ function drawRep(){
   $('rep').innerHTML=reportLines().map(([k,v])=>{
     let c='';if(v==='سليم')c='ok';else if(v==='عيب')c='bad';
     return `<tr><td>${esc(k)}</td><td>${c?`<span class="pill ${c}">${esc(v)}</span>`:esc(v)}</td></tr>`}).join('')+
-    Object.keys(XP).map(k=>`<tr><td>صورة: ${esc(k)}</td><td><img src="${XP[k]}" style="max-width:220px;border-radius:6px;border:2px solid #15171a"></td></tr>`).join('');
+    Object.keys(XP).map(k=>`<tr><td>صورة: ${esc(k)}</td><td><img src="${XP[k]}" style="max-width:220px;border-radius:6px;border:2px solid #15171a"></td></tr>`).join('')+
+    (SIG?`<tr><td>توقيع العميل</td><td><img src="${SIG}" style="max-width:220px;border:1px solid #bbb;border-radius:4px"></td></tr>`:'');
   progress();
 }
 ['who','price','notes'].forEach(i=>$(i).addEventListener('input',drawRep));
+
+/* ---------- signature pad ---------- */
+let SIG=null;
+(function(){
+  const cv=$('sig');if(!cv)return;const ctx=cv.getContext('2d');
+  let drawing=false,last=null;
+  ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#15171a';
+  function pos(e){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return{x:0,y:0};return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
+  cv.addEventListener('pointerdown',e=>{drawing=true;last=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;e.preventDefault()});
+  ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{if(!drawing)return;drawing=false;SIG=cv.toDataURL('image/png');$('sign').textContent='التوقيع اتسجل.';drawRep()}));
+  $('sigclear').onclick=()=>{ctx.clearRect(0,0,cv.width,cv.height);SIG=null;$('sign').textContent='';drawRep()};
+})();
 function progress(){
   const done=TESTS.filter(k=>T[k]).length+EXT.filter(k=>X[k]).length+(S.cpu&&S.ramGB?1:0);
   const tot=TESTS.length+EXT.length+1;
