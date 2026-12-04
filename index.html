@@ -160,7 +160,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <li><b>الخارجي والتقرير:</b> صوّر كل جزء من برا (وممكن الذكاء الاصطناعي يراجع الصورة)، والتقرير بيتحسب لوحده وتقدر تحفظه في لينك أو تطبعه PDF.</li>
 </ol>
 <div class="row noprint"><a class="btn sec" href="run-check.bat" download>تحميل run-check.bat</a><a class="btn sec" href="laptop-check.ps1" download>تحميل laptop-check.ps1</a></div>
-<p class="note" style="margin-bottom:0">محتاج نت في التحليل بالذكاء الاصطناعي بس. باقي الصفحة كلها بتشتغل من غير نت.</p></div>
+<p class="note" style="margin-bottom:0">محتاج نت في التحليل بالذكاء الاصطناعي بس. باقي الصفحة كلها بتشتغل من غير نت.<br>بياناتك ونتايجك بتتحفظ تلقائيًا على جهازك، فلو قفلت الصفحة وفتحتها تاني تكمّل من مكانك (الصور مش بتتحفظ).</p></div>
 <div class="card">
 <div class="fld"><label>اسم العميل / رقم الفحص</label><input type="text" id="who" placeholder="اختياري"></div>
 <div class="fld"><label>الموديل (مكتوب)</label><input type="text" id="mdl" class="ltr" placeholder="HP EliteBook 840 G5"></div>
@@ -268,12 +268,14 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 const $=id=>document.getElementById(id);
 const API='https://obzqenhfsidayhnvffyk.supabase.co/functions/v1/laptop-ai';
 const S={},T={},auto={};
+var curStep=1,restoredStep=1;
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
 /* ---------- steps ---------- */
 const STEPS=['البيانات','المواصفات','الاختبارات','الخارجي','التقرير'];
 $('steps').innerHTML=STEPS.map((s,i)=>`<button data-go="${i+1}"><span class="n">${i+1}</span>${s}</button>`).join('');
 function go(n){
+  curStep=n;if(typeof saveDraft==='function')saveDraft();
   document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('on',i+1==n));
   document.querySelectorAll('#steps button').forEach((b,i)=>b.classList.toggle('on',i+1==n));
   scrollTo({top:0});if(n==5)drawRep();
@@ -482,7 +484,7 @@ up();
 /* ---------- external checklist ---------- */
 const EXT=['الغطا الخلفي (الظهر)','الشاشة من برا (إطار وزجاج)','سطح الكيبورد والتاتش باد','المفصلات (افتح واقفل)','المنافذ (USB, HDMI, شاحن, سماعة)','القاعدة من تحت (الفتحات والمسامير)','الجوانب والزوايا','الشاحن والكابل','ملصقات وبيانات الجهاز (سيريال)'];
 $('ext').innerHTML=EXT.map((n,i)=>`<div class="xi"><h3>${n}</h3><div>
-<input type="file" accept="image/*" data-p="${i}"><div data-th="${i}"></div>
+<input type="file" accept="image/*" capture="environment" data-p="${i}"><div data-th="${i}"></div>
 <div class="airow" data-air="${i}" style="display:none"><button class="sec aib" type="button" data-aib="${i}">حلّل الصورة بالذكاء الاصطناعي</button><div class="note aist" data-ais="${i}"></div></div>
 <input type="text" data-xn="${i}" placeholder="وصف العيب (اختياري)" style="margin-top:8px">
 <div class="seg" data-x="${n}"><label class="ok"><input type="radio" name="x${i}"><span>سليم</span></label><label class="bad"><input type="radio" name="x${i}"><span>فيه عيب</span></label><label class="na"><input type="radio" name="x${i}"><span>لم يُفحص</span></label></div></div></div>`).join('');
@@ -528,6 +530,30 @@ document.addEventListener('click',async e=>{
   }
   b.disabled=false;b.textContent=old;
 });
+
+/* ---------- autosave on this device ---------- */
+const AS='laptop-check-draft-v1';
+let asTimer=null;
+function collectChecks(){const o={};document.querySelectorAll('input[type=radio]:checked').forEach(r=>{o[r.name]=Array.prototype.indexOf.call(document.getElementsByName(r.name),r)});return o}
+function saveDraft(){
+  clearTimeout(asTimer);
+  asTimer=setTimeout(()=>{try{
+    localStorage.setItem(AS,JSON.stringify({who:$('who').value,mdl:$('mdl').value,price:$('price').value,notes:$('notes').value,S,T,X,XN,checks:collectChecks(),step:curStep,at:Date.now()}))
+  }catch(e){}},350);
+}
+function clearDraft(){try{localStorage.removeItem(AS)}catch(e){}}
+function restoreDraft(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(AS)||'null')}catch(e){}
+  if(!d||!d.at)return false;
+  if(Date.now()-d.at>7*864e5){clearDraft();return false}
+  $('who').value=d.who||'';$('mdl').value=d.mdl||'';$('price').value=d.price||'';$('notes').value=d.notes||'';
+  Object.assign(S,d.S||{});Object.assign(T,d.T||{});Object.assign(X,d.X||{});Object.assign(XN,d.XN||{});
+  Object.keys(XN).forEach(part=>{const i=EXT.indexOf(part);const el=document.querySelector(`[data-xn="${i}"]`);if(i>=0&&el)el.value=XN[part]});
+  Object.entries(d.checks||{}).forEach(([n,i])=>{const r=document.getElementsByName(n)[i];if(r&&!r.checked){r.checked=true;if(r.onchange)r.onchange()}});
+  restoredStep=d.step||1;
+  drawSpecs();drawKb();
+  return true;
+}
 
 /* ---------- analysis ---------- */
 const TESTS=['شاشة','كيبورد','كاميرا','ميكروفون','سماعات','تاتش باد','بطارية'];
@@ -577,6 +603,7 @@ function reportLines(){
   return L;
 }
 function drawRep(){
+  saveDraft();
   drawAna();
   $('rep').innerHTML=reportLines().map(([k,v])=>{
     let c='';if(v==='سليم')c='ok';else if(v==='عيب')c='bad';
@@ -607,7 +634,7 @@ $('cp').onclick=async()=>{
 
 /* ---------- AI + save ---------- */
 $('aib').onclick=async()=>{
-  const b=$('aib');b.disabled=true;b.textContent='بيحلل...';$('aiout').className='ai note';$('aiout').textContent='ثواني...';
+  const b=$('aib');b.disabled=true;b.textContent='بيحلل...';$('aiout').className='ai note';$('aiout').textContent='بيحلل التقرير، ممكن ياخد لحد دقيقة...';
   try{
     const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({label:$('incname').checked?($('who').value||'').trim():'',report:shareText()})});
     const d=await r.json();
@@ -634,9 +661,11 @@ async function loadShared(id){
     document.querySelector('#p5 .lead').textContent=(d.label?d.label+' - ':'')+new Date(d.created_at).toLocaleString('ar-EG');
   }catch(e){$('rep').innerHTML='<tr><td>التقرير مش موجود.</td></tr>'}
 }
-$('newchk').onclick=()=>{if(confirm('هتبدأ فحص جديد وكل اللي كتبته وصورته هيتمسح. متأكد؟'))location.href=location.pathname};
+$('newchk').onclick=()=>{if(confirm('هتبدأ فحص جديد وكل اللي كتبته وصورته هيتمسح. متأكد؟')){clearDraft();location.href=location.pathname}};
 initAuto();drawKb();drawSpecs();go(1);
-const sp=new URLSearchParams(location.search).get('r');if(sp)loadShared(sp);
+const sp=new URLSearchParams(location.search).get('r');
+if(sp)loadShared(sp);
+else if(restoreDraft()){go(restoredStep);drawRep();$('cpn').textContent='رجّعت لك شغل محفوظ على الجهاز من آخر مرة.'}
 </script>
 </body>
 </html>
