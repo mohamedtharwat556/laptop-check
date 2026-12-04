@@ -136,7 +136,26 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
  .xi{grid-template-columns:1fr}
  .score .num{font-size:34px;min-width:74px}
 }
-@media print{.top,.rail,.nav,button,.btn,textarea,.noprint{display:none!important}.shell{display:block}.panel{display:block!important}body{background:#fff}.card,.test,.score,.ab{border-color:#bbb}}
+@media print{
+ @page{margin:14mm}
+ .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint{display:none!important}
+ .shell{display:block;padding:0;max-width:none}
+ main{padding:0}
+ .panel{display:none!important}
+ #p5{display:block!important}
+ body{background:#fff}
+ .card,.test,.score,.ab,.xi{border-color:#bbb;box-shadow:none}
+ .printhdr{display:flex!important;justify-content:space-between;font-size:12px;color:#444;border-bottom:1px solid #999;padding-bottom:6px;margin-bottom:10px}
+ #p5 h2{font-size:20px;margin-top:0}
+ #p5 h2::before{display:none}
+ #rep td{padding:5px 2px;font-size:12px}
+ #rep img{max-width:150px!important;max-height:110px}
+ .score .num{font-size:34px}
+ .ai{font-size:12px;line-height:1.7}
+ #p5 .lead{display:none}
+ #aiout.note{display:none!important}
+ #aicard:has(#aiout.note){display:none!important}
+}
 </style>
 </head>
 <body>
@@ -246,6 +265,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 
 <!-- 5 -->
 <section class="panel" id="p5">
+<div class="printhdr"><b>فحص.اللاب</b> — تقرير فحص لابتوب مستعمل<span id="pdate"></span></div>
 <h2>التقرير</h2>
 <p class="lead">تقييم محسوب من النتايج، وتحليل بالذكاء الاصطناعي بنقرة.</p>
 <div id="ana"></div>
@@ -255,7 +275,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <div class="row noprint"><button class="acc" id="aib">حلل واحفظ التقرير</button><span id="lnk" class="ltr"></span></div></div>
 <div class="card"><h3>تفاصيل التقرير</h3><table id="rep"></table>
 <div class="fld" style="grid-template-columns:1fr;margin-top:10px"><textarea id="notes" style="direction:rtl;text-align:right;font-family:inherit;font-size:14px;min-height:70px" placeholder="ملاحظات"></textarea></div>
-<div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" onclick="window.print()">طباعة / PDF</button></div>
+<div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" onclick="window.print()">طباعة / PDF</button></div>
 <div class="note" id="cpn"></div></div>
 <div class="nav"><button class="sec" data-go="4">السابق</button><button class="acc" id="newchk">فحص جديد</button></div>
 </section>
@@ -627,6 +647,12 @@ function shareText(){
   const inc=$('incname').checked;
   return reportLines().filter(([k])=>k!=='السعر المطلوب'&&(inc||k!=='العميل / رقم الفحص')).map(([k,v])=>k+': '+(k==='السيريال'?maskSerial(v):v)).join('\n');
 }
+$('pdate').textContent=' — '+new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+$('wa').onclick=()=>{
+  const a=analyze();
+  const t='تقرير فحص لابتوب ('+new Date().toLocaleDateString('ar-EG')+')\nالتقييم: '+a.score+'/100 - '+a.verdict+'\n\n'+shareText();
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+};
 $('cp').onclick=async()=>{
   try{await navigator.clipboard.writeText(plain());$('cpn').textContent='اتنسخ.'}catch(e){
     const ta=document.createElement('textarea');ta.value=plain();document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();$('cpn').textContent='اتنسخ.'}
@@ -634,6 +660,8 @@ $('cp').onclick=async()=>{
 
 /* ---------- AI + save ---------- */
 $('aib').onclick=async()=>{
+  const filled=(S.cpu&&S.ramGB)||TESTS.filter(k=>T[k]).length>=3||EXT.filter(k=>X[k]).length>=2;
+  if(!filled){$('aiout').className='ai note';$('aiout').textContent='لسه مفيش بيانات كفاية. املأ المواصفات أو نتايج 3 اختبارات على الأقل، وبعدها احفظ التقرير.';return}
   const b=$('aib');b.disabled=true;b.textContent='بيحلل...';$('aiout').className='ai note';$('aiout').textContent='بيحلل التقرير، ممكن ياخد لحد دقيقة...';
   try{
     const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({label:$('incname').checked?($('who').value||'').trim():'',report:shareText()})});
