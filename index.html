@@ -242,6 +242,7 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <div class="fld" style="grid-template-columns:1fr;margin:0 0 8px"><input type="text" id="recq" placeholder="دوّر بالموديل أو آخر أرقام السيريال"></div>
 <div class="note" id="recstats" style="margin-bottom:6px"></div>
 <select id="recfilt" class="noprint" style="font-family:inherit;margin-bottom:6px;margin-inline-end:6px"><option value="">كل الحالات</option><option>اتفحص</option><option>اتصلح</option><option>اتباع</option><option>مرتجع</option></select>
+<select id="recper" class="noprint" style="font-family:inherit;margin-bottom:6px;margin-inline-end:6px"><option value="">كل الفترة</option><option value="7">آخر 7 أيام</option><option value="m">الشهر ده</option></select>
 <select id="recsort" class="noprint" style="font-family:inherit;margin-bottom:6px"><option value="new">الأحدث أولاً</option><option value="hi">الأعلى تقييماً</option><option value="lo">الأقل تقييماً</option></select>
 <table id="rec"></table>
 <p class="note" style="margin-bottom:0">السجل محفوظ على الجهاز ده بس (مش على السيرفر)، عشان ترجع لأي تقرير حفظته من غير ما تدور على اللينك.</p>
@@ -1038,6 +1039,7 @@ function drawRecs(){
   w.style.display='';
   const q=(($('recq')||{}).value||'').trim().toLowerCase();
   {const ff=(($('recfilt')||{}).value)||'';if(ff)a=a.filter(r=>(r.status||'اتفحص')===ff)}
+  {const pv=(($('recper')||{}).value)||'';if(pv){const nd=new Date();if(pv==='7'){const lim=Date.now()-7*864e5;a=a.filter(r=>(r.at||0)>=lim)}else if(pv==='m'){a=a.filter(r=>{const d=new Date(r.at||0);return d.getMonth()===nd.getMonth()&&d.getFullYear()===nd.getFullYear()})}}}
   if(q)a=a.filter(r=>((r.model||'')+' '+(r.sn||'')+' '+(r.verdict||'')).toLowerCase().indexOf(q)>=0);
   if(!a.length){$('rec').innerHTML='<tr><td>مفيش نتايج مطابقة.</td></tr>';return}
   const all=recs();const sc=all.filter(r=>r.score!=null).map(r=>r.score);const avg=sc.length?Math.round(sc.reduce((x,y)=>x+y,0)/sc.length):0;const cnt={};all.forEach(r=>{const k=r.status||'اتفحص';cnt[k]=(cnt[k]||0)+1});
@@ -1059,6 +1061,7 @@ function setRecStatus(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===i
 if($('recq'))$('recq').addEventListener('input',drawRecs);
 if($('recsort'))$('recsort').addEventListener('change',drawRecs);
 if($('recfilt'))$('recfilt').addEventListener('change',drawRecs);
+if($('recper'))$('recper').addEventListener('change',drawRecs);
 $('en').addEventListener('change',drawRep);
 $('recclear').onclick=()=>{if(confirm('هتمسح قائمة التقارير المحفوظة على الجهاز ده. التقارير نفسها مش هتتمسح من اللينكات. متأكد؟')){try{localStorage.removeItem(RK)}catch(e){}drawRecs()}};
 $('wa').onclick=()=>{
@@ -1236,9 +1239,9 @@ function today(){return new Date().toISOString().slice(0,10)}
 if($('recexp'))$('recexp').onclick=function(){
   const a=recs().slice().sort(function(x,y){return (y.at||0)-(x.at||0)});
   if(!a.length){$('recmsg').textContent='مفيش تقارير محفوظة تتصدّر لسه.';return}
-  const rows=[['التاريخ','الموديل','آخر 4 من السيريال','التقييم','الحكم','الحالة','لينك التقرير']];
+  const rows=[['التاريخ','الموديل','آخر 4 من السيريال','التقييم','الحكم','الحالة','سعر الشراء','سعر البيع','الربح','لينك التقرير']];
   a.forEach(function(r){
-    rows.push([new Date(r.at||Date.now()).toLocaleString('ar-EG'),r.model||'',r.sn||'',(r.score!=null?r.score:''),r.verdict||'',(r.status||'اتفحص'),location.origin+location.pathname+'?r='+r.id]);
+    rows.push([new Date(r.at||Date.now()).toLocaleString('ar-EG'),r.model||'',r.sn||'',(r.score!=null?r.score:''),r.verdict||'',(r.status||'اتفحص'),(r.buy>0?r.buy:''),(r.sell>0?r.sell:''),((r.buy>0&&r.sell>0)?(r.sell-r.buy):''),location.origin+location.pathname+'?r='+r.id]);
   });
   const csv='\ufeff'+rows.map(function(row){return row.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
   dlFile('laptop-check-log-'+today()+'.csv',new Blob([csv],{type:'text/csv;charset=utf-8'}));
