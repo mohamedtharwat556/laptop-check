@@ -24,6 +24,7 @@ $r = [ordered]@{
   ramSticks = @($ram | ForEach-Object { '{0}GB {1}MHz {2}' -f ([math]::Round($_.Capacity/1GB)), $_.Speed, $_.Manufacturer })
   gpus = @($gpu | ForEach-Object { $_.Name })
   disks = @($disks | ForEach-Object { [ordered]@{ name = $_.FriendlyName; type = [string]$_.MediaType; sizeGB = [math]::Round($_.Size/1GB); health = [string]$_.HealthStatus; serial = $_.SerialNumber } })
+  smart = @($disks | ForEach-Object { $rc = $_ | Get-StorageReliabilityCounter; if ($rc) { [ordered]@{ name = $_.FriendlyName; wear = $rc.Wear; powerOnHours = $rc.PowerOnHours; temperature = $rc.Temperature; readErrors = $rc.ReadErrorsTotal; writeErrors = $rc.WriteErrorsTotal } } })
   batteryPercent = $bat.EstimatedChargeRemaining
   batteryHealthPercent = $batHealth
   date = (Get-Date).ToString('s')
@@ -42,6 +43,7 @@ Write-Host "CPU   : $($r.cpu)"
 Write-Host "RAM   : $($r.ramGB) GB"
 Write-Host "GPU   : $($r.gpus -join ' | ')"
 foreach ($d in $r.disks) { Write-Host "Disk  : $($d.name) $($d.sizeGB)GB $($d.type) health=$($d.health)" }
+foreach ($s in $r.smart) { Write-Host "SMART : $($s.name) wear=$($s.wear)% hours=$($s.powerOnHours) temp=$($s.temperature)C" }
 if ($batHealth) { Write-Host "Battery health: $batHealth %" }
 Write-Host ''
 Write-Host "Result copied to clipboard and saved as: $path"
