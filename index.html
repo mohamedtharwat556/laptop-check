@@ -173,6 +173,7 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
  .panel{display:none!important}
  .panel.on{animation:none!important}
  #p5{display:block!important}
+ body.rcpt #p5,body.sticker #p5,body.ptagp #p5{display:none!important}
  body{background:#fff}
  .card,.test,.score,.ab,.xi{border-color:#bbb;box-shadow:none}
  body.quickmode [data-go="2"],body.quickmode [data-go="4"],body.quickmode [data-go="6"],body.quickmode [data-go="7"],body.quickmode [data-go="8"]{display:none!important}
@@ -397,13 +398,9 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><div id="qr" style="background:#fff;padding:6px;border:1px solid var(--line);border-radius:4px"></div>
 <p class="note" style="flex:1;min-width:200px;margin:0">الكود ده بيفتح التقرير المحفوظ على الموبايل بالكاميرا. ينفع تطبعه وتلزقه على الجهاز، أو تبعته للعميل مع التقرير.</p></div>
 <div class="row noprint"><button class="sec" id="stkbtn">اطبع ملصق الجهاز</button><span class="note">ملصق صغير فيه الموديل وآخر 4 من السيريال والتقييم وكود التقرير.</span></div></div>
-<div id="sticker"><div style="display:flex;gap:3mm;align-items:center"><div id="stq" style="width:24mm;height:24mm;flex:none"></div>
-<div style="flex:1"><div style="font-weight:700;font-size:12pt">فحص.اللاب</div><div id="stmodel" style="font-size:9pt;margin-top:1mm"></div><div id="stsn" class="ltr" style="font-size:9pt"></div><div id="stscore" style="font-size:9pt"></div></div></div>
-<div style="font-size:7pt;color:#555;margin-top:2mm">امسح الكود تشوف التقرير كامل</div></div>
 <div class="card noprint" id="tagcard"><h3>بطاقة سعر للعرض</h3>
 <p class="note">بطاقة تتحط جنب الجهاز: الموديل والمواصفات والدرجة والسعر بخط كبير. من غير سيريال.</p>
 <div class="row noprint"><label class="ck" style="padding:0"><span>سعر العرض (جنيه):</span><input type="number" id="tagp" inputmode="numeric" style="width:120px;font-family:inherit;padding:6px 8px"></label> <button class="sec" id="tagbtn" type="button">اطبع بطاقة السعر</button></div></div>
-<div id="ptag"><div style="font-weight:700;font-size:13pt;text-align:center">فحص.اللاب</div><div id="ptmodel" style="font-size:12pt;font-weight:700;text-align:center;margin-top:2mm"></div><ul id="ptspecs" style="font-size:10pt;margin:3mm 0;padding-inline-start:5mm"></ul><div id="ptgrade" style="font-size:10pt;text-align:center"></div><div id="ptprice" style="font-size:24pt;font-weight:700;text-align:center;margin-top:3mm"></div></div>
 <div class="card" id="cmpcard"><h3>مقارنة جهازين</h3>
 <p class="note">خزّن الجهاز الحالي في خانة أ، وبعدين افتح الجهاز التاني وخزّنه في ب، وقارن بينهم في جدول واحد.</p>
 <div class="row noprint"><button class="sec" id="cmpa">خزّن كأ</button><button class="sec" id="cmpb">خزّن كب</button><button class="sec" id="cmpclear">امسح المقارنة</button></div>
@@ -415,18 +412,6 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <select id="warranty" style="font-family:inherit;font-size:13px;padding:4px 6px"><option value="7">7 أيام</option><option value="15">15 يوم</option><option value="30">30 يوم</option><option value="0">بدون ضمان</option></select></label>
 <button class="acc" id="rcptbtn">اطبع الإيصال</button></div>
 <div class="note" id="rcptmsg" style="margin-top:6px"></div></div>
-<div id="receipt"><div style="text-align:center;font-weight:700;font-size:13pt">فحص.اللاب — إيصال استلام</div>
-<div style="text-align:center;font-size:8pt;color:#555;margin-bottom:3mm">فحص لابتوب مستعمل</div>
-<table style="width:100%;font-size:9pt;border-collapse:collapse">
-<tr><td style="padding:1.5mm 0;color:#555">التاريخ</td><td id="rcdate" style="padding:1.5mm 0"></td></tr>
-<tr id="rcclientrow"><td style="padding:1.5mm 0;color:#555">العميل</td><td id="rcclient" style="padding:1.5mm 0"></td></tr>
-<tr><td style="padding:1.5mm 0;color:#555">الجهاز</td><td id="rcmodel" style="padding:1.5mm 0"></td></tr>
-<tr><td style="padding:1.5mm 0;color:#555">السيريال (آخر 4)</td><td id="rcsn" class="ltr" style="padding:1.5mm 0"></td></tr>
-<tr><td style="padding:1.5mm 0;color:#555">نتيجة الفحص</td><td id="rcscore" style="padding:1.5mm 0"></td></tr>
-<tr><td style="padding:1.5mm 0;color:#555">الضمان</td><td id="rcwarranty" style="padding:1.5mm 0"></td></tr>
-</table>
-<div id="rcsigwrap" style="margin-top:4mm;font-size:9pt;color:#555">توقيع المستلم:</div>
-<div style="margin-top:6mm;display:flex;justify-content:space-between;font-size:8pt;color:#555"><span>فحص.اللاب</span><span>الجهاز اتفحص قدام العميل ومفيش أي برامج مقرصنة</span></div></div>
 <div class="card" id="sigcard"><h3>توقيع العميل / البائع</h3>
 <p class="note">اختياري. وقّع بالإصبع على الموبايل أو بالماوس، والتوقيع بيظهر في التقرير وفي الـ PDF المطبوع.</p>
 <canvas id="sig" width="640" height="200" style="display:block;width:100%;max-width:520px;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;touch-action:none;cursor:crosshair"></canvas>
@@ -499,6 +484,22 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 
 </main>
 </div>
+<div id="sticker"><div style="display:flex;gap:3mm;align-items:center"><div id="stq" style="width:24mm;height:24mm;flex:none"></div>
+<div style="flex:1"><div style="font-weight:700;font-size:12pt">فحص.اللاب</div><div id="stmodel" style="font-size:9pt;margin-top:1mm"></div><div id="stsn" class="ltr" style="font-size:9pt"></div><div id="stscore" style="font-size:9pt"></div></div></div>
+<div style="font-size:7pt;color:#555;margin-top:2mm">امسح الكود تشوف التقرير كامل</div></div>
+<div id="ptag"><div style="font-weight:700;font-size:13pt;text-align:center">فحص.اللاب</div><div id="ptmodel" style="font-size:12pt;font-weight:700;text-align:center;margin-top:2mm"></div><ul id="ptspecs" style="font-size:10pt;margin:3mm 0;padding-inline-start:5mm"></ul><div id="ptgrade" style="font-size:10pt;text-align:center"></div><div id="ptprice" style="font-size:24pt;font-weight:700;text-align:center;margin-top:3mm"></div></div>
+<div id="receipt"><div style="text-align:center;font-weight:700;font-size:13pt">فحص.اللاب — إيصال استلام</div>
+<div style="text-align:center;font-size:8pt;color:#555;margin-bottom:3mm">فحص لابتوب مستعمل</div>
+<table style="width:100%;font-size:9pt;border-collapse:collapse">
+<tr><td style="padding:1.5mm 0;color:#555">التاريخ</td><td id="rcdate" style="padding:1.5mm 0"></td></tr>
+<tr id="rcclientrow"><td style="padding:1.5mm 0;color:#555">العميل</td><td id="rcclient" style="padding:1.5mm 0"></td></tr>
+<tr><td style="padding:1.5mm 0;color:#555">الجهاز</td><td id="rcmodel" style="padding:1.5mm 0"></td></tr>
+<tr><td style="padding:1.5mm 0;color:#555">السيريال (آخر 4)</td><td id="rcsn" class="ltr" style="padding:1.5mm 0"></td></tr>
+<tr><td style="padding:1.5mm 0;color:#555">نتيجة الفحص</td><td id="rcscore" style="padding:1.5mm 0"></td></tr>
+<tr><td style="padding:1.5mm 0;color:#555">الضمان</td><td id="rcwarranty" style="padding:1.5mm 0"></td></tr>
+</table>
+<div id="rcsigwrap" style="margin-top:4mm;font-size:9pt;color:#555">توقيع المستلم:</div>
+<div style="margin-top:6mm;display:flex;justify-content:space-between;font-size:8pt;color:#555"><span>فحص.اللاب</span><span>الجهاز اتفحص قدام العميل ومفيش أي برامج مقرصنة</span></div></div>
 <div id="px"><small>دوس لتغيير اللون - Esc للخروج</small></div>
 
 <script>/*! QR Code Generator for JavaScript - (c) 2009 Kazuhiko Arase - MIT License - https://github.com/kazuhikoarase/qrcode-generator */
