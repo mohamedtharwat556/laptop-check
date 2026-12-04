@@ -307,7 +307,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <div class="row noprint"><button class="acc" id="aib">حلل واحفظ التقرير</button><span id="lnk" class="ltr"></span></div></div>
 <div class="card"><h3>تفاصيل التقرير</h3><table id="rep"></table>
 <div class="fld" style="grid-template-columns:1fr;margin-top:10px"><textarea id="notes" style="direction:rtl;text-align:right;font-family:inherit;font-size:14px;min-height:70px" placeholder="ملاحظات"></textarea></div>
-<div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" id="pr">طباعة / PDF</button></div>
+<div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" id="pr">طباعة / PDF</button><label class="ck" style="padding:0;margin-inline-start:6px"><input type="checkbox" id="en"><span>التقرير بالإنجليزي</span></label></div>
 <div class="note" id="cpn"></div></div>
 <div class="card" id="qrcard" style="display:none"><h3>كود QR للتقرير</h3>
 <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><div id="qr" style="background:#fff;padding:6px;border:1px solid var(--line);border-radius:4px"></div>
@@ -762,6 +762,15 @@ function drawAna(){
 }
 
 /* ---------- report ---------- */
+const EN_K={'العميل / رقم الفحص':'Client / job no.','الموديل (مكتوب)':'Model (typed)','السعر المطلوب':'Asking price','الشركة':'Brand','الموديل':'Model','السيريال':'Serial','المعالج':'CPU','الرام (GB)':'RAM (GB)','كارت الشاشة':'GPU','الهارد':'Storage','استهلاك الهارد SSD %':'SSD wear %','ساعات تشغيل الهارد':'Disk power-on hours','النظام':'OS','صحة البطارية %':'Battery health %','شرائح الرام':'RAM sticks','كارت الشاشة (متصفح)':'GPU (browser)','أزرار الكيبورد اللي اشتغلت':'Keyboard keys working','شاشة':'Screen','كيبورد':'Keyboard','كاميرا':'Camera','ميكروفون':'Microphone','سماعة شمال':'Speaker left','سماعة يمين':'Speaker right','تاتش باد':'Touchpad','بطارية':'Battery','التقييم':'Verdict','ملاحظات':'Notes','فلاشة ويندوز':'Windows USB','توقيع العميل':'Client signature'};
+const EN_V={'سليم':'OK','عيب':'Faulty','لم يُفحص':'Not tested','سليمة':'OK','عاطلة':'Faulty','مقبولة':'Fair','ضعيفة':'Weak','اتسطّب':'Installed'};
+function isEN(){const e=$('en');return !!(e&&e.checked)}
+function enKey(k){if(EN_K[k])return EN_K[k];if(k.indexOf('خارجي: ')===0)return 'Body: '+enKey(k.slice(7));if(k.indexOf('برنامج: ')===0)return 'App: '+k.slice(8);if(k.indexOf('صورة: ')===0)return 'Photo: '+k.slice(6);return k}
+function enVal(v){if(v==null)return v;if(EN_V[v])return EN_V[v];
+  if(v.indexOf('حالة كويسة')===0)return 'Good condition. Worth buying.';
+  if(v.indexOf('حالة مقبولة')===0)return 'Fair condition. Negotiate or fix the listed items.';
+  if(v.indexOf('حالة ضعيفة')===0)return 'Poor condition. Avoid, or only at a much lower price.';
+  return v.replace('خطوات اتعملت: ','steps done: ').replace(' من ',' of ').replace('اتعملت كل الخطوات','all steps done').replace('آخر 4: ','last 4: ')}
 function reportLines(){
   const L=[];
   const who=$('who').value.trim(),mdl=$('mdl').value.trim(),pr=$('price').value.trim();
@@ -781,11 +790,13 @@ function reportLines(){
 function drawRep(){
   saveDraft();
   drawAna();
+  const en=isEN();
   $('rep').innerHTML=reportLines().map(([k,v])=>{
     let c='';if(v==='سليم')c='ok';else if(v==='عيب')c='bad';
-    return `<tr><td>${esc(k)}</td><td>${c?`<span class="pill ${c}">${esc(v)}</span>`:esc(v)}</td></tr>`}).join('')+
+    const kk=en?enKey(k):k,vv=en?enVal(v):v;
+    return `<tr><td>${esc(kk)}</td><td>${c?`<span class="pill ${c}">${esc(vv)}</span>`:esc(vv)}</td></tr>`}).join('')+
     Object.keys(XP).map(k=>`<tr><td>صورة: ${esc(k)}</td><td><img src="${XP[k]}" style="max-width:220px;border-radius:6px;border:2px solid #15171a"></td></tr>`).join('')+
-    (SIG?`<tr><td>توقيع العميل</td><td><img src="${SIG}" style="max-width:220px;border:1px solid #bbb;border-radius:4px"></td></tr>`:'');
+    (SIG?`<tr><td>${en?'Client signature':'توقيع العميل'}</td><td><img src="${SIG}" style="max-width:220px;border:1px solid #bbb;border-radius:4px"></td></tr>`:'');
   progress();
 }
 ['who','price','notes'].forEach(i=>$(i).addEventListener('input',drawRep));
@@ -820,11 +831,12 @@ function progress(){
   st[2].classList.toggle('done',TESTS.every(k=>T[k]));
   st[3].classList.toggle('done',EXT.every(k=>X[k]));
 }
-function plain(){return reportLines().map(([k,v])=>k+': '+v).join('\n')}
+function plain(){const en=isEN();return reportLines().map(([k,v])=>en?enKey(k)+': '+enVal(v):k+': '+v).join('\n')}
 const maskSerial=s=>{s=String(s).trim();return s.length>4?'آخر 4: '+s.slice(-4):s};
 function shareText(){
   const inc=$('incname').checked;
-  return reportLines().filter(([k])=>k!=='السعر المطلوب'&&(inc||k!=='العميل / رقم الفحص')).map(([k,v])=>k+': '+(k==='السيريال'?maskSerial(v):v)).join('\n');
+  const en=isEN();
+  return reportLines().filter(([k])=>k!=='السعر المطلوب'&&(inc||k!=='العميل / رقم الفحص')).map(([k,v])=>{const vv=(k==='السيريال'?maskSerial(v):v);return (en?enKey(k):k)+': '+(en?enVal(vv):vv)}).join('\n');
 }
 $('pdate').textContent=' — '+new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
 function repEmpty(){
@@ -854,11 +866,13 @@ function drawRecs(){
   }).join('');
 }
 if($('recq'))$('recq').addEventListener('input',drawRecs);
+$('en').addEventListener('change',drawRep);
 $('recclear').onclick=()=>{if(confirm('هتمسح قائمة التقارير المحفوظة على الجهاز ده. التقارير نفسها مش هتتمسح من اللينكات. متأكد؟')){try{localStorage.removeItem(RK)}catch(e){}drawRecs()}};
 $('wa').onclick=()=>{
   if(repEmpty()){emptyMsg();return}
   const a=analyze();
-  const t='تقرير فحص لابتوب ('+new Date().toLocaleDateString('ar-EG')+')\nالتقييم: '+a.score+'/100 - '+a.verdict+'\n\n'+shareText();
+  const en=isEN();
+  const t=(en?'Laptop inspection report (':'تقرير فحص لابتوب (')+new Date().toLocaleDateString(en?'en-GB':'ar-EG')+')'+'\n'+(en?'Verdict: ':'التقييم: ')+a.score+'/100 - '+(en?enVal(a.verdict):a.verdict)+'\n\n'+shareText();
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 };
 $('cp').onclick=async()=>{
