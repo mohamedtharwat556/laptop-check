@@ -1145,6 +1145,17 @@ if($('calcbtn'))$('calcbtn').onclick=function(){
   if(profit<=0)t='مفيش ربح — البيع أقل من الشراء ('+profit.toLocaleString('en-US')+' جنيه).';
   const e=priceEst();
   if(e){ if(sl>e.hi)t+=' — البيع أعلى من تقدير السوق ('+e.hi.toLocaleString('en-US')+' جنيه)، توقع تفاوض.'; else if(sl<e.lo)t+=' — البيع أقل من تقدير السوق ('+e.lo.toLocaleString('en-US')+' جنيه)، فيه مجال ترفع.'; }
+  const mdlq=($('mdl').value||'').trim().toLowerCase();
+  if(mdlq){
+    const same=recs().filter(r=>(r.model||'').toLowerCase().indexOf(mdlq)>=0);
+    const buys=same.filter(r=>r.buy>0);
+    if(buys.length){const av=Math.round(buys.reduce((s3,r)=>s3+r.buy,0)/buys.length);
+      t+='\nمتوسط اللي دفعته في نفس الموديل: '+av.toLocaleString('en-US')+' جنيه من '+buys.length+' جهاز.';
+      if(b>0&&b>av*1.15)t+=' السعر اللي بتحسب عليه أعلى من متوسطك بـ'+Math.round((b/av-1)*100)+'% — خد بالك.';
+    }
+    const stk=same.filter(r=>(r.status||'اتفحص')!=='اتباع');
+    if(stk.length)t+='\nعندك '+stk.length+' جهاز من نفس الموديل لسه ما اتباعش — متشتريش غير لو السعر أحسن.';
+  }
   m.textContent=t;
 };
 
