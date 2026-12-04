@@ -6,6 +6,10 @@
 <title>فحص اللاب</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f6b4f">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="فحص اللاب">
 <style>
 :root{
  --bg:#eef1f2; --sheet:#fff; --ink:#171c22; --mut:#5d6773; --line:#d9dee3;
@@ -331,6 +335,8 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <section class="panel" id="p6">
 <h2>نصائح واختصارات</h2>
 <p class="lead">اختصارات ويندوز بتوفر وقت في الفحص، وبتوريك حاجات المتصفح مش بيشوفها.</p>
+<div class="card"><h3>تثبيت الموقع على الموبايل</h3>
+<p class="note">الموقع شغال أوفلاين بعد أول زيارة. على الأندرويد: من قائمة Chrome اختار "إضافة إلى الشاشة الرئيسية". على الآيفون: زر المشاركة ثم "إضافة إلى الشاشة الرئيسية". بعد كده يفتح زي التطبيق من غير نت، والتقارير المحفوظة على الجهاز تفضل موجودة.</p></div>
 <div class="card"><h3>اختصارات تفيدك وانت بتفحص</h3>
 <table id="tips">
 <tr><td class="ltr">Ctrl + Shift + T</td><td>يرجّع التاب اللي قفلته بالغلط، بدل ما تفتح الصفحة من الأول.</td></tr>
@@ -995,6 +1001,9 @@ $('newchk').onclick=()=>{if(confirm('هتبدأ فحص جديد وكل اللي 
 $('newchk2').onclick=$('newchk').onclick;
 $('newchk3').onclick=$('newchk').onclick;
 initAuto();drawKb();drawSpecs();drawRecs();drawUsb();drawProgs();go(1);
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
 const sp=new URLSearchParams(location.search).get('r');
 if(sp)loadShared(sp);
 else if(restoreDraft()){go(restoredStep);drawRep();$('cpn').textContent='رجّعت لك شغل محفوظ على الجهاز من آخر مرة.'}
