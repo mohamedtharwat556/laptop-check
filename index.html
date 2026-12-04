@@ -1042,16 +1042,16 @@ function drawRecs(){
   if(!a.length){$('rec').innerHTML='<tr><td>مفيش نتايج مطابقة.</td></tr>';return}
   const all=recs();const sc=all.filter(r=>r.score!=null).map(r=>r.score);const avg=sc.length?Math.round(sc.reduce((x,y)=>x+y,0)/sc.length):0;const cnt={};all.forEach(r=>{const k=r.status||'اتفحص';cnt[k]=(cnt[k]||0)+1});
     const sm=$('recstats');const td=new Date().toDateString();const today=all.filter(r=>new Date(r.at).toDateString()===td).length;let bk='';try{const lb=+localStorage.getItem('laptop-check-lastbak')||0;if(all.length>=5&&Date.now()-lb>14*864e5)bk='\nتنبيه: مفيش نسخة احتياطية من آخر 14 يوم. اضغط "نزّل نسخة احتياطية" تحت.'}catch(e){}
-    if(sm){sm.style.whiteSpace='pre-wrap';sm.textContent='إجمالي: '+all.length+' جهاز | النهارده: '+today+' | متوسط التقييم: '+avg+'/100 | '+Object.keys(cnt).map(k=>k+': '+cnt[k]).join(' | ')+bk}
+    const nw=new Date();const mp=all.filter(r=>r.sell>0&&r.buy>0&&new Date(r.at).getMonth()===nw.getMonth()&&new Date(r.at).getFullYear()===nw.getFullYear()).reduce((s2,r)=>s2+(r.sell-r.buy),0);const mpc=all.filter(r=>r.sell>0&&r.buy>0&&new Date(r.at).getMonth()===nw.getMonth()&&new Date(r.at).getFullYear()===nw.getFullYear()).length;if(sm){sm.style.whiteSpace='pre-wrap';sm.textContent='إجمالي: '+all.length+' جهاز | النهارده: '+today+' | متوسط التقييم: '+avg+'/100 | '+Object.keys(cnt).map(k=>k+': '+cnt[k]).join(' | ')+(mpc?' | ربح الشهر: '+mp.toLocaleString('en-US')+' جنيه من '+mpc+' جهاز':'')+bk}
   {const so=(($('recsort')||{}).value)||'new';if(so==='hi')a.sort((x,y)=>(y.score||0)-(x.score||0));else if(so==='lo')a.sort((x,y)=>(x.score==null?999:x.score)-(y.score==null?999:y.score))}
-  const head='<tr><th>التاريخ</th><th>الجهاز</th><th>التقييم</th><th>الحالة</th><th></th></tr>';
+  const head='<tr><th>التاريخ</th><th>الجهاز</th><th>التقييم</th><th>الحالة</th><th>ربح</th><th></th></tr>';
   $('rec').innerHTML=head+a.map(r=>{
     const d=new Date(r.at).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
     const sc=r.score!=null?r.score+'/100':'—';
     const cls=r.score==null?'':(r.score>=80?'ok':(r.score>=60?'':'bad'));
     const st=r.status||'اتفحص';
     const opts=['اتفحص','اتصلح','اتباع','مرتجع'].map(o=>`<option${o===st?' selected':''}>${o}</option>`).join('');
-    return `<tr><td>${d}</td><td>${esc(r.model||'بدون موديل')}${r.sn?'<br><span class="note">سيريال: '+esc(r.sn)+'</span>':''}</td><td>${sc}</td><td><select class="stsel" data-id="${esc(r.id)}" style="font-family:inherit;font-size:12px;padding:2px 4px">${opts}</select></td><td><a href="?r=${encodeURIComponent(r.id)}">فتح</a></td></tr>`;
+    return `<tr><td>${d}</td><td>${esc(r.model||'بدون موديل')}${r.sn?'<br><span class="note">سيريال: '+esc(r.sn)+'</span>':''}</td><td>${sc}</td><td><select class="stsel" data-id="${esc(r.id)}" style="font-family:inherit;font-size:12px;padding:2px 4px">${opts}</select></td><td>${(r.sell>0&&r.buy>0)?(r.sell-r.buy).toLocaleString('en-US'):'—'}</td><td><a href="?r=${encodeURIComponent(r.id)}">فتح</a></td></tr>`;
   }).join('');
   $('rec').querySelectorAll('.stsel').forEach(sel=>{sel.onchange=()=>setRecStatus(sel.getAttribute('data-id'),sel.value)});
 }
@@ -1527,7 +1527,7 @@ $('aib').onclick=async()=>{
     $('aiout').className='ai';
     $('aiout').textContent=d.analysis||('التحليل مش متاح دلوقتي ('+(d.aiError?'الخدمة مشغولة':'')+'). التقرير اتحفظ، جرب تاني بعد شوية.');
     priceAI();
-    if(d.id){const u=location.origin+location.pathname+'?r='+d.id;$('lnk').innerHTML='<a href="'+u+'">لينك التقرير المحفوظ</a>';drawQR(u);saveRec({id:d.id,at:Date.now(),model:($('mdl').value||'').trim(),score:analyze().score,sn:(function(){const s2=(S.serial||'').trim();return s2.length>4?s2.slice(-4):s2})(),verdict:analyze().verdict})}
+    if(d.id){const u=location.origin+location.pathname+'?r='+d.id;$('lnk').innerHTML='<a href="'+u+'">لينك التقرير المحفوظ</a>';drawQR(u);saveRec({id:d.id,at:Date.now(),model:($('mdl').value||'').trim(),score:analyze().score,buy:numOf($('buyP')?$('buyP').value:0),sell:numOf($('sellP')?$('sellP').value:0),sn:(function(){const s2=(S.serial||'').trim();return s2.length>4?s2.slice(-4):s2})(),verdict:analyze().verdict})}
   }catch(e){$('aiout').className='ai note';$('aiout').textContent='حصل خطأ في الاتصال. اتأكد من النت وجرب تاني.'}
   b.disabled=false;b.textContent='حلل واحفظ تاني';
 };
