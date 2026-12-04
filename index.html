@@ -909,7 +909,7 @@ function reportLines(){
   {const m=Math.round((Date.now()-(NX.t0||Date.now()))/60000);if(m>=1&&m<=720)L.push(['مدة الفحص',m+' دقيقة'])}
   if(NX.stress)L.push(['اختبار الحمل','نزول الأداء '+NX.stress.drop+'% ('+NX.stress.secs+' ث)']);
   {const tot=TESTS.length+EXT.length+3;let dn=TESTS.filter(k=>T[k]&&T[k]!=='لم يُفحص').length+EXT.filter(k=>X[k]&&X[k]!=='لم يُفحص').length+(S.cpu?1:0)+(S.ramGB?1:0)+(S.disk?1:0);L.push(['اكتمال الفحص',Math.round(dn/tot*100)+'%'])}
-  if(NX.hz)L.push(['معدل تحديث الشاشة (تقريبي)',(NX.hz>=130?'144':NX.hz>=100?'120':NX.hz>=50?'60':NX.hz)+' Hz']);
+  if(NX.hz&&NX.hz>=50)L.push(['معدل تحديث الشاشة (تقريبي)',(NX.hz>=130?'144':NX.hz>=100?'120':'60')+' Hz']);
   if(NX.chg)L.push(['حالة الشحن وقت الفحص',NX.chg.level+'% '+(NX.chg.charging?'(الشاحن متوصل)':'(على البطارية)')]);
   {const h=Object.keys(NX.hand).filter(k=>NX.hand[k]).length;if(h)L.push(['جاهزية التسليم',h+' / '+HANDS.length])}
   {const a=analyze();L.push(['الدرجة',gradeOf(a)])}
