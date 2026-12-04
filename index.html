@@ -430,7 +430,7 @@ function initAuto(){
 function drawAuto(){$('auto').innerHTML=Object.entries(auto).map(([k,v])=>`<tr><td>${k}</td><td class="ltr">${esc(v)}</td></tr>`).join('')}
 
 /* ---------- specs ---------- */
-const FIELDS=[['maker','الشركة'],['model','الموديل'],['serial','السيريال'],['cpu','المعالج'],['ramGB','الرام (GB)'],['gpu','كارت الشاشة'],['disk','الهارد'],['os','النظام'],['batteryHealth','صحة البطارية %']];
+const FIELDS=[['maker','الشركة'],['model','الموديل'],['serial','السيريال'],['cpu','المعالج'],['ramGB','الرام (GB)'],['gpu','كارت الشاشة'],['disk','الهارد'],['smartWear','استهلاك الهارد SSD %'],['smartHours','ساعات تشغيل الهارد'],['os','النظام'],['batteryHealth','صحة البطارية %']];
 function gen(cpu){
   if(!cpu)return '';
   const m=cpu.match(/i[3579]-(\d{4,5})/i);
@@ -447,6 +447,15 @@ function fromJSON(j){
   setSpec('gpu',(j.gpus||[]).join(' | '));
   setSpec('disk',(j.disks||[]).map(d=>`${d.name} ${d.sizeGB}GB ${d.type} [${d.health}]`).join(' ; '));
   S.diskHealth=(j.disks||[]).map(d=>d.health);
+  if(Array.isArray(j.smart)&&j.smart.length){
+    const wears=j.smart.map(x=>parseFloat(x.wear)).filter(v=>!isNaN(v));
+    const hrs=j.smart.map(x=>parseFloat(x.powerOnHours)).filter(v=>!isNaN(v));
+    const temps=j.smart.map(x=>parseFloat(x.temperature)).filter(v=>!isNaN(v));
+    if(wears.length)setSpec('smartWear',Math.max.apply(null,wears));
+    if(hrs.length)setSpec('smartHours',Math.max.apply(null,hrs));
+    if(temps.length)S.smartTemp=Math.max.apply(null,temps);
+    S.smartDetail=j.smart.map(x=>[x.name,x.wear!=null?'استهلاك '+x.wear+'%':'',x.powerOnHours!=null?x.powerOnHours+' ساعة':'',x.temperature!=null?x.temperature+'°':''].filter(Boolean).join(' - ')).join(' ; ');
+  }
   setSpec('os',j.os);setSpec('batteryHealth',j.batteryHealthPercent);setSpec('biosVersion',j.biosVersion);
 }
 function fromText(t){
@@ -473,6 +482,7 @@ function numCheck(){
   return w;
 }
 function drawSpecs(){
+  if(S.smartTemp!=null)S.smartTempShow=S.smartTemp+'°'
   $('specs').innerHTML=FIELDS.map(([k,l])=>{let v=S[k];if(k==='cpu'&&v){const g=gen(v);if(g)v+='  ('+g+')'}
     return `<tr><td>${l}</td><td class="ltr">${v?esc(v):'<span class="note" style="font-family:Cairo">لم يُدخل</span>'}</td></tr>`}).join('')+
     [['cpuCores','أنوية'],['ramDetail','شرائح الرام'],['biosVersion','BIOS']].filter(([k])=>S[k]).map(([k,l])=>`<tr><td>${l}</td><td class="ltr">${esc(S[k])}</td></tr>`).join('');
@@ -730,6 +740,8 @@ function analyze(){
   const xn=EXT.filter(k=>!X[k]||X[k]==='لم يُفحص').length;if(xn)warn.push('الفحص الخارجي: '+xn+' من '+EXT.length+' لم يُفحص');
   if(S.batteryHealth){const b=parseFloat(S.batteryHealth);if(b<50){bad.push('صحة البطارية '+b+'% (محتاجة تغيير)');score-=15}else if(b<70){warn.push('صحة البطارية '+b+'%');score-=6}else good.push('البطارية '+b+'%')}
   if(S.diskHealth&&S.diskHealth.some(h=>h&&h!=='Healthy')){bad.push('حالة الهارد مش Healthy');score-=25}
+  if(S.smartWear!=null&&S.smartWear!==''){const w=parseFloat(S.smartWear);if(!isNaN(w)){if(w>=80){bad.push('استهلاك الهارد SSD عالي ('+w+'%). قريب من نهاية عمره');score-=12}else if(w>=60){warn.push('استهلاك الهارد SSD '+w+'%');score-=5}else good.push('استهلاك الهارد '+w+'%')}}
+  if(S.smartHours!=null&&S.smartHours!==''){const h=parseFloat(S.smartHours);if(!isNaN(h)&&h>20000)warn.push('ساعات تشغيل الهارد '+h+' ساعة (استخدام طويل)')}
   if(S.disk&&/HDD/i.test(S.disk)&&!/SSD|NVMe/i.test(S.disk)){warn.push('الهارد HDD عادي. بطيء، ويفضل SSD.');score-=6}
   if(S.ramGB){const r=parseFloat(S.ramGB);if(r<7){bad.push('الرام '+r+' GB قليلة');score-=10}else if(r<15)warn.push('الرام '+r+' GB (كفاية للمكتبي بس)')}
   const gm=gen(S.cpu||'').match(/الجيل (\d+)/);if(gm&&+gm[1]<8){warn.push('المعالج الجيل '+gm[1]+' قديم نسبيا (ويندوز 11 الرسمي محتاج الجيل 8 فما فوق)');score-=8}
