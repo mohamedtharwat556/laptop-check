@@ -1066,9 +1066,10 @@ function drawRecs(){
     const cls=r.score==null?'':(r.score>=80?'ok':(r.score>=60?'':'bad'));
     const st=r.status||'اتفحص';
     const opts=['اتفحص','اتصلح','اتباع','مرتجع'].map(o=>`<option${o===st?' selected':''}>${o}</option>`).join('');
-    return `<tr><td>${d}</td><td>${esc(r.model||'بدون موديل')}${r.sn?'<br><span class="note">سيريال: '+esc(r.sn)+'</span>':''}</td><td>${sc}</td><td><select class="stsel" data-id="${esc(r.id)}" style="font-family:inherit;font-size:12px;padding:2px 4px">${opts}</select></td><td>${(r.sell>0&&r.buy>0)?(r.sell-r.buy).toLocaleString('en-US'):'—'}</td><td><a href="?r=${encodeURIComponent(r.id)}">فتح</a></td></tr>`;
+    return `<tr><td>${d}</td><td>${esc(r.model||'بدون موديل')}${r.sn?'<br><span class="note">سيريال: '+esc(r.sn)+'</span>':''}</td><td>${sc}</td><td><select class="stsel" data-id="${esc(r.id)}" style="font-family:inherit;font-size:12px;padding:2px 4px">${opts}</select></td><td>${(r.sell>0&&r.buy>0)?(r.sell-r.buy).toLocaleString('en-US'):'—'}</td><td><a href="?r=${encodeURIComponent(r.id)}">فتح</a> <a href="#" data-del="${esc(r.id)}" style="color:#b33">حذف</a></td></tr>`;
   }).join('');
   $('rec').querySelectorAll('.stsel').forEach(sel=>{sel.onchange=()=>setRecStatus(sel.getAttribute('data-id'),sel.value)});
+  $('rec').querySelectorAll('[data-del]').forEach(function(a){a.onclick=function(ev){ev.preventDefault();const id=a.getAttribute('data-del');if(confirm('تحذف الجهاز ده من السجل؟ التقرير نفسه مش هيتأثر.')){try{localStorage.setItem(RK,JSON.stringify(recs().filter(function(x){return x.id!==id})))}catch(e2){}drawRecs()}}});
 }
 function setRecStatus(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){a[i].status=val;localStorage.setItem(RK,JSON.stringify(a))}}catch(e){}}
 if($('recq'))$('recq').addEventListener('input',drawRecs);
@@ -1521,7 +1522,9 @@ if($('fairbtn'))$('fairbtn').onclick=()=>{
   const mdlNow=(($('mdl').value||'').trim()||S.model||'').toLowerCase();
   let hist='';
   if(mdlNow){const same=recs().filter(r=>(r.model||'').toLowerCase()===mdlNow&&r.sell>0);if(same.length){const av=Math.round(same.reduce((s3,r)=>s3+r.sell,0)/same.length);hist=' شفت الموديل ده في سجلك قبل كده: اتباع بـ '+av.toLocaleString('en-US')+' جنيه في المتوسط ('+same.length+' مرة).'}}
-  out.textContent='تقدير محلي: '+pr.toLocaleString('en-US')+' جنيه. تقريبي، ومبني على المعالج والرام والهارد وصحة البطارية ومصروف الإصلاح. مش سعر السوق النهائي.'+extra+hist;
+  let scLine='';
+  if(mdlNow){const sm2=recs().filter(r=>(r.model||'').toLowerCase()===mdlNow&&r.score!=null);if(sm2.length){const av2=Math.round(sm2.reduce((s3,r)=>s3+r.score,0)/sm2.length);const cur2=analyze().score;scLine=' نفس الموديل في سجلك متوسطه '+av2+'/100، والجهاز ده '+cur2+'/100'+(cur2>av2?' (أحسن من المتوسط).':cur2<av2?' (أقل من المتوسط).':'.');}}
+  out.textContent='تقدير محلي: '+pr.toLocaleString('en-US')+' جنيه. تقريبي، ومبني على المعالج والرام والهارد وصحة البطارية ومصروف الإصلاح. مش سعر السوق النهائي.'+extra+hist+scLine;
 };
 if($('monthbtn'))$('monthbtn').onclick=function(){
   const all=recs();const nd=new Date();
