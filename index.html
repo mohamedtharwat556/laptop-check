@@ -173,6 +173,15 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
  #p5{display:block!important}
  body{background:#fff}
  .card,.test,.score,.ab,.xi{border-color:#bbb;box-shadow:none}
+ body.quickmode [data-go="2"],body.quickmode [data-go="4"],body.quickmode [data-go="6"],body.quickmode [data-go="7"],body.quickmode [data-go="8"]{display:none!important}
+ body.rcpt .panel,body.rcpt .top,body.rcpt .rail,body.rcpt .printhdr{display:none!important}
+ body.rcpt #receipt{display:block!important;width:120mm;padding:6mm;border:1px solid #999;border-radius:3mm;box-sizing:border-box}
+ body.rcpt .shell{display:block!important;padding:0}
+ #receipt{display:none}
+ body.sticker .panel,body.sticker .top,body.sticker .rail,body.sticker .printhdr{display:none!important}
+ body.sticker #sticker{display:block!important;width:70mm;border:1px dashed #999;border-radius:3mm;padding:4mm;box-sizing:border-box}
+ body.sticker .shell{display:block!important;padding:0}
+ #sticker{display:none}
  .printhdr{display:flex!important;position:fixed;top:0;left:0;right:0;justify-content:space-between;font-size:11px;color:#444;border-bottom:1px solid #999;padding-bottom:5px;margin:0;background:#fff}
  #p5{padding-top:26px}
  #p5 h2{font-size:20px;margin-top:0}
@@ -216,10 +225,18 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 </div>
 <div class="card"><h3>اللي المتصفح يعرفه لوحده</h3><table id="auto"></table>
 <p class="note">المتصفح مش بيعرف موديل المعالج بالظبط ولا الهارد ولا السيريال، والرام بيظهر حتى 8 جيجا بس. التفاصيل في الخطوة التالية.</p></div>
+<div class="card" id="quickcard"><h3>وضع الفحص السريع</h3>
+<p class="note">للعميل المستعجل: يخفي المواصفات والفحص الخارجي والنصائح والفلاشة والبرامج، ويسيب البيانات والاختبارات والتقرير.</p>
+<div class="row noprint"><label class="ck" style="padding:0"><input type="checkbox" id="quick"><span>شغّل الفحص السريع</span></label></div></div>
 <div class="card" id="recwrap" style="display:none"><h3>سجل الأجهزة اللي اتفحصت</h3>
 <div class="fld" style="grid-template-columns:1fr;margin:0 0 8px"><input type="text" id="recq" placeholder="دوّر بالموديل أو آخر أرقام السيريال"></div>
 <table id="rec"></table>
-<p class="note" style="margin-bottom:0">السجل محفوظ على الجهاز ده بس (مش على السيرفر)، عشان ترجع لأي تقرير حفظته من غير ما تدور على اللينك. <button class="sec" id="recclear" style="font-size:12px;padding:3px 10px;margin-inline-start:6px">مسح السجل</button></p></div>
+<p class="note" style="margin-bottom:0">السجل محفوظ على الجهاز ده بس (مش على السيرفر)، عشان ترجع لأي تقرير حفظته من غير ما تدور على اللينك.</p>
+<div class="row noprint" style="margin-top:8px"><button class="sec" id="recexp">تصدير السجل Excel/CSV</button><button class="sec" id="recclear" style="font-size:12px;padding:3px 10px">مسح السجل</button></div></div>
+<div class="card" id="backupcard"><h3>نسخة احتياطية من سجلك</h3>
+<p class="note">السجل ومسودة الفحص محفوظين في المتصفح ده بس. لو غيّرت المتصفح أو الجهاز أو اتمسحت بيانات المتصفح، نزّل نسخة من هنا واسترجعها بعدين.</p>
+<div class="row noprint"><button class="sec" id="recbak">نزّل نسخة احتياطية</button><button class="sec" id="recres">استرجع من نسخة</button><input type="file" id="recfile" accept=".json,application/json" style="display:none"></div>
+<div class="note" id="recmsg" style="margin-top:6px"></div></div>
 <div class="nav"><span></span><button class="acc" data-go="2">التالي: المواصفات</button></div>
 </section>
 
@@ -238,7 +255,11 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <textarea id="paste" placeholder="Ctrl+V"></textarea>
 <div class="row"><button class="acc" id="parse">حلّل</button><button class="sec" id="clr">مسح</button></div></div>
 <div class="card"><span class="tag">ج - يدوي</span><h3>اكتب من Settings &gt; System &gt; About</h3><div id="man"></div></div>
-<div class="card"><h3>المواصفات المجمعة</h3><table id="specs"></table><div id="specwarn"></div></div>
+<div class="card"><h3>المواصفات المجمعة</h3><table id="specs"></table><div id="specwarn"></div></div><div class="card"><h3>صحة البطارية من تقرير ويندوز</h3>
+<p class="note">في ويندوز: Win + R ثم <span class="ltr">cmd</span> ثم <span class="ltr">powercfg /batteryreport</span>. هيتفتح ملف في المتصفح، دوّر على <span class="ltr">DESIGN CAPACITY</span> و <span class="ltr">FULL CHARGE CAPACITY</span> و <span class="ltr">CYCLE COUNT</span>، وانسخ الجزء ده والصقه هنا.</p>
+<div class="fld" style="grid-template-columns:1fr"><textarea id="pcfg" style="direction:ltr;text-align:left;font-family:monospace;font-size:12px;min-height:60px" placeholder="DESIGN CAPACITY  42,000 mWh&#10;FULL CHARGE CAPACITY  33,000 mWh&#10;CYCLE COUNT  240"></textarea></div>
+<div class="row noprint"><button class="sec" id="pcfgbtn">استخرج صحة البطارية</button><span class="note" id="pcfgmsg"></span></div></div>
+
 <div class="nav"><button class="sec" data-go="1">السابق</button><button class="acc" data-go="3">التالي: الاختبارات</button></div>
 </section>
 
@@ -309,11 +330,12 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <div id="aiout" class="ai note">اضغط الزر، والتحليل بيتكتب بناء على المواصفات والنتايج (من غير الصور) ويتحفظ التقرير في لينك تشاركه. أي حد معاه اللينك يقدر يفتحه.</div>
 <label class="note" style="display:block;margin-top:8px"><input type="checkbox" id="incname"> ضمّن اسم العميل في التقرير المحفوظ (الافتراضي: لا). السعر مش بيتحفظ، والسيريال آخر 4 أرقام بس. لا تكتب بيانات شخصية في الملاحظات.</label>
 <div class="row noprint"><button class="acc" id="aib">حلل واحفظ التقرير</button><span id="lnk" class="ltr"></span></div></div>
+<div id="dupnote" class="note" style="display:none;margin:0 0 10px"></div>
 <div class="card"><h3>تفاصيل التقرير</h3><table id="rep"></table>
 <div class="fld" style="grid-template-columns:1fr;margin-top:10px"><textarea id="notes" style="direction:rtl;text-align:right;font-family:inherit;font-size:14px;min-height:70px" placeholder="ملاحظات"></textarea></div>
 <div class="row noprint" id="voicebox"><button class="sec" id="voicemic">🎤 سجّل ملاحظة صوتية</button><span class="note" id="voicest"></span></div>
 <div id="voiceout" class="noprint" style="display:none;margin-top:8px"><audio id="voiceaud" controls style="width:100%;max-width:420px"></audio><div class="row"><a class="sec" id="voicedl" download="ملاحظة-صوتية.webm">نزّل التسجيل</a></div><p class="note" style="margin:6px 0 0">التسجيل ده ليك وانت بتفحص — مش بيتحفظ في التقرير ولا اللينك المشترك. نزّله لو عايز تبعته للعميل.</p></div>
-<div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" id="pr">طباعة / PDF</button><label class="ck" style="padding:0;margin-inline-start:6px"><input type="checkbox" id="en"><span>التقرير بالإنجليزي</span></label></div>
+<div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" id="pr">طباعة / PDF</button><button class="sec" id="png">التقرير كصورة</button><label class="ck" style="padding:0;margin-inline-start:6px"><input type="checkbox" id="en"><span>التقرير بالإنجليزي</span></label></div>
 <div class="note" id="cpn"></div></div>
 <div class="card" id="pricecard"><h3>السعر السوقي التقريبي</h3>
 <p class="note">تقدير من مواصفات الجهاز وحالته، للتفاوض بس — مش سعر عرض حقيقي. السعر مش بيتحفظ في التقرير ولا في اللينك المشترك. اتأكد من عروض السوق في اللينكات قبل ما تحدد سعر.</p>
@@ -321,9 +343,42 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <div id="priceout" class="ai note" style="display:none"></div>
 <div id="pricelinks" class="row noprint" style="display:none"></div>
 </div>
+<div class="card" id="profitcard"><h3>حاسبة السعر والربح</h3>
+<p class="note">حساب سريع ليك انت وقت التفاوض — مش بيظهر في التقرير ولا في اللينك المشترك.</p>
+<div class="row noprint"><label class="ck" style="padding:0"><span>سعر الشراء:</span><input type="number" id="buyP" inputmode="numeric" style="width:110px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
+<label class="ck" style="padding:0;margin-inline-start:10px"><span>سعر البيع:</span><input type="number" id="sellP" inputmode="numeric" style="width:110px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
+<button class="sec" id="calcbtn">احسب</button></div>
+<div class="note" id="calcmsg" style="margin-top:6px"></div></div>
 <div class="card" id="qrcard" style="display:none"><h3>كود QR للتقرير</h3>
 <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><div id="qr" style="background:#fff;padding:6px;border:1px solid var(--line);border-radius:4px"></div>
-<p class="note" style="flex:1;min-width:200px;margin:0">الكود ده بيفتح التقرير المحفوظ على الموبايل بالكاميرا. ينفع تطبعه وتلزقه على الجهاز، أو تبعته للعميل مع التقرير.</p></div></div>
+<p class="note" style="flex:1;min-width:200px;margin:0">الكود ده بيفتح التقرير المحفوظ على الموبايل بالكاميرا. ينفع تطبعه وتلزقه على الجهاز، أو تبعته للعميل مع التقرير.</p></div>
+<div class="row noprint"><button class="sec" id="stkbtn">اطبع ملصق الجهاز</button><span class="note">ملصق صغير فيه الموديل وآخر 4 من السيريال والتقييم وكود التقرير.</span></div></div>
+<div id="sticker"><div style="display:flex;gap:3mm;align-items:center"><div id="stq" style="width:24mm;height:24mm;flex:none"></div>
+<div style="flex:1"><div style="font-weight:700;font-size:12pt">فحص.اللاب</div><div id="stmodel" style="font-size:9pt;margin-top:1mm"></div><div id="stsn" class="ltr" style="font-size:9pt"></div><div id="stscore" style="font-size:9pt"></div></div></div>
+<div style="font-size:7pt;color:#555;margin-top:2mm">امسح الكود تشوف التقرير كامل</div></div>
+<div class="card" id="cmpcard"><h3>مقارنة جهازين</h3>
+<p class="note">خزّن الجهاز الحالي في خانة أ، وبعدين افتح الجهاز التاني وخزّنه في ب، وقارن بينهم في جدول واحد.</p>
+<div class="row noprint"><button class="sec" id="cmpa">خزّن كأ</button><button class="sec" id="cmpb">خزّن كب</button><button class="sec" id="cmpclear">امسح المقارنة</button></div>
+<table id="cmp" style="margin-top:8px"></table></div>
+<div class="card" id="rcptcard"><h3>إيصال استلام / ضمان</h3>
+<p class="note">إيصال صغير للعميل فيه تاريخ الفحص ومدة الضمان. السعر مش بيظهر فيه.</p>
+<div class="row noprint"><label class="ck" style="padding:0"><input type="checkbox" id="rcptuse"><span>ضمّن اسم العميل</span></label>
+<label class="ck" style="padding:0;margin-inline-start:10px"><span>مدة الضمان:</span>
+<select id="warranty" style="font-family:inherit;font-size:13px;padding:4px 6px"><option value="7">7 أيام</option><option value="15">15 يوم</option><option value="30">30 يوم</option><option value="0">بدون ضمان</option></select></label>
+<button class="acc" id="rcptbtn">اطبع الإيصال</button></div>
+<div class="note" id="rcptmsg" style="margin-top:6px"></div></div>
+<div id="receipt"><div style="text-align:center;font-weight:700;font-size:13pt">فحص.اللاب — إيصال استلام</div>
+<div style="text-align:center;font-size:8pt;color:#555;margin-bottom:3mm">فحص لابتوب مستعمل</div>
+<table style="width:100%;font-size:9pt;border-collapse:collapse">
+<tr><td style="padding:1.5mm 0;color:#555">التاريخ</td><td id="rcdate" style="padding:1.5mm 0"></td></tr>
+<tr id="rcclientrow"><td style="padding:1.5mm 0;color:#555">العميل</td><td id="rcclient" style="padding:1.5mm 0"></td></tr>
+<tr><td style="padding:1.5mm 0;color:#555">الجهاز</td><td id="rcmodel" style="padding:1.5mm 0"></td></tr>
+<tr><td style="padding:1.5mm 0;color:#555">السيريال (آخر 4)</td><td id="rcsn" class="ltr" style="padding:1.5mm 0"></td></tr>
+<tr><td style="padding:1.5mm 0;color:#555">نتيجة الفحص</td><td id="rcscore" style="padding:1.5mm 0"></td></tr>
+<tr><td style="padding:1.5mm 0;color:#555">الضمان</td><td id="rcwarranty" style="padding:1.5mm 0"></td></tr>
+</table>
+<div id="rcsigwrap" style="margin-top:4mm;font-size:9pt;color:#555">توقيع المستلم:</div>
+<div style="margin-top:6mm;display:flex;justify-content:space-between;font-size:8pt;color:#555"><span>فحص.اللاب</span><span>الجهاز اتفحص قدام العميل ومفيش أي برامج مقرصنة</span></div></div>
 <div class="card" id="sigcard"><h3>توقيع العميل / البائع</h3>
 <p class="note">اختياري. وقّع بالإصبع على الموبايل أو بالماوس، والتوقيع بيظهر في التقرير وفي الـ PDF المطبوع.</p>
 <canvas id="sig" width="640" height="200" style="display:block;width:100%;max-width:520px;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;touch-action:none;cursor:crosshair"></canvas>
@@ -802,6 +857,7 @@ function reportLines(){
   return L;
 }
 function drawRep(){
+  if(typeof checkDup==='function')checkDup();
   saveDraft();
   drawAna();
   const en=isEN();
@@ -817,6 +873,7 @@ function drawRep(){
 
 /* ---------- QR for the saved report ---------- */
 function drawQR(url){
+  window.__lastQR=url;
   try{
     const q=qrcode(0,'M');q.addData(url);q.make();
     $('qr').innerHTML=q.createSvgTag({cellSize:4,margin:1,scalable:true});
@@ -872,13 +929,18 @@ function drawRecs(){
   const q=(($('recq')||{}).value||'').trim().toLowerCase();
   if(q)a=a.filter(r=>((r.model||'')+' '+(r.sn||'')+' '+(r.verdict||'')).toLowerCase().indexOf(q)>=0);
   if(!a.length){$('rec').innerHTML='<tr><td>مفيش نتايج مطابقة.</td></tr>';return}
-  $('rec').innerHTML=a.map(r=>{
+  const head='<tr><th>التاريخ</th><th>الجهاز</th><th>التقييم</th><th>الحالة</th><th></th></tr>';
+  $('rec').innerHTML=head+a.map(r=>{
     const d=new Date(r.at).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
     const sc=r.score!=null?r.score+'/100':'—';
     const cls=r.score==null?'':(r.score>=80?'ok':(r.score>=60?'':'bad'));
-    return `<tr><td>${d}</td><td>${esc(r.model||'بدون موديل')}${r.sn?'<br><span class="note">سيريال: '+esc(r.sn)+'</span>':''}</td><td>${sc}</td><td><a href="?r=${encodeURIComponent(r.id)}">فتح</a></td></tr>`;
+    const st=r.status||'اتفحص';
+    const opts=['اتفحص','اتصلح','اتباع','مرتجع'].map(o=>`<option${o===st?' selected':''}>${o}</option>`).join('');
+    return `<tr><td>${d}</td><td>${esc(r.model||'بدون موديل')}${r.sn?'<br><span class="note">سيريال: '+esc(r.sn)+'</span>':''}</td><td>${sc}</td><td><select class="stsel" data-id="${esc(r.id)}" style="font-family:inherit;font-size:12px;padding:2px 4px">${opts}</select></td><td><a href="?r=${encodeURIComponent(r.id)}">فتح</a></td></tr>`;
   }).join('');
+  $('rec').querySelectorAll('.stsel').forEach(sel=>{sel.onchange=()=>setRecStatus(sel.getAttribute('data-id'),sel.value)});
 }
+function setRecStatus(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){a[i].status=val;localStorage.setItem(RK,JSON.stringify(a))}}catch(e){}}
 if($('recq'))$('recq').addEventListener('input',drawRecs);
 $('en').addEventListener('change',drawRep);
 $('recclear').onclick=()=>{if(confirm('هتمسح قائمة التقارير المحفوظة على الجهاز ده. التقارير نفسها مش هتتمسح من اللينكات. متأكد؟')){try{localStorage.removeItem(RK)}catch(e){}drawRecs()}};
@@ -886,12 +948,211 @@ $('wa').onclick=()=>{
   if(repEmpty()){emptyMsg();return}
   const a=analyze();
   const en=isEN();
-  const t=(en?'Laptop inspection report (':'تقرير فحص لابتوب (')+new Date().toLocaleDateString(en?'en-GB':'ar-EG')+')'+'\n'+(en?'Verdict: ':'التقييم: ')+a.score+'/100 - '+(en?enVal(a.verdict):a.verdict)+'\n\n'+shareText();
+  let t=(en?'Laptop inspection report (':'تقرير فحص لابتوب (')+new Date().toLocaleDateString(en?'en-GB':'ar-EG')+')'+'\n'+(en?'Verdict: ':'التقييم: ')+a.score+'/100 - '+(en?enVal(a.verdict):a.verdict)+'\n\n'+shareText();
+  if(window.__lastQR)t+='\n\n'+(en?'Full report: ':'التقرير كامل: ')+window.__lastQR;
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 };
 $('cp').onclick=async()=>{
   try{await navigator.clipboard.writeText(plain());$('cpn').textContent='اتنسخ.'}catch(e){
     const ta=document.createElement('textarea');ta.value=plain();document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();$('cpn').textContent='اتنسخ.'}
+};
+
+
+
+
+
+/* ---------- profit calculator ---------- */
+if($('calcbtn'))$('calcbtn').onclick=function(){
+  const b=parseFloat($('buyP').value), sl=parseFloat($('sellP').value);
+  const m=$('calcmsg');
+  if(isNaN(b)||isNaN(sl)||b<=0){m.textContent='اكتب سعر الشراء وسعر البيع الأول.';return}
+  const profit=sl-b, pct=Math.round(profit/b*100);
+  let t='الربح: '+profit.toLocaleString('en-US')+' جنيه ('+pct+'%)';
+  if(profit<=0)t='مفيش ربح — البيع أقل من الشراء ('+profit.toLocaleString('en-US')+' جنيه).';
+  const e=priceEst();
+  if(e){ if(sl>e.hi)t+=' — البيع أعلى من تقدير السوق ('+e.hi.toLocaleString('en-US')+' جنيه)، توقع تفاوض.'; else if(sl<e.lo)t+=' — البيع أقل من تقدير السوق ('+e.lo.toLocaleString('en-US')+' جنيه)، فيه مجال ترفع.'; }
+  m.textContent=t;
+};
+
+/* ---------- battery health from powercfg ---------- */
+if($('pcfgbtn'))$('pcfgbtn').onclick=function(){
+  const t=$('pcfg').value||'', m=$('pcfgmsg');
+  const num=re=>{const x=t.match(re);return x?parseFloat(x[1].replace(/[,\s]/g,'')):NaN};
+  const design=num(/DESIGN\s+CAPACITY[^0-9]*([\d,\s]+)\s*mWh/i);
+  const full=num(/FULL\s+CHARGE\s+CAPACITY[^0-9]*([\d,\s]+)\s*mWh/i);
+  const cyc=num(/CYCLE\s+COUNT[^0-9]*(\d+)/i);
+  if(!isNaN(design)&&!isNaN(full)&&design>0){
+    const h=Math.round(full/design*100);
+    setSpec('batteryHealth',h);drawSpecs();
+    m.textContent='صحة البطارية: '+h+'%'+(isNaN(cyc)?'':' — دورات الشحن: '+cyc);
+  } else if(!isNaN(cyc)){ m.textContent='لقيت دورات الشحن: '+cyc+' بس مش لقيت سعة البطارية. انسخ الجزء اللي فيه DESIGN و FULL CHARGE.'; }
+  else m.textContent='مش لاقي أرقام البطارية في النص. انسخ الجزء اللي فيه DESIGN CAPACITY و FULL CHARGE CAPACITY.';
+};
+
+/* ---------- quick mode ---------- */
+const QK='laptop-check-quick-v1';
+const navOrig=[];
+function applyQuick(on){
+  document.body.classList.toggle('quickmode',on);
+  const p1=$('p1')?$('p1').querySelector('.nav .acc'):null;
+  const p3=$('p3')?$('p3').querySelector('.nav .acc'):null;
+  const p5=$('p5')?$('p5').querySelector('.nav .sec'):null;
+  if(p1){p1.setAttribute('data-go',on?'3':'2');p1.textContent=on?'التالي: الاختبارات':'التالي: المواصفات'}
+  if(p3){p3.setAttribute('data-go',on?'5':'4');p3.textContent=on?'التالي: التقرير':'التالي: الفحص الخارجي'}
+  if(p5){p5.setAttribute('data-go',on?'3':'4')}
+  try{localStorage.setItem(QK,on?'1':'0')}catch(e){}
+}
+if($('quick')){
+  let q=false;try{q=localStorage.getItem(QK)==='1'}catch(e){}
+  $('quick').checked=q;if(q)applyQuick(true);
+  $('quick').onchange=()=>{applyQuick($('quick').checked);if(curStep!==1&&document.body.classList.contains('quickmode'))go(3)};
+}
+
+/* ---------- duplicate serial notice ---------- */
+function checkDup(){
+  const box=$('dupnote');if(!box)return;
+  const sn=(S.serial||'').trim();if(sn.length<3){box.style.display='none';return}
+  const last=sn.length>4?sn.slice(-4):sn;
+  const hit=recs().filter(r=>r.sn&&r.sn===last);
+  if(!hit.length){box.style.display='none';return}
+  const h=hit[0];
+  box.style.display='block';
+  box.innerHTML='الجهاز ده اتفحص قبل كده ('+new Date(h.at).toLocaleDateString('ar-EG')+' — '+esc(h.model||'بدون موديل')+'، '+((h.score!=null)?h.score+'/100':'بدون تقييم')+'). <a href="?r='+encodeURIComponent(h.id)+'">افتح التقرير القديم</a>';
+}
+
+/* ---------- report as PNG ---------- */
+if($('png'))$('png').onclick=function(){
+  if(repEmpty()){emptyMsg();return}
+  const rows=[];document.querySelectorAll('#rep tr').forEach(tr=>{const c=tr.children;if(c.length>=2&&c[1].textContent.trim())rows.push([c[0].textContent.trim(),c[1].textContent.trim()])});
+  const W=1000,PAD=56,LINE=46;
+  const cv=document.createElement('canvas');
+  const H=PAD*2+120+rows.length*LINE+60;
+  cv.width=W;cv.height=H;
+  const x=cv.getContext('2d');
+  x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
+  x.fillStyle='#0f6b4f';x.fillRect(0,0,W,10);
+  x.direction='rtl';x.textBaseline='middle';
+  x.fillStyle='#171c22';x.font='bold 34px Tahoma, Arial';x.textAlign='right';
+  x.fillText('فحص.اللاب — تقرير فحص لابتوب',W-PAD,PAD+26);
+  x.font='20px Tahoma, Arial';x.fillStyle='#5d6773';
+  x.fillText(new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}),W-PAD,PAD+66);
+  let y=PAD+120;
+  rows.forEach(function(r,i){
+    if(i%2===0){x.fillStyle='#f6f8f8';x.fillRect(PAD/2,y-LINE/2+4,W-PAD,y-LINE/2+4)}
+    x.font='21px Tahoma, Arial';
+    x.fillStyle='#5d6773';x.textAlign='right';x.fillText(r[0],W-PAD,y);
+    x.fillStyle='#171c22';x.textAlign='left';x.fillText(r[1].slice(0,60),PAD,y);
+    y+=LINE;
+  });
+  x.textAlign='center';x.fillStyle='#5d6773';x.font='18px Tahoma, Arial';
+  x.fillText('فحص.اللاب — mohamedtharwat556.github.io/laptop-check',W/2,H-28);
+  cv.toBlob(function(b){dlFile('laptop-check-report-'+today()+'.png',b)},'image/png');
+};
+
+/* ---------- compare two devices ---------- */
+const CK='laptop-check-compare-v1';
+function cmpData(){try{return JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch(e){return {}}}
+function snapDevice(){
+  const a=analyze();
+  return {at:Date.now(),model:(($('mdl').value||'').trim()||S.model||''),cpu:S.cpu||'',ram:S.ramGB||'',disk:S.disk||'',batt:S.batteryHealth||'',score:a.score,verdict:a.verdict,bad:a.bad||[],warn:a.warn||[]};
+}
+function drawCmp(){
+  const t=$('cmp');if(!t)return;
+  const d=cmpData();
+  if(!d.A&&!d.B){t.innerHTML='<tr><td class="note">لسه مفيش أجهزة متخزنة للمقارنة.</td></tr>';return}
+  const rows=[['الموديل','model'],['المعالج','cpu'],['الرام (GB)','ram'],['الهارد','disk'],['صحة البطارية %','batt'],['التقييم','score']];
+  let h='<tr><th></th><th>أ</th><th>ب</th></tr>';
+  rows.forEach(function(r){
+    const a=d.A?(d.A[r[1]]||'—'):'—', b=d.B?(d.B[r[1]]||'—'):'—';
+    h+='<tr><td>'+r[0]+'</td><td>'+esc(String(a))+'</td><td>'+esc(String(b))+'</td></tr>';
+  });
+  const va=d.A?(d.A.verdict||''):'—', vb=d.B?(d.B.verdict||''):'—';
+  h+='<tr><td>الحكم</td><td>'+esc(va)+'</td><td>'+esc(vb)+'</td></tr>';
+  const ba=d.A?((d.A.bad||[]).join(' / ')||'مفيش'):'—', bb=d.B?((d.B.bad||[]).join(' / ')||'مفيش'):'—';
+  h+='<tr><td>مشاكل</td><td>'+esc(ba)+'</td><td>'+esc(bb)+'</td></tr>';
+  t.innerHTML=h;
+}
+if($('cmpa'))$('cmpa').onclick=function(){const d=cmpData();d.A=snapDevice();try{localStorage.setItem(CK,JSON.stringify(d))}catch(e){}drawCmp();$('cmpa').textContent='اتخزن كأ ✓'};
+if($('cmpb'))$('cmpb').onclick=function(){const d=cmpData();d.B=snapDevice();try{localStorage.setItem(CK,JSON.stringify(d))}catch(e){}drawCmp();$('cmpb').textContent='اتخزن كب ✓'};
+if($('cmpclear'))$('cmpclear').onclick=function(){try{localStorage.removeItem(CK)}catch(e){}drawCmp();$('cmpa').textContent='خزّن كأ';$('cmpb').textContent='خزّن كب'};
+drawCmp();
+
+/* ---------- receipt ---------- */
+if($('rcptbtn'))$('rcptbtn').onclick=function(){
+  const sn=(S.serial||'').trim();
+  const w=parseInt($('warranty').value||'0',10);
+  $('rcdate').textContent=new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+  const useC=$('rcptuse').checked&&($('who').value||'').trim();
+  $('rcclientrow').style.display=useC?'':'none';
+  $('rcclient').textContent=useC?$('who').value.trim():'';
+  $('rcmodel').textContent=($('mdl').value||'').trim()||S.model||'';
+  $('rcsn').textContent=sn?(sn.length>4?sn.slice(-4):sn):'—';
+  const a=analyze();
+  $('rcscore').textContent=a.score+'/100 — '+a.verdict;
+  $('rcwarranty').textContent=w?('الجهاز مضمون '+w+' يوم من تاريخ الاستلام ضد أي عيب في الحالة اللي اتفحص عليها.'):'بدون ضمان.';
+  const sw=$('rcsigwrap');
+  sw.innerHTML='توقيع المستلم:';
+  if(SIG){const im=document.createElement('img');im.src=SIG;im.style.cssText='max-width:55mm;display:block;margin-top:1mm;border-bottom:1px solid #999';sw.appendChild(im)}
+  document.body.classList.add('rcpt');
+  setTimeout(function(){window.print()},250);
+};
+addEventListener('afterprint',function(){document.body.classList.remove('rcpt')});
+
+/* ---------- device sticker ---------- */
+if($('stkbtn'))$('stkbtn').onclick=function(){
+  const url=window.__lastQR;
+  if(!url){alert('احفظ التقرير الأول من زر "حلل واحفظ التقرير"، وبعدها الملصق هياخد لينك التقرير.');return}
+  try{const q=qrcode(0,'M');q.addData(url);q.make();$('stq').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){}
+  const sn=(S.serial||'').trim();
+  $('stmodel').textContent=($('mdl').value||'').trim()||(S.model||'');
+  $('stsn').textContent=sn?('سيريال: '+(sn.length>4?sn.slice(-4):sn)):'';
+  $('stscore').textContent='التقييم: '+analyze().score+'/100 — '+new Date().toLocaleDateString('ar-EG');
+  document.body.classList.add('sticker');
+  setTimeout(function(){window.print()},250);
+};
+addEventListener('afterprint',function(){document.body.classList.remove('sticker')});
+
+/* ---------- log export + backup ---------- */
+function dlFile(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
+function today(){return new Date().toISOString().slice(0,10)}
+if($('recexp'))$('recexp').onclick=function(){
+  const a=recs().slice().sort(function(x,y){return (y.at||0)-(x.at||0)});
+  if(!a.length){$('recmsg').textContent='مفيش تقارير محفوظة تتصدّر لسه.';return}
+  const rows=[['التاريخ','الموديل','آخر 4 من السيريال','التقييم','الحكم','الحالة','لينك التقرير']];
+  a.forEach(function(r){
+    rows.push([new Date(r.at||Date.now()).toLocaleString('ar-EG'),r.model||'',r.sn||'',(r.score!=null?r.score:''),r.verdict||'',(r.status||'اتفحص'),location.origin+location.pathname+'?r='+r.id]);
+  });
+  const csv='\ufeff'+rows.map(function(row){return row.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  dlFile('laptop-check-log-'+today()+'.csv',new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  $('recmsg').textContent='اتصدّر '+a.length+' تقرير. الملف فيه آخر 4 أرقام من السيريال بس.';
+};
+if($('recbak'))$('recbak').onclick=function(){
+  let draft=null;try{draft=JSON.parse(localStorage.getItem(AS)||'null')}catch(e){}
+  const data={app:'laptop-check',v:1,at:Date.now(),reports:recs(),draft:draft};
+  dlFile('laptop-check-backup-'+today()+'.json',new Blob([JSON.stringify(data)],{type:'application/json'}));
+  $('recmsg').textContent='اتنزّلت النسخة: '+recs().length+' تقرير'+(draft?' + مسودة الفحص الحالية':'')+'.';
+};
+if($('recres'))$('recres').onclick=function(){$('recfile').click()};
+if($('recfile'))$('recfile').onchange=function(e){
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=function(){
+    let d=null;try{d=JSON.parse(rd.result)}catch(err){}
+    if(!d||(!Array.isArray(d.reports)&&!d.draft)){$('recmsg').textContent='الملف ده مش نسخة احتياطية من الأداة.';e.target.value='';return}
+    const inc=Array.isArray(d.reports)?d.reports:[];
+    const map={};recs().forEach(function(r){map[r.id]=r});
+    let added=0;inc.forEach(function(r){if(r&&r.id&&!map[r.id]){map[r.id]=r;added++}});
+    const merged=Object.keys(map).map(function(k){return map[k]}).sort(function(x,y){return (y.at||0)-(x.at||0)}).slice(0,50);
+    try{localStorage.setItem(RK,JSON.stringify(merged))}catch(err){}
+    drawRecs();
+    if(d.draft&&confirm('فيه كمان مسودة فحص في النسخة. تفتحها دلوقتي؟ (هتستبدل اللي مكتوب حاليًا)')){
+      try{localStorage.setItem(AS,JSON.stringify(d.draft))}catch(err){}
+      location.reload();return;
+    }
+    $('recmsg').textContent='اتضاف '+added+' تقرير للسجل (بقى فيه '+merged.length+').';
+    e.target.value='';
+  };
+  rd.readAsText(f);
 };
 
 /* ---------- AI + save ---------- */
