@@ -767,10 +767,10 @@ const EN_V={'سليم':'OK','عيب':'Faulty','لم يُفحص':'Not tested','س
 function isEN(){const e=$('en');return !!(e&&e.checked)}
 function enKey(k){if(EN_K[k])return EN_K[k];if(k.indexOf('خارجي: ')===0)return 'Body: '+enKey(k.slice(7));if(k.indexOf('برنامج: ')===0)return 'App: '+k.slice(8);if(k.indexOf('صورة: ')===0)return 'Photo: '+k.slice(6);return k}
 function enVal(v){if(v==null)return v;if(EN_V[v])return EN_V[v];
-  if(v.indexOf('حالة كويسة')===0)return 'Good condition. Worth buying.';
-  if(v.indexOf('حالة مقبولة')===0)return 'Fair condition. Negotiate or fix the listed items.';
-  if(v.indexOf('حالة ضعيفة')===0)return 'Poor condition. Avoid, or only at a much lower price.';
-  return v.replace('خطوات اتعملت: ','steps done: ').replace(' من ',' of ').replace('اتعملت كل الخطوات','all steps done').replace('آخر 4: ','last 4: ')}
+  return v.replace('حالة كويسة. ينفع تشتريه.','Good condition. Worth buying.')
+    .replace('حالة مقبولة. فيه نقط تتفاوض عليها في السعر أو تتصلح.','Fair condition. Negotiate or fix the listed items.')
+    .replace('حالة ضعيفة. الأفضل تتجنبه أو السعر ينزل كتير.','Poor condition. Avoid, or only at a much lower price.')
+    .replace('خطوات اتعملت: ','steps done: ').replace(' من ',' of ').replace('اتعملت كل الخطوات','all steps done').replace('آخر 4: ','last 4: ').replace('اتسطّب','Installed').replace('سليم','OK').replace('عيب','Faulty')}
 function reportLines(){
   const L=[];
   const who=$('who').value.trim(),mdl=$('mdl').value.trim(),pr=$('price').value.trim();
