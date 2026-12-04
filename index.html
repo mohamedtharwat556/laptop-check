@@ -163,6 +163,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
  #tips td:first-child,#wlinks td:first-child{width:auto;margin-bottom:2px}
  .score .num{font-size:34px;min-width:74px}
 }
+body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.quickmode #steps [data-go="6"],body.quickmode #steps [data-go="7"],body.quickmode #steps [data-go="8"]{display:none!important}
 @media print{
  @page{margin:14mm}
  .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#profitcard,#handcard,#ramcard,#touchcard,#qcard,#notechips,#disccard,#adcard,#aiprice,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
@@ -1059,6 +1060,7 @@ function applyQuick(on){
   if(p1){p1.setAttribute('data-go',on?'3':'2');p1.textContent=on?'التالي: الاختبارات':'التالي: المواصفات'}
   if(p3){p3.setAttribute('data-go',on?'5':'4');p3.textContent=on?'التالي: التقرير':'التالي: الفحص الخارجي'}
   if(p5){p5.setAttribute('data-go',on?'3':'4')}
+  const p3b=$('p3')?$('p3').querySelector('.nav .sec'):null;if(p3b)p3b.setAttribute('data-go',on?'1':'2');
   try{localStorage.setItem(QK,on?'1':'0')}catch(e){}
 }
 if($('quick')){
@@ -1222,7 +1224,9 @@ async function priceAI(){
     const r=await fto(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({label:'',report:rep})});
     const d=await r.json();
     if(!r.ok||!d.analysis||!/جنيه/.test(d.analysis))throw 0;
-    o.className='ai';o.textContent=d.analysis.trim().replace(/^[^\n]*?(?=من\s*[\d٠-٩])/,'السعر المقترح: ')+'\n(تقدير تقريبي، راجع أسعار السوق الحالية.)';
+    const m=d.analysis.match(/السعر المقترح[^\n]*جنيه[^\n]*(?:\n(?!\(تقدير)[^\n]+)?/);
+    if(!m)throw 0;
+    o.className='ai';o.textContent=m[0].trim().replace(/^[^\n]*?(?=من\s*[\d٠-٩])/,'السعر المقترح: ')+'\n(تقدير تقريبي، راجع أسعار السوق الحالية.)';
   }catch(e){const x=priceEst();o.className='ai note';o.textContent=x?('تقدير تقريبي من المواصفات: من '+x.lo.toLocaleString('en-US')+' إلى '+x.hi.toLocaleString('en-US')+' جنيه.'):'التقدير مش متاح دلوقتي. أكمل المواصفات وجرب تاني.'}
 }
 
