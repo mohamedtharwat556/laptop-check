@@ -230,6 +230,8 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <div class="row noprint"><label class="ck" style="padding:0"><input type="checkbox" id="quick"><span>شغّل الفحص السريع</span></label></div></div>
 <div class="card" id="recwrap" style="display:none"><h3>سجل الأجهزة اللي اتفحصت</h3>
 <div class="fld" style="grid-template-columns:1fr;margin:0 0 8px"><input type="text" id="recq" placeholder="دوّر بالموديل أو آخر أرقام السيريال"></div>
+<div class="note" id="recstats" style="margin-bottom:6px"></div>
+<select id="recsort" class="noprint" style="font-family:inherit;margin-bottom:6px"><option value="new">الأحدث أولاً</option><option value="hi">الأعلى تقييماً</option><option value="lo">الأقل تقييماً</option></select>
 <table id="rec"></table>
 <p class="note" style="margin-bottom:0">السجل محفوظ على الجهاز ده بس (مش على السيرفر)، عشان ترجع لأي تقرير حفظته من غير ما تدور على اللينك.</p>
 <div class="row noprint" style="margin-top:8px"><button class="sec" id="recexp">تصدير السجل Excel/CSV</button><button class="sec" id="recclear" style="font-size:12px;padding:3px 10px">مسح السجل</button></div></div>
@@ -378,7 +380,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <button class="sec" id="discb" type="button">احسب الخصم</button><div class="note" id="discout" style="margin-top:6px"></div></div>
 <div class="card" id="adcard"><h3>نص إعلان البيع</h3>
 <p class="note">بيكتب إعلان جاهز للنسخ من المواصفات والفحص (من غير سيريال ولا اسم عميل).</p>
-<button class="sec" id="adb" type="button">اكتب الإعلان</button> <button class="sec" id="adcp" type="button" style="display:none">نسخ الإعلان</button>
+<button class="sec" id="adb" type="button">اكتب الإعلان</button> <button class="sec" id="onel" type="button">نسخ ملخص سطر واحد</button> <button class="sec" id="adcp" type="button" style="display:none">نسخ الإعلان</button>
 <textarea id="adtx" rows="9" style="width:100%;margin-top:8px;display:none;font-family:inherit"></textarea></div>
 <div class="card" id="qrcard" style="display:none"><h3>كود QR للتقرير</h3>
 <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><div id="qr" style="background:#fff;padding:6px;border:1px solid var(--line);border-radius:4px"></div>
@@ -900,6 +902,7 @@ function reportLines(){
   if(NX.touch)L.push(['اللمس المتعدد','حتى '+NX.touch.max+' نقاط']);
   {const m=Math.round((Date.now()-(NX.t0||Date.now()))/60000);if(m>=1&&m<=720)L.push(['مدة الفحص',m+' دقيقة'])}
   if(NX.stress)L.push(['اختبار الحمل','نزول الأداء '+NX.stress.drop+'% ('+NX.stress.secs+' ث)']);
+  {const tot=TESTS.length+EXT.length+3;let dn=TESTS.filter(k=>T[k]&&T[k]!=='لم يُفحص').length+EXT.filter(k=>X[k]&&X[k]!=='لم يُفحص').length+(S.cpu?1:0)+(S.ramGB?1:0)+(S.disk?1:0);L.push(['اكتمال الفحص',Math.round(dn/tot*100)+'%'])}
   {const a=analyze();L.push(['التقييم',a.score+' / 100 - '+a.verdict])}
   if($('notes').value.trim())L.push(['ملاحظات',$('notes').value.trim()]);
   return L;
@@ -977,6 +980,9 @@ function drawRecs(){
   const q=(($('recq')||{}).value||'').trim().toLowerCase();
   if(q)a=a.filter(r=>((r.model||'')+' '+(r.sn||'')+' '+(r.verdict||'')).toLowerCase().indexOf(q)>=0);
   if(!a.length){$('rec').innerHTML='<tr><td>مفيش نتايج مطابقة.</td></tr>';return}
+  {const all=recs();const sc=all.filter(r=>r.score!=null).map(r=>r.score);const avg=sc.length?Math.round(sc.reduce((x,y)=>x+y,0)/sc.length):0;const cnt={};all.forEach(r=>{const k=r.status||'اتفحص';cnt[k]=(cnt[k]||0)+1});
+    const sm=$('recstats');if(sm)sm.textContent='إجمالي: '+all.length+' جهاز | متوسط التقييم: '+avg+'/100 | '+Object.keys(cnt).map(k=>k+': '+cnt[k]).join(' | ')}
+  {const so=(($('recsort')||{}).value)||'new';if(so==='hi')a.sort((x,y)=>(y.score||0)-(x.score||0));else if(so==='lo')a.sort((x,y)=>(x.score==null?999:x.score)-(y.score==null?999:y.score))}
   const head='<tr><th>التاريخ</th><th>الجهاز</th><th>التقييم</th><th>الحالة</th><th></th></tr>';
   $('rec').innerHTML=head+a.map(r=>{
     const d=new Date(r.at).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
@@ -990,6 +996,7 @@ function drawRecs(){
 }
 function setRecStatus(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){a[i].status=val;localStorage.setItem(RK,JSON.stringify(a))}}catch(e){}}
 if($('recq'))$('recq').addEventListener('input',drawRecs);
+if($('recsort'))$('recsort').addEventListener('change',drawRecs);
 $('en').addEventListener('change',drawRep);
 $('recclear').onclick=()=>{if(confirm('هتمسح قائمة التقارير المحفوظة على الجهاز ده. التقارير نفسها مش هتتمسح من اللينكات. متأكد؟')){try{localStorage.removeItem(RK)}catch(e){}drawRecs()}};
 $('wa').onclick=()=>{
@@ -1335,6 +1342,25 @@ $('touchb').onclick=()=>{
   const up=e=>{act.delete(e.pointerId);upd()};d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
   d.querySelector('#tcx').onclick=e=>{e.stopPropagation();d.remove();NX.touch={max:mx};$('touchst').textContent='أقصى لمس: '+mx+(mx>=5?' (ممتاز)':mx>=2?' (متعدد شغال)':' (مفيش لمس متعدد)');drawRep()};
 };
+
+$('onel').onclick=()=>{
+  const a=analyze();const mdl=(($('mdl').value||'').trim()||[(S.maker||''),(S.model||'')].join(' ').trim()||'لابتوب');
+  const parts=[mdl,S.cpu,S.ramGB?S.ramGB+'GB رام':'',S.disk,S.batteryHealth?'بطارية '+S.batteryHealth+'%':'','تقييم '+a.score+'/100'].filter(Boolean);
+  const t=parts.join(' | ');try{navigator.clipboard.writeText(t)}catch(e){}
+  const o=$('adtx');o.value=t;o.style.display='block';$('onel').textContent='اتنسخ ✔';
+};
+/* english for batch2-4 labels */
+(function(){
+  const pairs=[[TAM,['Serial differs between BIOS and device/box','Bottom screws stripped or missing','Case seams opened or tool marks','Stickers/seals removed or covered','Screen/bezel color differs (replaced screen)','Battery non-original or swollen','Charger non-original or hot','Keyboard replaced / layout mismatch','Burnt smell, liquid damage or corrosion']],
+  [PORTS,['USB ports work','HDMI / external display works','Charger charges and is recognized','3.5mm jack works','SD card reader works','Wi-Fi and Bluetooth work','Fan runs without strange noise']],
+  [LOCKS,['Windows activated','No BIOS password','No MDM / company management lock','Secure Boot and TPM enabled','Serial matches box and invoice (not stolen)']],
+  [ACC,['Original box','Original charger','Purchase invoice','Valid warranty','Bag or extra cables']]];
+  pairs.forEach(([ar,en])=>ar.forEach((a,i)=>{EN_K['قفل: '+a]='Lock: '+en[i];EN_K['منفذ: '+a]='Port: '+en[i];EN_V[a]=en[i]}));
+  Object.assign(EN_K,{'علامات تلاعب':'Tampering signs','الملحقات والأوراق':'Accessories & papers','فحص الرام السريع':'Quick RAM check','اللمس المتعدد':'Multi-touch','مدة الفحص':'Inspection time','اكتمال الفحص':'Completion','اختبار الحمل':'Load test','معلن مقابل حقيقي: المعالج':'Declared vs actual: CPU','معلن مقابل حقيقي: الرام':'Declared vs actual: RAM','معلن مقابل حقيقي: التخزين':'Declared vs actual: Storage'});
+  Object.assign(EN_V,{'مطابق':'Match','غير مطابق':'Mismatch','لا يوجد':'None','تمام':'OK'});
+  const ALLP=[];pairs.forEach(([ar,en])=>ar.forEach((a,i)=>ALLP.push([a,en[i]])));
+  const _ev0=enVal;enVal=function(v){if(v==null)return v;let x=String(v);ALLP.forEach(([a,e])=>{if(x.indexOf(a)>=0)x=x.split(a).join(e)});x=x.split(' / ').join(', ').replace(/(\d+) دقيقة/,'$1 min');return _ev0(x)};
+})();
 /* ---------- AI + save ---------- */
 $('aib').onclick=async()=>{
   const filled=(S.cpu&&S.ramGB)||TESTS.filter(k=>T[k]).length>=3||EXT.filter(k=>X[k]).length>=2;
