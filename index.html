@@ -165,7 +165,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 }
 @media print{
  @page{margin:14mm}
- .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#profitcard,#aiprice,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
+ .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#profitcard,#disccard,#adcard,#aiprice,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
  .shell{display:block;padding:0;max-width:none}
  main{padding:0}
  .panel{display:none!important}
@@ -323,6 +323,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <p class="note" style="margin-top:0">الشاشة هتتملي بألوان (أسود، أبيض، أحمر، أخضر، أزرق). دوس عشان تغيّر اللون، وادور على بكسلات ميتة أو بقع أو تسريب إضاءة. النتيجة اختارها في «شاشة» فوق.</p>
 <button class="sec" id="solidb" type="button">ابدأ فحص الألوان</button></div>
 <div class="card" id="portcard"><h3>المنافذ والشاحن</h3><div id="portlist"></div></div>
+<div class="card" id="lockcard"><h3>الأقفال والتفعيل</h3><p class="note" style="margin-top:0">حاجات بتبوّظ الشراء لو اتأخرت. اسأل وجرّب.</p><div id="locklist"></div></div>
 <div class="nav"><button class="sec" data-go="2">السابق</button><button class="acc" data-go="4">التالي: الفحص الخارجي</button></div>
 </section>
 
@@ -364,6 +365,13 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <label class="ck" style="padding:0;margin-inline-start:10px"><span>سعر البيع:</span><input type="number" id="sellP" inputmode="numeric" style="width:110px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
 <button class="sec" id="calcbtn">احسب</button></div>
 <div class="note" id="calcmsg" style="margin-top:6px"></div></div>
+<div class="card" id="disccard"><h3>الخصم المقترح للتفاوض</h3>
+<p class="note">لك انت وقت التفاوض، مش بيظهر في التقرير ولا في اللينك.</p>
+<button class="sec" id="discb" type="button">احسب الخصم</button><div class="note" id="discout" style="margin-top:6px"></div></div>
+<div class="card" id="adcard"><h3>نص إعلان البيع</h3>
+<p class="note">بيكتب إعلان جاهز للنسخ من المواصفات والفحص (من غير سيريال ولا اسم عميل).</p>
+<button class="sec" id="adb" type="button">اكتب الإعلان</button> <button class="sec" id="adcp" type="button" style="display:none">نسخ الإعلان</button>
+<textarea id="adtx" rows="9" style="width:100%;margin-top:8px;display:none;font-family:inherit"></textarea></div>
 <div class="card" id="qrcard" style="display:none"><h3>كود QR للتقرير</h3>
 <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><div id="qr" style="background:#fff;padding:6px;border:1px solid var(--line);border-radius:4px"></div>
 <p class="note" style="flex:1;min-width:200px;margin:0">الكود ده بيفتح التقرير المحفوظ على الموبايل بالكاميرا. ينفع تطبعه وتلزقه على الجهاز، أو تبعته للعميل مع التقرير.</p></div>
@@ -480,7 +488,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 const $=id=>document.getElementById(id);
-var NX={decl:{},tam:{},port:{},stress:null};
+var NX={decl:{},tam:{},port:{},lock:{},stress:null};
 const API='https://obzqenhfsidayhnvffyk.supabase.co/functions/v1/laptop-ai';
 const S={},T={},auto={};
 var curStep=1,restoredStep=1;
@@ -767,7 +775,7 @@ function collectChecks(){const o={};document.querySelectorAll('input[type=radio]
 function saveDraft(){
   clearTimeout(asTimer);
   asTimer=setTimeout(()=>{try{
-    localStorage.setItem(AS,JSON.stringify({who:$('who').value,mdl:$('mdl').value,price:$('price').value,notes:$('notes').value,S,T,X,XN,usb:U,prog:P,checks:collectChecks(),step:curStep,at:Date.now()}))
+    localStorage.setItem(AS,JSON.stringify({who:$('who').value,mdl:$('mdl').value,price:$('price').value,notes:$('notes').value,S,T,X,XN,nx:NX,usb:U,prog:P,checks:collectChecks(),step:curStep,at:Date.now()}))
   }catch(e){}},350);
 }
 function clearDraft(){try{localStorage.removeItem(AS)}catch(e){}}
@@ -779,6 +787,7 @@ function restoreDraft(){
   Object.assign(S,d.S||{});Object.assign(T,d.T||{});Object.assign(X,d.X||{});Object.assign(XN,d.XN||{});U=Object.assign({},d.usb||{});P=Object.assign({},d.prog||{});
   Object.keys(XN).forEach(part=>{const i=EXT.indexOf(part);const el=document.querySelector(`[data-xn="${i}"]`);if(i>=0&&el)el.value=XN[part]});
   Object.entries(d.checks||{}).forEach(([n,i])=>{const r=document.getElementsByName(n)[i];if(r&&!r.checked){r.checked=true;if(r.onchange)r.onchange()}});
+  if(d.nx){['tam','port','lock'].forEach(k=>Object.assign(NX[k],d.nx[k]||{}));NX.dv=d.nx.dv||null;NX.stress=d.nx.stress||null;try{syncNX()}catch(e){}}
   restoredStep=d.step||1;
   drawSpecs();drawKb();drawUsb();drawProgs();
   return true;
@@ -835,6 +844,7 @@ function analyze(){
   Object.keys(NX.decl).forEach(k=>{if(NX.decl[k]==='غير مطابق'){bad.push('المواصفة المعلنة ('+({cpu:'المعالج',ram:'الرام',sto:'التخزين'}[k])+') مش مطابقة للحقيقي');score-=15}});
   Object.keys(NX.tam).filter(k=>NX.tam[k]).forEach(k=>{bad.push('علامة تلاعب: '+k);score-=8});
   Object.keys(NX.port).filter(k=>NX.port[k]==='عيب').forEach(k=>{bad.push('عيب: '+k);score-=5});
+  Object.keys(NX.lock).filter(k=>NX.lock[k]==='عيب').forEach(k=>{bad.push('قفل أو تفعيل: '+k);score-=10});
   if(NX.stress){if(NX.stress.drop>=35){warn.push('الأداء نزل '+NX.stress.drop+'% تحت الحمل (سخونة محتملة)');score-=8}else if(NX.stress.drop>=20)warn.push('الأداء نزل '+NX.stress.drop+'% تحت الحمل')}
   score=Math.max(0,score);
   let verdict,cls;
@@ -875,6 +885,7 @@ function reportLines(){
   {const d=NX.decl;[['cpu','المعالج'],['ram','الرام'],['sto','التخزين']].forEach(([k,l])=>{if(d[k])L.push(['معلن مقابل حقيقي: '+l,d[k]])})}
   {const t=Object.keys(NX.tam);if(t.length){const f=t.filter(k=>NX.tam[k]);L.push(['علامات تلاعب',f.length?f.join(' / '):'لا يوجد'])}}
   Object.keys(NX.port).forEach(k=>L.push(['منفذ: '+k,NX.port[k]]));
+  Object.keys(NX.lock).forEach(k=>L.push(['قفل: '+k,NX.lock[k]]));
   if(NX.stress)L.push(['اختبار الحمل','نزول الأداء '+NX.stress.drop+'% ('+NX.stress.secs+' ث)']);
   {const a=analyze();L.push(['التقييم',a.score+' / 100 - '+a.verdict])}
   if($('notes').value.trim())L.push(['ملاحظات',$('notes').value.trim()]);
@@ -1202,7 +1213,7 @@ function drawPorts(){$('portlist').innerHTML=PORTS.map((t,i)=>`<div style="margi
 drawTam();drawPorts();
 function decl(){
   const out=[];const c=($('dcpu').value||'').trim(),r=parseFloat($('dram').value),st=parseFloat($('dsto').value);
-  NX.decl={};
+  NX.decl={};NX.dv={c:c,r:$('dram').value,s:$('dsto').value};
   if(c){const digs=(c.match(/\d{3,5}/)||[])[0];const actual=S.cpu||'';
     if(actual&&digs){const ok=actual.replace(/\D/g,'').includes(digs)||new RegExp(digs).test(actual);NX.decl.cpu=ok?'مطابق':'غير مطابق';out.push([ok,'المعالج: المعلن '+c+' | الفعلي '+actual])}
     else if(!actual)out.push([null,'المعالج الفعلي لسه ما اتقراش'])}
@@ -1239,6 +1250,45 @@ $('solidb').onclick=()=>{
   document.addEventListener('keydown',kd,true);set();document.body.appendChild(d);
   try{d.requestFullscreen&&d.requestFullscreen().catch(()=>{})}catch(e){}
 };
+
+/* ---------- batch3: locks, discount, ad, draft persistence ---------- */
+const LOCKS=['ويندوز متفعّل (Settings > Activation)','مفيش باسورد على البيوس','مفيش قفل إدارة شركة أو MDM (شاشة "هذا الجهاز تديره مؤسسة")','Secure Boot وTPM شغالين (مطلوبين لويندوز 11)','الجهاز مش مسجّل مسروق (سيريال عند البائع يطابق العلبة والفاتورة)'];
+function drawLocks(){$('locklist').innerHTML=LOCKS.map((t,i)=>`<div style="margin:8px 0">${t}<span class="seg" style="display:inline-flex;margin-right:8px" data-lk="${i}"><label class="ok"><input type="radio" name="lk${i}"><span>تمام</span></label><label class="bad"><input type="radio" name="lk${i}"><span>عيب</span></label></span></div>`).join('');
+  document.querySelectorAll('[data-lk]').forEach(b=>b.querySelectorAll('input').forEach((r,j)=>r.onchange=()=>{NX.lock[LOCKS[b.dataset.lk]]=j?'عيب':'تمام';drawRep();try{drawAna()}catch(e){}}))}
+drawLocks();
+$('discb').onclick=()=>{
+  const a=analyze(),o=$('discout');
+  const e=(typeof priceEst==='function')?priceEst():null;
+  const ask=parseFloat($('price').value);
+  const base=!isNaN(ask)&&ask>0?ask:(e?Math.round((e.lo+e.hi)/2):0);
+  let pct=Math.min(40,Math.round((100-a.score)*0.6));
+  if(a.bad.length===0&&a.warn.length<=2)pct=Math.min(pct,3);
+  if(!base){o.textContent='اكتب السعر المطلوب فوق (خطوة البيانات) أو كمّل المعالج عشان أقدر أحسب.';return}
+  const amt=Math.round(base*pct/100/50)*50;
+  o.textContent='السعر الأساسي: '+base.toLocaleString('en-US')+' جنيه'+(!isNaN(ask)&&ask>0?' (المطلوب)':' (تقدير السوق)')+'\nالخصم المقترح: '+pct+'% = حوالي '+amt.toLocaleString('en-US')+' جنيه\nالسعر بعد الخصم: '+(base-amt).toLocaleString('en-US')+' جنيه\nالسبب: التقييم '+a.score+'/100'+(a.bad.length?' ومشاكل: '+a.bad.slice(0,3).join('، '):'')+'.';
+  o.style.whiteSpace='pre-wrap';
+};
+$('adb').onclick=()=>{
+  const a=analyze(),mdl=(($('mdl').value||'').trim()||[(S.maker||''),(S.model||'')].join(' ').trim()||'لابتوب');
+  const L=['للبيع: '+mdl+' (مستعمل - اتفحص بالكامل)'];
+  if(S.cpu)L.push('المعالج: '+S.cpu);
+  if(S.ramGB)L.push('الرام: '+S.ramGB+' GB');
+  if(S.disk)L.push('التخزين: '+S.disk);
+  if(S.gpu)L.push('كارت الشاشة: '+S.gpu);
+  if(S.batteryHealth)L.push('صحة البطارية: '+S.batteryHealth+'%');
+  L.push('تقييم الفحص: '+a.score+' / 100');
+  if(a.good.length)L.push('سليم: '+a.good.join('، '));
+  {const bb=a.bad.filter(x=>!/^(المواصفة المعلنة|علامة تلاعب)/.test(x));if(bb.length)L.push('ملاحظات بصراحة: '+bb.join('، '))}
+  L.push('الجهاز متفحص بتقرير مفصل وممكن أبعتلك التقرير. التواصل واتساب.');
+  const t=$('adtx');t.value=L.join('\n');t.style.display='block';$('adcp').style.display='inline-block';
+};
+$('adcp').onclick=()=>{const t=$('adtx');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')};$('adcp').textContent='اتنسخ ✔'};
+function syncNX(){
+  $('dcpu').value=NX.dv?NX.dv.c||'':'';$('dram').value=NX.dv?NX.dv.r||'':'';$('dsto').value=NX.dv?NX.dv.s||'':'';
+  decl();
+  document.querySelectorAll('[data-tam]').forEach(c=>{c.checked=!!NX.tam[TAM[c.dataset.tam]]});
+  [['pt',PORTS,'port'],['lk',LOCKS,'lock']].forEach(([k,arr,key])=>{document.querySelectorAll('[data-'+k+']').forEach(b=>{const v=NX[key][arr[b.dataset[k]]];if(v){const r=b.querySelectorAll('input')[v==='عيب'?1:0];if(r)r.checked=true}})})
+}
 /* ---------- AI + save ---------- */
 $('aib').onclick=async()=>{
   const filled=(S.cpu&&S.ramGB)||TESTS.filter(k=>T[k]).length>=3||EXT.filter(k=>X[k]).length>=2;
