@@ -173,7 +173,7 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
  .panel{display:none!important}
  .panel.on{animation:none!important}
  #p5{display:block!important}
- body.rcpt #p5,body.sticker #p5,body.ptagp #p5{display:none!important}
+ body.rcpt #p5,body.sticker #p5,body.ptagp #p5,body.blankck #p5{display:none!important}
  body{background:#fff}
  .card,.test,.score,.ab,.xi{border-color:#bbb;box-shadow:none}
  body.quickmode [data-go="2"],body.quickmode [data-go="4"],body.quickmode [data-go="6"],body.quickmode [data-go="7"],body.quickmode [data-go="8"]{display:none!important}
@@ -188,6 +188,10 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
  body.ptagp #ptag{display:block!important;width:100mm;border:2px solid #333;border-radius:3mm;padding:5mm;box-sizing:border-box}
  body.ptagp .shell{display:block!important;padding:0}
  #sticker{display:none}
+ #blankck{display:none}
+ body.blankck .panel,body.blankck .top,body.blankck .rail,body.blankck .printhdr{display:none!important}
+ body.blankck #blankck{display:block!important;width:180mm}
+ body.blankck .shell{display:block!important;padding:0}
  .printhdr{display:flex!important;position:fixed;top:0;left:0;right:0;justify-content:space-between;font-size:11px;color:#444;border-bottom:1px solid #999;padding-bottom:5px;margin:0;background:#fff}
  #p5{padding-top:26px}
  #p5 h2{font-size:20px;margin-top:0}
@@ -401,6 +405,9 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <div class="card noprint" id="tagcard"><h3>بطاقة سعر للعرض</h3>
 <p class="note">بطاقة تتحط جنب الجهاز: الموديل والمواصفات والدرجة والسعر بخط كبير. من غير سيريال.</p>
 <div class="row noprint"><label class="ck" style="padding:0"><span>سعر العرض (جنيه):</span><input type="number" id="tagp" inputmode="numeric" style="width:120px;font-family:inherit;padding:6px 8px"></label> <button class="sec" id="tagbtn" type="button">اطبع بطاقة السعر</button></div></div>
+<div class="card noprint" id="blankcard"><h3>شيك ليست فاضية للطباعة</h3>
+<p class="note">تطبع ورقة فاضية تاخدها معاك وانت بتفحص جهاز في محل أو عند بائع، وتعلّم فيها بالقلم.</p>
+<div class="row noprint"><button class="sec" id="blankbtn" type="button">اطبع الشيك ليست</button></div></div>
 <div class="card noprint" id="faircard"><h3>تقدير سعر عادل (من غير نت)</h3>
 <p class="note">حساب محلي تقريبي من المعالج والرام والهارد وصحة البطارية ومصروف الإصلاح. مش سعر السوق النهائي، بس نقطة بداية للتفاوض.</p>
 <div class="row noprint"><button class="sec" id="fairbtn" type="button">احسب تقدير السعر</button></div>
@@ -508,6 +515,29 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 </table>
 <div id="rcsigwrap" style="margin-top:4mm;font-size:9pt;color:#555">توقيع المستلم:</div>
 <div style="margin-top:6mm;display:flex;justify-content:space-between;font-size:8pt;color:#555"><span>فحص.اللاب</span><span>الجهاز اتفحص قدام العميل ومفيش أي برامج مقرصنة</span></div></div>
+<div id="blankck"><div style="text-align:center;font-weight:700;font-size:14pt">فحص.اللاب — شيك ليست فحص لابتوب</div>
+<div style="text-align:center;font-size:8pt;color:#555;margin-bottom:4mm">اطبعها وعلّم بالقلم وانت بتفحص</div>
+<table style="width:100%;font-size:9pt;border-collapse:collapse">
+<tr><td style="padding:1.5mm 0;width:30mm;color:#555">التاريخ</td><td style="border-bottom:1px solid #999"></td><td style="padding:1.5mm 0;width:25mm;color:#555">المكان</td><td style="border-bottom:1px solid #999"></td></tr>
+<tr><td style="padding:1.5mm 0;color:#555">الموديل</td><td style="border-bottom:1px solid #999"></td><td style="padding:1.5mm 0;color:#555">السيريال</td><td style="border-bottom:1px solid #999"></td></tr>
+<tr><td style="padding:1.5mm 0;color:#555">السعر المطلوب</td><td style="border-bottom:1px solid #999"></td><td style="padding:1.5mm 0;color:#555">اسم البائع</td><td style="border-bottom:1px solid #999"></td></tr>
+</table>
+<div style="font-weight:700;margin:4mm 0 2mm">الاختبارات (تمام / عيب)</div>
+<table style="width:100%;font-size:9pt;border-collapse:collapse">
+<tr><th style="text-align:right;border-bottom:1px solid #999;padding:1.5mm 0">الاختبار</th><th style="text-align:right;border-bottom:1px solid #999;width:35mm">النتيجة</th><th style="text-align:right;border-bottom:1px solid #999;width:45mm">ملاحظة</th></tr>
+<tr><td style="padding:2.5mm 0;border-bottom:1px solid #ddd">الشاشة (بكسلات / خطوط)</td><td style="border-bottom:1px solid #ddd"></td><td style="border-bottom:1px solid #ddd"></td></tr><tr><td style="padding:2.5mm 0;border-bottom:1px solid #ddd">الكيبورد (كل الأزرار)</td><td style="border-bottom:1px solid #ddd"></td><td style="border-bottom:1px solid #ddd"></td></tr><tr><td style="padding:2.5mm 0;border-bottom:1px solid #ddd">التاتش باد</td><td style="border-bottom:1px solid #ddd"></td><td style="border-bottom:1px solid #ddd"></td></tr><tr><td style="padding:2.5mm 0;border-bottom:1px solid #ddd">الكاميرا والميك</td><td style="border-bottom:1px solid #ddd"></td><td style="border-bottom:1px solid #ddd"></td></tr><tr><td style="padding:2.5mm 0;border-bottom:1px solid #ddd">السماعات (شمال / يمين)</td><td style="border-bottom:1px solid #ddd"></td><td style="border-bottom:1px solid #ddd"></td></tr><tr><td style="padding:2.5mm 0;border-bottom:1px solid #ddd">الواي فاي والبلوتوث</td><td style="border-bottom:1px solid #ddd"></td><td style="border-bottom:1px solid #ddd"></td></tr><tr><td style="padding:2.5mm 0;border-bottom:1px solid #ddd">البطارية (صحة %)</td><td style="border-bottom:1px solid #ddd"></td><td style="border-bottom:1px solid #ddd"></td></tr><tr><td style="padding:2.5mm 0;border-bottom:1px solid #ddd">الهارد (صحة / استهلاك)</td><td style="border-bottom:1px solid #ddd"></td><td style="border-bottom:1px solid #ddd"></td></tr><tr><td style="padding:2.5mm 0;border-bottom:1px solid #ddd">المنافذ والشاحن</td><td style="border-bottom:1px solid #ddd"></td><td style="border-bottom:1px solid #ddd"></td></tr><tr><td style="padding:2.5mm 0;border-bottom:1px solid #ddd">علامات فك أو تلاعب</td><td style="border-bottom:1px solid #ddd"></td><td style="border-bottom:1px solid #ddd"></td></tr><tr><td style="padding:2.5mm 0;border-bottom:1px solid #ddd">أقفال وتفعيل (BIOS / حساب)</td><td style="border-bottom:1px solid #ddd"></td><td style="border-bottom:1px solid #ddd"></td></tr><tr><td style="padding:2.5mm 0;border-bottom:1px solid #ddd">حرارة وأداء تحت الحمل</td><td style="border-bottom:1px solid #ddd"></td><td style="border-bottom:1px solid #ddd"></td></tr>
+</table>
+<div style="font-weight:700;margin:4mm 0 2mm">المواصفات الحقيقية</div>
+<table style="width:100%;font-size:9pt;border-collapse:collapse">
+<tr><td style="padding:1.5mm 0;width:30mm;color:#555">المعالج</td><td style="border-bottom:1px solid #999"></td><td style="padding:1.5mm 0;width:25mm;color:#555">الرام</td><td style="border-bottom:1px solid #999"></td></tr>
+<tr><td style="padding:1.5mm 0;color:#555">الهارد</td><td style="border-bottom:1px solid #999"></td><td style="padding:1.5mm 0;color:#555">كرت الشاشة</td><td style="border-bottom:1px solid #999"></td></tr>
+</table>
+<div style="font-weight:700;margin:4mm 0 2mm">ملاحظات وتفاوض</div>
+<div style="border-bottom:1px solid #ddd;height:7mm"></div>
+<div style="border-bottom:1px solid #ddd;height:7mm"></div>
+<div style="border-bottom:1px solid #ddd;height:7mm"></div>
+<div style="border-bottom:1px solid #ddd;height:7mm"></div>
+<div style="font-size:8pt;color:#555;margin-top:4mm">فحص.اللاب — التقرير الكامل على mohamedtharwat556.github.io/laptop-check</div></div>
 <div id="px"><small>دوس لتغيير اللون - Esc للخروج</small></div>
 
 <script>/*! QR Code Generator for JavaScript - (c) 2009 Kazuhiko Arase - MIT License - https://github.com/kazuhikoarase/qrcode-generator */
@@ -1198,7 +1228,7 @@ if($('stkbtn'))$('stkbtn').onclick=function(){
   document.body.classList.add('sticker');
   setTimeout(function(){window.print()},250);
 };
-addEventListener('afterprint',function(){document.body.classList.remove('sticker');document.body.classList.remove('ptagp')});
+addEventListener('afterprint',function(){document.body.classList.remove('sticker');document.body.classList.remove('ptagp');document.body.classList.remove('blankck')});
 
 /* ---------- log export + backup ---------- */
 function dlFile(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
@@ -1468,8 +1498,12 @@ if($('fairbtn'))$('fairbtn').onclick=()=>{
   pr-=numOf($('repair')?$('repair').value:0);
   const a=analyze();pr-=Math.min(1500,(a.bad||[]).length*300);
   pr=Math.max(2000,Math.round(pr/100)*100);
-  out.textContent='تقدير محلي: '+pr.toLocaleString('en-US')+' جنيه. تقريبي، ومبني على المعالج والرام والهارد وصحة البطارية ومصروف الإصلاح. مش سعر السوق النهائي.';
+  let extra='';
+  const ask=numOf($('price')?$('price').value:0);
+  if(ask>0){const diff=ask-pr;extra=diff>0?' السعر المطلوب '+ask.toLocaleString('en-US')+' جنيه، أعلى من التقدير بـ '+diff.toLocaleString('en-US')+' جنيه — ده سلاحك في التفاوض.':diff<0?' السعر المطلوب '+ask.toLocaleString('en-US')+' جنيه، أقل من التقدير بـ '+Math.abs(diff).toLocaleString('en-US')+' جنيه — عرض كويس، راجع حالة الجهاز قبل ما توافق.':' السعر المطلوب مطابق للتقدير.'}
+  out.textContent='تقدير محلي: '+pr.toLocaleString('en-US')+' جنيه. تقريبي، ومبني على المعالج والرام والهارد وصحة البطارية ومصروف الإصلاح. مش سعر السوق النهائي.'+extra;
 };
+if($('blankbtn'))$('blankbtn').onclick=()=>{document.body.classList.add('blankck');setTimeout(()=>window.print(),250)};
 if($('fitbtn'))$('fitbtn').onclick=()=>{
   const ram=numOf(S.ramGB);const c=(S.cpu||'').toLowerCase();const disk=(S.disk||'').toLowerCase();const g=cpuGenNum();
   let use;
