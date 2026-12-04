@@ -165,7 +165,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 }
 @media print{
  @page{margin:14mm}
- .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#profitcard,#ramcard,#touchcard,#qcard,#notechips,#disccard,#adcard,#aiprice,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
+ .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#profitcard,#handcard,#ramcard,#touchcard,#qcard,#notechips,#disccard,#adcard,#aiprice,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
  .shell{display:block;padding:0;max-width:none}
  main{padding:0}
  .panel{display:none!important}
@@ -318,8 +318,8 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <div class="card" id="tamcard"><h3>علامات التلاعب</h3>
 <p class="note" style="margin-top:0">علّم على أي حاجة لقيتها.</p><div id="tamlist"></div></div>
 <div class="card" id="strcard"><h3>اختبار الاستقرار تحت الحمل</h3>
-<p class="note" style="margin-top:0">بيشغّل المعالج بأقصى طاقة 40 ثانية ويقيس هل الأداء بيقع (سخونة). سيب اللاب على الشاحن وراقب المروحة والحرارة بإيدك.</p>
-<button class="sec" id="strb" type="button">ابدأ اختبار الحمل</button> <span class="note" id="strst"></span>
+<p class="note" style="margin-top:0">بيشغّل المعالج بأقصى طاقة للمدة اللي تختارها ويقيس هل الأداء بيقع (سخونة). سيب اللاب على الشاحن وراقب المروحة والحرارة بإيدك.</p>
+<select id="strdur" style="font-family:inherit"><option value="20">20 ثانية</option><option value="40" selected>40 ثانية</option><option value="90">90 ثانية</option></select> <button class="sec" id="strb" type="button">ابدأ اختبار الحمل</button> <span class="note" id="strst"></span>
 <div style="height:8px;background:#e3e8ec;border-radius:4px;margin-top:8px;overflow:hidden"><div id="strbar" style="height:100%;width:0;background:#0f6b4f"></div></div></div>
 <div class="card" id="solidcard"><h3>فحص الشاشة بالألوان الصلبة</h3>
 <p class="note" style="margin-top:0">الشاشة هتتملي بألوان (أسود، أبيض، أحمر، أخضر، أزرق). دوس عشان تغيّر اللون، وادور على بكسلات ميتة أو بقع أو تسريب إضاءة. النتيجة اختارها في «شاشة» فوق.</p>
@@ -377,11 +377,13 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <div class="note" id="calcmsg" style="margin-top:6px"></div></div>
 <div class="card" id="disccard"><h3>الخصم المقترح للتفاوض</h3>
 <p class="note">لك انت وقت التفاوض، مش بيظهر في التقرير ولا في اللينك.</p>
-<button class="sec" id="discb" type="button">احسب الخصم</button><div class="note" id="discout" style="margin-top:6px"></div></div>
+<div class="row noprint" style="margin-bottom:8px"><label class="ck" style="padding:0"><span>تكلفة إصلاح متوقعة (جنيه):</span><input type="number" id="repair" inputmode="numeric" style="width:110px;font-family:inherit;padding:6px 8px"></label></div>
+<button class="sec" id="discb" type="button">احسب الخصم</button> <button class="sec" id="negb" type="button">نقاط التفاوض</button><div class="note" id="discout" style="margin-top:6px"></div></div>
 <div class="card" id="adcard"><h3>نص إعلان البيع</h3>
 <p class="note">بيكتب إعلان جاهز للنسخ من المواصفات والفحص (من غير سيريال ولا اسم عميل).</p>
 <button class="sec" id="adb" type="button">اكتب الإعلان</button> <button class="sec" id="onel" type="button">نسخ ملخص سطر واحد</button> <button class="sec" id="adcp" type="button" style="display:none">نسخ الإعلان</button>
 <textarea id="adtx" rows="9" style="width:100%;margin-top:8px;display:none;font-family:inherit"></textarea></div>
+<div class="card noprint" id="handcard"><h3>قبل التسليم</h3><div id="handlist"></div></div>
 <div class="card" id="qrcard" style="display:none"><h3>كود QR للتقرير</h3>
 <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><div id="qr" style="background:#fff;padding:6px;border:1px solid var(--line);border-radius:4px"></div>
 <p class="note" style="flex:1;min-width:200px;margin:0">الكود ده بيفتح التقرير المحفوظ على الموبايل بالكاميرا. ينفع تطبعه وتلزقه على الجهاز، أو تبعته للعميل مع التقرير.</p></div>
@@ -498,7 +500,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 const $=id=>document.getElementById(id);
-var NX={decl:{},tam:{},port:{},lock:{},acc:{},ram:null,touch:null,t0:Date.now(),stress:null};
+var NX={decl:{},tam:{},port:{},lock:{},acc:{},hand:{},ram:null,touch:null,t0:Date.now(),stress:null};
 const API='https://obzqenhfsidayhnvffyk.supabase.co/functions/v1/laptop-ai';
 const S={},T={},auto={};
 var curStep=1,restoredStep=1;
@@ -797,7 +799,7 @@ function restoreDraft(){
   Object.assign(S,d.S||{});Object.assign(T,d.T||{});Object.assign(X,d.X||{});Object.assign(XN,d.XN||{});U=Object.assign({},d.usb||{});P=Object.assign({},d.prog||{});
   Object.keys(XN).forEach(part=>{const i=EXT.indexOf(part);const el=document.querySelector(`[data-xn="${i}"]`);if(i>=0&&el)el.value=XN[part]});
   Object.entries(d.checks||{}).forEach(([n,i])=>{const r=document.getElementsByName(n)[i];if(r&&!r.checked){r.checked=true;if(r.onchange)r.onchange()}});
-  if(d.nx){['tam','port','lock'].forEach(k=>Object.assign(NX[k],d.nx[k]||{}));NX.dv=d.nx.dv||null;Object.assign(NX.acc,d.nx.acc||{});NX.ram=d.nx.ram||null;NX.touch=d.nx.touch||null;if(d.nx.t0)NX.t0=d.nx.t0;NX.stress=d.nx.stress||null;try{syncNX()}catch(e){}}
+  if(d.nx){['tam','port','lock'].forEach(k=>Object.assign(NX[k],d.nx[k]||{}));NX.dv=d.nx.dv||null;Object.assign(NX.acc,d.nx.acc||{});Object.assign(NX.hand,d.nx.hand||{});NX.ram=d.nx.ram||null;NX.touch=d.nx.touch||null;if(d.nx.t0)NX.t0=d.nx.t0;NX.stress=d.nx.stress||null;try{syncNX()}catch(e){}}
   restoredStep=d.step||1;
   drawSpecs();drawKb();drawUsb();drawProgs();
   return true;
@@ -903,6 +905,8 @@ function reportLines(){
   {const m=Math.round((Date.now()-(NX.t0||Date.now()))/60000);if(m>=1&&m<=720)L.push(['مدة الفحص',m+' دقيقة'])}
   if(NX.stress)L.push(['اختبار الحمل','نزول الأداء '+NX.stress.drop+'% ('+NX.stress.secs+' ث)']);
   {const tot=TESTS.length+EXT.length+3;let dn=TESTS.filter(k=>T[k]&&T[k]!=='لم يُفحص').length+EXT.filter(k=>X[k]&&X[k]!=='لم يُفحص').length+(S.cpu?1:0)+(S.ramGB?1:0)+(S.disk?1:0);L.push(['اكتمال الفحص',Math.round(dn/tot*100)+'%'])}
+  {const h=Object.keys(NX.hand).filter(k=>NX.hand[k]).length;if(h)L.push(['جاهزية التسليم',h+' / '+HANDS.length])}
+  {const a=analyze();L.push(['الدرجة',gradeOf(a)])}
   {const a=analyze();L.push(['التقييم',a.score+' / 100 - '+a.verdict])}
   if($('notes').value.trim())L.push(['ملاحظات',$('notes').value.trim()]);
   return L;
@@ -1225,7 +1229,7 @@ async function priceAI(){
 /* ---------- batch2: declared vs actual, tamper, stress, solid colors, ports ---------- */
 function fto(u,o,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||90000);return fetch(u,Object.assign({signal:c.signal},o||{})).finally(()=>clearTimeout(t))}
 const TAM=['السيريال على البيوس مختلف عن اللي على الجهاز أو العلبة','براغي القاعدة مبرومة أو مقلوعة أو ناقصة','فواصل البلاستيك مفتوحة أو فيها خدوش أدوات','لزق أو ملصقات عليها غطا أو اتشالت','لون الشاشة أو الإطار مختلف عن باقي الجسم (شاشة مبدلة)','البطارية غير أصلية أو منتفخة','الشاحن مش أصلي أو حرارته عالية','لوحة المفاتيح مبدلة أو الحروف مش متطابقة مع النوع','ريحة حريق أو آثار سوائل أو صدا']
-const PORTS=['USB (كل المنافذ) شغالة','HDMI / شاشة خارجية شغال','الشاحن بيشحن والجهاز بيتعرف عليه','فتحة سماعة 3.5 شغالة','قارئ كروت SD شغال','Wi-Fi وبلوتوث شغالين','المروحة بتشتغل من غير صوت غريب']
+const PORTS=['USB (كل المنافذ) شغالة','HDMI / شاشة خارجية شغال','الشاحن بيشحن والجهاز بيتعرف عليه','فتحة سماعة 3.5 شغالة','قارئ كروت SD شغال','Wi-Fi وبلوتوث شغالين','المروحة بتشتغل من غير صوت غريب','إضاءة الكيبورد شغالة (لو موجودة)','بصمة الإصبع أو Windows Hello شغال (لو موجود)']
 function drawTam(){$('tamlist').innerHTML=TAM.map((t,i)=>`<label style="display:block;margin:6px 0"><input type="checkbox" data-tam="${i}"> ${t}</label>`).join('');
   document.querySelectorAll('[data-tam]').forEach(c=>c.onchange=()=>{NX.tam[TAM[c.dataset.tam]]=c.checked;drawRep();try{drawAna()}catch(e){}})}
 function drawPorts(){$('portlist').innerHTML=PORTS.map((t,i)=>`<div style="margin:8px 0">${t}<span class="seg" style="display:inline-flex;margin-right:8px" data-pt="${i}"><label class="ok"><input type="radio" name="pt${i}"><span>تمام</span></label><label class="bad"><input type="radio" name="pt${i}"><span>عيب</span></label></span></div>`).join('');
@@ -1246,7 +1250,7 @@ function decl(){
 ['dcpu','dram','dsto'].forEach(i=>$(i).oninput=decl);
 $('strb').onclick=async()=>{
   const b=$('strb'),st=$('strst'),bar=$('strbar');b.disabled=true;
-  const n=Math.max(1,Math.min(16,navigator.hardwareConcurrency||4)),SEC=40;
+  const n=Math.max(1,Math.min(16,navigator.hardwareConcurrency||4)),SEC=parseInt($('strdur').value)||40;
   const code='let c=0,t=performance.now();for(;;){let x=0;for(let i=0;i<200000;i++)x+=Math.sqrt(i)*Math.sin(i);c++;if(c%5==0)postMessage(c)}';
   const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
   const ws=[],cnt=new Array(n).fill(0);
@@ -1285,7 +1289,8 @@ $('discb').onclick=()=>{
   if(a.bad.length===0&&a.warn.length<=2)pct=Math.min(pct,3);
   if(!base){o.textContent='اكتب السعر المطلوب فوق (خطوة البيانات) أو كمّل المعالج عشان أقدر أحسب.';return}
   const amt=Math.round(base*pct/100/50)*50;
-  o.textContent='السعر الأساسي: '+base.toLocaleString('en-US')+' جنيه'+(!isNaN(ask)&&ask>0?' (المطلوب)':' (تقدير السوق)')+'\nالخصم المقترح: '+pct+'% = حوالي '+amt.toLocaleString('en-US')+' جنيه\nالسعر بعد الخصم: '+(base-amt).toLocaleString('en-US')+' جنيه\nالسبب: التقييم '+a.score+'/100'+(a.bad.length?' ومشاكل: '+a.bad.slice(0,3).join('، '):'')+'.';
+  const rp=parseFloat(($('repair')||{}).value)||0;
+  o.textContent='السعر الأساسي: '+base.toLocaleString('en-US')+' جنيه'+(!isNaN(ask)&&ask>0?' (المطلوب)':' (تقدير السوق)')+'\nالخصم المقترح: '+pct+'% = حوالي '+amt.toLocaleString('en-US')+' جنيه\nالسعر بعد الخصم: '+(base-amt).toLocaleString('en-US')+' جنيه'+(rp>0?'\nتكلفة الإصلاح المتوقعة: '+rp.toLocaleString('en-US')+' جنيه\nالسعر النهائي المقترح بعد الإصلاح: '+(base-amt-rp).toLocaleString('en-US')+' جنيه':'')+'\nالسبب: التقييم '+a.score+'/100'+(a.bad.length?' ومشاكل: '+a.bad.slice(0,3).join('، '):'')+'.';
   o.style.whiteSpace='pre-wrap';
 };
 $('adb').onclick=()=>{
@@ -1296,7 +1301,7 @@ $('adb').onclick=()=>{
   if(S.disk)L.push('التخزين: '+S.disk);
   if(S.gpu)L.push('كارت الشاشة: '+S.gpu);
   if(S.batteryHealth)L.push('صحة البطارية: '+S.batteryHealth+'%');
-  L.push('تقييم الفحص: '+a.score+' / 100');
+  L.push('تقييم الفحص: '+a.score+' / 100 (درجة '+gradeOf(a)+')');
   if(a.good.length)L.push('سليم: '+a.good.join('، '));
   {const bb=a.bad.filter(x=>!/^(المواصفة المعلنة|علامة تلاعب)/.test(x));if(bb.length)L.push('ملاحظات بصراحة: '+bb.join('، '))}
   L.push('الجهاز متفحص بتقرير مفصل وممكن أبعتلك التقرير. التواصل واتساب.');
@@ -1308,6 +1313,7 @@ function syncNX(){
   decl();
   document.querySelectorAll('[data-tam]').forEach(c=>{c.checked=!!NX.tam[TAM[c.dataset.tam]]});
   document.querySelectorAll('[data-acc]').forEach(c=>{c.checked=!!NX.acc[ACC[c.dataset.acc]]});
+  document.querySelectorAll('[data-hd]').forEach(c=>{c.checked=!!NX.hand[HANDS[c.dataset.hd]]});
   [['pt',PORTS,'port'],['lk',LOCKS,'lock']].forEach(([k,arr,key])=>{document.querySelectorAll('[data-'+k+']').forEach(b=>{const v=NX[key][arr[b.dataset[k]]];if(v){const r=b.querySelectorAll('input')[v==='عيب'?1:0];if(r)r.checked=true}})})
 }
 
@@ -1345,22 +1351,35 @@ $('touchb').onclick=()=>{
 
 $('onel').onclick=()=>{
   const a=analyze();const mdl=(($('mdl').value||'').trim()||[(S.maker||''),(S.model||'')].join(' ').trim()||'لابتوب');
-  const parts=[mdl,S.cpu,S.ramGB?S.ramGB+'GB رام':'',S.disk,S.batteryHealth?'بطارية '+S.batteryHealth+'%':'','تقييم '+a.score+'/100'].filter(Boolean);
+  const parts=[mdl,S.cpu,S.ramGB?S.ramGB+'GB رام':'',S.disk,S.batteryHealth?'بطارية '+S.batteryHealth+'%':'','تقييم '+a.score+'/100 (درجة '+gradeOf(a)+')'].filter(Boolean);
   const t=parts.join(' | ');try{navigator.clipboard.writeText(t)}catch(e){}
   const o=$('adtx');o.value=t;o.style.display='block';$('onel').textContent='اتنسخ ✔';
 };
 /* english for batch2-4 labels */
 (function(){
   const pairs=[[TAM,['Serial differs between BIOS and device/box','Bottom screws stripped or missing','Case seams opened or tool marks','Stickers/seals removed or covered','Screen/bezel color differs (replaced screen)','Battery non-original or swollen','Charger non-original or hot','Keyboard replaced / layout mismatch','Burnt smell, liquid damage or corrosion']],
-  [PORTS,['USB ports work','HDMI / external display works','Charger charges and is recognized','3.5mm jack works','SD card reader works','Wi-Fi and Bluetooth work','Fan runs without strange noise']],
+  [PORTS,['USB ports work','HDMI / external display works','Charger charges and is recognized','3.5mm jack works','SD card reader works','Wi-Fi and Bluetooth work','Fan runs without strange noise','Keyboard backlight works (if present)','Fingerprint / Windows Hello works (if present)']],
   [LOCKS,['Windows activated','No BIOS password','No MDM / company management lock','Secure Boot and TPM enabled','Serial matches box and invoice (not stolen)']],
   [ACC,['Original box','Original charger','Purchase invoice','Valid warranty','Bag or extra cables']]];
   pairs.forEach(([ar,en])=>ar.forEach((a,i)=>{EN_K['قفل: '+a]='Lock: '+en[i];EN_K['منفذ: '+a]='Port: '+en[i];EN_V[a]=en[i]}));
-  Object.assign(EN_K,{'علامات تلاعب':'Tampering signs','الملحقات والأوراق':'Accessories & papers','فحص الرام السريع':'Quick RAM check','اللمس المتعدد':'Multi-touch','مدة الفحص':'Inspection time','اكتمال الفحص':'Completion','اختبار الحمل':'Load test','معلن مقابل حقيقي: المعالج':'Declared vs actual: CPU','معلن مقابل حقيقي: الرام':'Declared vs actual: RAM','معلن مقابل حقيقي: التخزين':'Declared vs actual: Storage'});
+  Object.assign(EN_K,{'الدرجة':'Grade','جاهزية التسليم':'Hand-over readiness','علامات تلاعب':'Tampering signs','الملحقات والأوراق':'Accessories & papers','فحص الرام السريع':'Quick RAM check','اللمس المتعدد':'Multi-touch','مدة الفحص':'Inspection time','اكتمال الفحص':'Completion','اختبار الحمل':'Load test','معلن مقابل حقيقي: المعالج':'Declared vs actual: CPU','معلن مقابل حقيقي: الرام':'Declared vs actual: RAM','معلن مقابل حقيقي: التخزين':'Declared vs actual: Storage'});
   Object.assign(EN_V,{'مطابق':'Match','غير مطابق':'Mismatch','لا يوجد':'None','تمام':'OK'});
   const ALLP=[];pairs.forEach(([ar,en])=>ar.forEach((a,i)=>ALLP.push([a,en[i]])));
   const _ev0=enVal;enVal=function(v){if(v==null)return v;let x=String(v);ALLP.forEach(([a,e])=>{if(x.indexOf(a)>=0)x=x.split(a).join(e)});x=x.split(' / ').join(', ').replace(/(\d+) دقيقة/,'$1 min');return _ev0(x)};
 })();
+
+/* ---------- batch6: grade, negotiation points, hand-over checklist ---------- */
+function gradeOf(a){const b=a.bad.length;if(a.warn.length>=5&&b===0)return '? (فحص ناقص)';if(a.score>=90&&b===0&&a.warn.length<3)return 'A';if(a.score>=90&&b===0)return 'B';if(a.score>=75&&b<=1)return 'B';if(a.score>=60)return 'C';return 'D'}
+const HANDS=['تسجيل الخروج من كل الحسابات (Microsoft / Google)','مسح البيانات الشخصية وويندوز نضيف','الشاحن والملحقات متجمعة','الجهاز اتنضف','الجهاز اتصوّر قبل التسليم','الإيصال أو الضمان جاهز'];
+$('handlist').innerHTML=HANDS.map((t,i)=>`<label style="display:block;margin:6px 0"><input type="checkbox" data-hd="${i}"> ${t}</label>`).join('');
+document.querySelectorAll('[data-hd]').forEach(c=>c.onchange=()=>{NX.hand[HANDS[c.dataset.hd]]=c.checked;drawRep()});
+$('negb').onclick=()=>{
+  const a=analyze(),o=$('discout');const pts=[];
+  a.bad.forEach(b=>pts.push('• '+b+': ده عيب محتاج إصلاح أو بدل، يبقى لازم يتخصم من السعر.'));
+  a.warn.slice(0,4).forEach(w=>pts.push('• '+w));
+  if(!pts.length)pts.push('• الجهاز سليم، فالتفاوض بيبقى على السعر العام ومقارنة السوق.');
+  o.style.whiteSpace='pre-wrap';o.textContent='نقاط التفاوض (درجة '+gradeOf(a)+'):\n'+pts.join('\n')+'\n• قول للبائع إنك فاحص الجهاز بتقرير مكتوب ومستعد تدفع نقدي دلوقتي لو السعر اتعدل.';
+};
 /* ---------- AI + save ---------- */
 $('aib').onclick=async()=>{
   const filled=(S.cpu&&S.ramGB)||TESTS.filter(k=>T[k]).length>=3||EXT.filter(k=>X[k]).length>=2;
