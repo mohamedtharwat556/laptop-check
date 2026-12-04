@@ -309,6 +309,12 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <div class="fld" style="grid-template-columns:1fr;margin-top:10px"><textarea id="notes" style="direction:rtl;text-align:right;font-family:inherit;font-size:14px;min-height:70px" placeholder="ملاحظات"></textarea></div>
 <div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" id="pr">طباعة / PDF</button><label class="ck" style="padding:0;margin-inline-start:6px"><input type="checkbox" id="en"><span>التقرير بالإنجليزي</span></label></div>
 <div class="note" id="cpn"></div></div>
+<div class="card" id="pricecard"><h3>السعر السوقي التقريبي</h3>
+<p class="note">تقدير من مواصفات الجهاز وحالته، للتفاوض بس — مش سعر عرض حقيقي. السعر مش بيتحفظ في التقرير ولا في اللينك المشترك. اتأكد من عروض السوق في اللينكات قبل ما تحدد سعر.</p>
+<div class="row noprint"><button class="acc" id="priceb">قدّر السعر</button><button class="sec" id="priceq">انسخ اسم الموديل للبحث</button></div>
+<div id="priceout" class="ai note" style="display:none"></div>
+<div id="pricelinks" class="row noprint" style="display:none"></div>
+</div>
 <div class="card" id="qrcard" style="display:none"><h3>كود QR للتقرير</h3>
 <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><div id="qr" style="background:#fff;padding:6px;border:1px solid var(--line);border-radius:4px"></div>
 <p class="note" style="flex:1;min-width:200px;margin:0">الكود ده بيفتح التقرير المحفوظ على الموبايل بالكاميرا. ينفع تطبعه وتلزقه على الجهاز، أو تبعته للعميل مع التقرير.</p></div></div>
@@ -895,6 +901,51 @@ $('aib').onclick=async()=>{
   }catch(e){$('aiout').className='ai note';$('aiout').textContent='حصل خطأ في الاتصال. اتأكد من النت وجرب تاني.'}
   b.disabled=false;b.textContent='حلل واحفظ تاني';
 };
+
+/* ---------- market price estimate ---------- */
+function priceEst(){
+  const cpu=(S.cpu||'').trim(), ram=parseFloat(S.ramGB)||0;
+  let base=0,tier='';
+  let m=cpu.match(/i([3579])[-,]?(\d{4,5})/i);
+  if(m){const fam=+m[1],n=m[2],gen=n.length===5?+n.slice(0,2):+n[0];
+    base=(3000+gen*900)*(fam===3?0.8:fam===5?1:fam===7?1.25:1.5);tier='Intel Core i'+fam+' جيل '+gen}
+  else{const a=cpu.match(/Ryzen\s+([3579])\s+(\d{4})/i);
+    if(a){const fam=+a[1],ser=+a[2][0];base=(3000+ser*900)*(fam===3?0.85:fam===5?1:fam===7?1.25:1.5);tier='AMD Ryzen '+fam+' سلسلة '+ser}
+    else if(/Celeron|Pentium|Atom|Core\(TM\)\s*2/i.test(cpu)){base=2500;tier='معالج قديم'}}
+  if(!base)return null;
+  if(ram>4)base+=(ram-4)*350;
+  if(/SSD/i.test(S.disk||''))base+=1200;else if(/HDD/i.test(S.disk||''))base-=600;
+  const bh=parseFloat(S.batteryHealth);if(!isNaN(bh)){if(bh<60)base-=1200;else if(bh>=85)base+=600}
+  const sc=analyze().score;if(sc<60)base-=1500;else if(sc>=90)base+=500;
+  if(base<1500)base=1500;
+  return {lo:Math.round(base*0.85/500)*500,hi:Math.round(base*1.15/500)*500,tier:tier,score:sc};
+}
+function priceQuery(){
+  const q=[(S.maker||''),(S.model||'')].join(' ').trim()||(S.cpu||'').trim();
+  return q;
+}
+$('priceb').onclick=()=>{
+  const e=priceEst(),o=$('priceout'),lk=$('pricelinks');
+  if(!e){o.style.display='block';o.className='ai note';o.textContent='محتاج المعالج الأول (خطوة المواصفات) عشان أقدر أقدّر السعر.';lk.style.display='none';return}
+  const ram=parseFloat(S.ramGB);
+  o.style.display='block';o.className='ai';
+  o.innerHTML='<b class="ltr">'+e.lo.toLocaleString('en-US')+' - '+e.hi.toLocaleString('en-US')+' EGP</b><br>'
+    +'أساسه: '+esc(e.tier)+(ram?' - رام '+esc(S.ramGB)+' جيجا':'')+(S.disk?' - '+esc(S.disk):'')
+    +' - الحالة '+e.score+'/100.<br><span class="note">ده تقدير آلي من المواصفات، مش سعر السوق الحقيقي. السعر الحقيقي بيتحدد من عروض فعليه زي OLX و أمازون.</span>';
+  const q=priceQuery();
+  const u1='https://www.olx.com.eg/items/q-'+encodeURIComponent(q).replace(/%20/g,'-');
+  const u2='https://www.amazon.eg/s?k='+encodeURIComponent(q);
+  const u3='https://www.google.com/search?q='+encodeURIComponent(q+' سعر مستعمل مصر');
+  lk.style.display='flex';
+  lk.innerHTML='<a class="sec" href="'+u1+'" target="_blank" rel="noopener">عروض OLX</a><a class="sec" href="'+u2+'" target="_blank" rel="noopener">أمازون مصر</a><a class="sec" href="'+u3+'" target="_blank" rel="noopener">بحث جوجل</a>';
+};
+$('priceq').onclick=async()=>{
+  const q=priceQuery()||'';
+  if(!q){$('priceout').style.display='block';$('priceout').className='ai note';$('priceout').textContent='مفيش موديل أو معالج يتنسخ.';return}
+  try{await navigator.clipboard.writeText(q)}catch(e){const ta=document.createElement('textarea');ta.value=q;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+  $('priceq').textContent='اتنسخ: '+q;
+};
+
 async function loadShared(id){
   $('sharedbar').style.display='block';
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
