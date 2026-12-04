@@ -105,6 +105,9 @@ video{width:100%;max-height:220px;background:#000;border-radius:8px;margin-top:6
 .ab ul{margin:4px 0 0;padding-right:20px}
 .ab.r{background:var(--badbg)}.ab.y{background:var(--warnbg)}.ab.g{background:var(--okbg)}
 .ai{white-space:pre-wrap;font-size:14.5px;line-height:1.9}
+.airow{margin-top:8px}
+.aib{font-size:12.5px;padding:6px 12px;border-width:2px}
+.aist{font-size:12.5px;margin-top:6px;line-height:1.7}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
 .shared{background:var(--ink);color:#fff;padding:10px 14px;font-size:13px;text-align:center}
 @media(max-width:700px){.fld{grid-template-columns:1fr;gap:3px}.two{grid-template-columns:1fr}.xi{grid-template-columns:1fr}.score .num{font-size:32px;min-width:70px}.brand small{display:none}}
@@ -125,6 +128,14 @@ video{width:100%;max-height:220px;background:#000;border-radius:8px;margin-top:6
 <section class="panel on" id="p1">
 <h2>بيانات الجهاز</h2>
 <p class="lead">اكتب الموديل زي ما هو مكتوب على اللاب، والصفحة تظبط الكيبورد حسب الماركة.</p>
+<div class="card"><h3>ابدأ من هنا: 3 خطوات</h3>
+<ol class="note" style="margin:0;padding-inline-start:20px;line-height:2;font-size:13.5px">
+<li><b>المواصفات:</b> حمّل الملفين تحت، حطهم في نفس الفولدر، ودوس مرتين على <span class="ltr">run-check.bat</span>. هيطلع المواصفات وينسخها، والصقها في خطوة المواصفات.</li>
+<li><b>الاختبارات:</b> جرّب الشاشة والكيبورد والكاميرا والميك والسماعات والتاتش والبطارية، وحدد نتيجة كل واحد.</li>
+<li><b>الخارجي والتقرير:</b> صوّر كل جزء من برا (وممكن الذكاء الاصطناعي يراجع الصورة)، والتقرير بيتحسب لوحده وتقدر تحفظه في لينك أو تطبعه PDF.</li>
+</ol>
+<div class="row noprint"><a class="btn sec" href="run-check.bat" download>تحميل run-check.bat</a><a class="btn sec" href="laptop-check.ps1" download>تحميل laptop-check.ps1</a></div>
+<p class="note" style="margin-bottom:0">محتاج نت في التحليل بالذكاء الاصطناعي بس. باقي الصفحة كلها بتشتغل من غير نت.</p></div>
 <div class="card">
 <div class="fld"><label>اسم العميل / رقم الفحص</label><input type="text" id="who" placeholder="اختياري"></div>
 <div class="fld"><label>الموديل (مكتوب)</label><input type="text" id="mdl" class="ltr" placeholder="HP EliteBook 840 G5"></div>
@@ -203,7 +214,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:8px;margin-top:6
 <!-- 4 -->
 <section class="panel" id="p4">
 <h2>الفحص الخارجي</h2>
-<p class="lead">لكل جزء: صوّر أو اختار صورة، وحدد الحالة. الصور بتفضل على جهازك ومش بتترفع.</p>
+<p class="lead">لكل جزء: صوّر أو اختار صورة، وحدد الحالة. الصور بتفضل على جهازك. لو دوست «حلّل الصورة بالذكاء الاصطناعي» الصورة الواحدة دي بتتبعت مرة واحدة للتحليل ومش بتتخزن، والتقرير المحفوظ مش بيشمل صور.</p>
 <div class="card" id="ext"></div>
 <div class="nav"><button class="sec" data-go="3">السابق</button><button class="acc" data-go="5">التالي: التقرير</button></div>
 </section>
@@ -221,7 +232,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:8px;margin-top:6
 <div class="fld" style="grid-template-columns:1fr;margin-top:10px"><textarea id="notes" style="direction:rtl;text-align:right;font-family:inherit;font-size:14px;min-height:70px" placeholder="ملاحظات"></textarea></div>
 <div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" onclick="window.print()">طباعة / PDF</button></div>
 <div class="note" id="cpn"></div></div>
-<div class="nav"><button class="sec" data-go="4">السابق</button><span></span></div>
+<div class="nav"><button class="sec" data-go="4">السابق</button><button class="acc" id="newchk">فحص جديد</button></div>
 </section>
 
 </main>
@@ -447,6 +458,7 @@ const EXT=['الغطا الخلفي (الظهر)','الشاشة من برا (إ�
 $('ext').innerHTML=EXT.map((n,i)=>`<div class="xi"><h3>${n}</h3><div>
 <div class="seg" data-x="${n}"><label class="ok"><input type="radio" name="x${i}"><span>سليم</span></label><label class="bad"><input type="radio" name="x${i}"><span>فيه عيب</span></label><label class="na"><input type="radio" name="x${i}"><span>لم يُفحص</span></label></div>
 <input type="file" accept="image/*" data-p="${i}"><div data-th="${i}"></div>
+<div class="airow" data-air="${i}" style="display:none"><button class="sec aib" type="button" data-aib="${i}">حلّل الصورة بالذكاء الاصطناعي</button><div class="note aist" data-ais="${i}"></div></div>
 <input type="text" data-xn="${i}" placeholder="وصف العيب (اختياري)" style="margin-top:8px"></div></div>`).join('');
 const X={},XN={},XP={};
 document.querySelectorAll('[data-x]').forEach(b=>b.querySelectorAll('input').forEach((r,i)=>r.onchange=()=>{X[b.dataset.x]=['سليم','عيب','لم يُفحص'][i];drawRep()}));
@@ -455,8 +467,40 @@ document.querySelectorAll('[data-p]').forEach(f=>f.onchange=()=>{
   const file=f.files[0];if(!file)return;const i=f.dataset.p;
   const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const s=Math.min(1,900/Math.max(img.width,img.height));
     c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    XP[EXT[i]]=c.toDataURL('image/jpeg',.7);document.querySelector(`[data-th="${i}"]`).innerHTML=`<img src="${XP[EXT[i]]}">`;drawRep()};
+    XP[EXT[i]]=c.toDataURL('image/jpeg',.7);document.querySelector(`[data-th="${i}"]`).innerHTML=`<img src="${XP[EXT[i]]}">`;
+    const ar=document.querySelector(`[data-air="${i}"]`);if(ar)ar.style.display='block';
+    const as=document.querySelector(`[data-ais="${i}"]`);if(as)as.textContent='';
+    drawRep()};
   img.src=URL.createObjectURL(file);
+});
+
+/* ---------- photo AI (laptop-vision) ---------- */
+const VAPI='https://obzqenhfsidayhnvffyk.supabase.co/functions/v1/laptop-vision';
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-aib]');if(!b)return;
+  const i=+b.dataset.aib,part=EXT[i],img=XP[part];
+  const st=document.querySelector(`[data-ais="${i}"]`);
+  if(!img){if(st)st.textContent='صوّر الجزء الأول، وبعدين دوس تحليل.';return}
+  const old=b.textContent;b.disabled=true;b.textContent='بيحلل الصورة...';if(st)st.textContent='بيبعت الصورة مرة واحدة للتحليل. خد شوية ثواني.';
+  try{
+    const r=await fetch(VAPI,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({part,image:img})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||('http '+r.status));
+    if(d.verdict==='سليم'||d.verdict==='عيب'){
+      const want=d.verdict==='سليم'?0:1;
+      const radios=document.querySelectorAll(`input[name="x${i}"]`);
+      if(radios[want]){radios[want].checked=true;X[part]=['سليم','عيب','لم يُفحص'][want]}
+      if(d.verdict==='عيب'){const n=document.querySelector(`[data-xn="${i}"]`);if(n&&!n.value.trim()){n.value=d.finding;XN[part]=d.finding}}
+      if(st)st.textContent='الذكاء الاصطناعي: '+d.verdict+' - '+String(d.finding||'').replace(/\.+$/,'')+(d.confidence?' (ثقة '+d.confidence+')':'')+'. التحديد اتظبط، وتقدر تغيّره لو شايف غير كده.';
+    }else{
+      if(st)st.textContent='الذكاء الاصطناعي: الصورة مش واضحة - '+String(d.finding||'صوّر تاني بإضاءة أحسن ومن مسافة أقرب').replace(/\.+$/,'')+'. حدد الحالة بنفسك.';
+    }
+    drawRep();
+  }catch(err){
+    const m=String(err&&err.message||err);
+    if(st)st.textContent=(m.includes('429')||m.includes('rate_limited'))?'الخدمة مشغولة دلوقتي. استنى دقيقة وجرب تاني.':'التحليل مش متاح دلوقتي. اتأكد من النت وجرب تاني.';
+  }
+  b.disabled=false;b.textContent=old;
 });
 
 /* ---------- analysis ---------- */
@@ -564,6 +608,7 @@ async function loadShared(id){
     document.querySelector('#p5 .lead').textContent=(d.label?d.label+' - ':'')+new Date(d.created_at).toLocaleString('ar-EG');
   }catch(e){$('rep').innerHTML='<tr><td>التقرير مش موجود.</td></tr>'}
 }
+$('newchk').onclick=()=>{if(confirm('هتبدأ فحص جديد وكل اللي كتبته وصورته هيتمسح. متأكد؟'))location.href=location.pathname};
 initAuto();drawKb();drawSpecs();go(1);
 const sp=new URLSearchParams(location.search).get('r');if(sp)loadShared(sp);
 </script>
