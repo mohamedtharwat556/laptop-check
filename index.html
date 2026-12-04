@@ -385,6 +385,7 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <p class="note">حساب سريع ليك انت وقت التفاوض — مش بيظهر في التقرير ولا في اللينك المشترك.</p>
 <div class="row noprint"><label class="ck" style="padding:0"><span>سعر الشراء:</span><input type="number" id="buyP" inputmode="numeric" style="width:110px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
 <label class="ck" style="padding:0;margin-inline-start:10px"><span>سعر البيع:</span><input type="number" id="sellP" inputmode="numeric" style="width:110px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
+<label class="ck" style="padding:0;margin-inline-start:10px"><span>مصاريف إضافية (شاحن/شنطة/تركيب):</span><input type="number" id="extraP" inputmode="numeric" style="width:110px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
 <button class="sec" id="calcbtn">احسب</button></div>
 <div class="note" id="calcmsg" style="margin-top:6px"></div></div>
 <div class="card" id="disccard"><h3>الخصم المقترح للتفاوض</h3>
@@ -1084,10 +1085,11 @@ $('cp').onclick=async()=>{
 /* ---------- profit calculator ---------- */
 if($('calcbtn'))$('calcbtn').onclick=function(){
   const b=parseFloat($('buyP').value), sl=parseFloat($('sellP').value);
+  const ex=parseFloat(($('extraP')||{}).value)||0;
   const m=$('calcmsg');
   if(isNaN(b)||isNaN(sl)||b<=0){m.textContent='اكتب سعر الشراء وسعر البيع الأول.';return}
-  const profit=sl-b, pct=Math.round(profit/b*100);
-  let t='الربح: '+profit.toLocaleString('en-US')+' جنيه ('+pct+'%)';
+  const profit=sl-b-ex, pct=Math.round(profit/b*100);
+  let t='الربح: '+profit.toLocaleString('en-US')+' جنيه ('+pct+'%)'+(ex>0?' بعد ما حسبت مصاريف '+ex.toLocaleString('en-US')+' جنيه':'')+' — رأس المال الحقيقي '+(b+ex).toLocaleString('en-US')+' جنيه.';
   if(profit<=0)t='مفيش ربح — البيع أقل من الشراء ('+profit.toLocaleString('en-US')+' جنيه).';
   const e=priceEst();
   if(e){ if(sl>e.hi)t+=' — البيع أعلى من تقدير السوق ('+e.hi.toLocaleString('en-US')+' جنيه)، توقع تفاوض.'; else if(sl<e.lo)t+=' — البيع أقل من تقدير السوق ('+e.lo.toLocaleString('en-US')+' جنيه)، فيه مجال ترفع.'; }
@@ -1504,7 +1506,10 @@ if($('fairbtn'))$('fairbtn').onclick=()=>{
   let extra='';
   const ask=numOf($('price')?$('price').value:0);
   if(ask>0){const diff=ask-pr;extra=diff>0?' السعر المطلوب '+ask.toLocaleString('en-US')+' جنيه، أعلى من التقدير بـ '+diff.toLocaleString('en-US')+' جنيه — ده سلاحك في التفاوض.':diff<0?' السعر المطلوب '+ask.toLocaleString('en-US')+' جنيه، أقل من التقدير بـ '+Math.abs(diff).toLocaleString('en-US')+' جنيه — عرض كويس، راجع حالة الجهاز قبل ما توافق.':' السعر المطلوب مطابق للتقدير.'}
-  out.textContent='تقدير محلي: '+pr.toLocaleString('en-US')+' جنيه. تقريبي، ومبني على المعالج والرام والهارد وصحة البطارية ومصروف الإصلاح. مش سعر السوق النهائي.'+extra;
+  const mdlNow=(($('mdl').value||'').trim()||S.model||'').toLowerCase();
+  let hist='';
+  if(mdlNow){const same=recs().filter(r=>(r.model||'').toLowerCase()===mdlNow&&r.sell>0);if(same.length){const av=Math.round(same.reduce((s3,r)=>s3+r.sell,0)/same.length);hist=' شفت الموديل ده في سجلك قبل كده: اتباع بـ '+av.toLocaleString('en-US')+' جنيه في المتوسط ('+same.length+' مرة).'}}
+  out.textContent='تقدير محلي: '+pr.toLocaleString('en-US')+' جنيه. تقريبي، ومبني على المعالج والرام والهارد وصحة البطارية ومصروف الإصلاح. مش سعر السوق النهائي.'+extra+hist;
 };
 if($('blankbtn'))$('blankbtn').onclick=()=>{document.body.classList.add('blankck');setTimeout(()=>window.print(),250)};
 if($('fitbtn'))$('fitbtn').onclick=()=>{
