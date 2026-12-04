@@ -173,7 +173,7 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
  .panel{display:none!important}
  .panel.on{animation:none!important}
  #p5{display:block!important}
- body.rcpt #p5,body.sticker #p5,body.ptagp #p5,body.blankck #p5{display:none!important}
+ body.rcpt #p5,body.sticker #p5,body.ptagp #p5,body.blankck #p5,body.monthp #p5{display:none!important}
  body{background:#fff}
  .card,.test,.score,.ab,.xi{border-color:#bbb;box-shadow:none}
  body.quickmode [data-go="2"],body.quickmode [data-go="4"],body.quickmode [data-go="6"],body.quickmode [data-go="7"],body.quickmode [data-go="8"]{display:none!important}
@@ -189,6 +189,10 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
  body.ptagp .shell{display:block!important;padding:0}
  #sticker{display:none}
  #blankck{display:none}
+ #monthrep{display:none}
+ body.monthp .panel,body.monthp .top,body.monthp .rail,body.monthp .printhdr{display:none!important}
+ body.monthp #monthrep{display:block!important;width:170mm}
+ body.monthp .shell{display:block!important;padding:0}
  body.blankck .panel,body.blankck .top,body.blankck .rail,body.blankck .printhdr{display:none!important}
  body.blankck #blankck{display:block!important;width:180mm}
  body.blankck .shell{display:block!important;padding:0}
@@ -246,7 +250,7 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <select id="recsort" class="noprint" style="font-family:inherit;margin-bottom:6px"><option value="new">الأحدث أولاً</option><option value="hi">الأعلى تقييماً</option><option value="lo">الأقل تقييماً</option></select>
 <table id="rec"></table>
 <p class="note" style="margin-bottom:0">السجل محفوظ على الجهاز ده بس (مش على السيرفر)، عشان ترجع لأي تقرير حفظته من غير ما تدور على اللينك.</p>
-<div class="row noprint" style="margin-top:8px"><button class="sec" id="recexp">تصدير السجل Excel/CSV</button><button class="sec" id="recclear" style="font-size:12px;padding:3px 10px">مسح السجل</button></div></div>
+<div class="row noprint" style="margin-top:8px"><button class="sec" id="monthbtn">اطبع ملخص الشهر</button><button class="sec" id="recexp">تصدير السجل Excel/CSV</button><button class="sec" id="recclear" style="font-size:12px;padding:3px 10px">مسح السجل</button></div></div>
 <div class="card" id="backupcard"><h3>نسخة احتياطية من سجلك</h3>
 <p class="note">السجل ومسودة الفحص محفوظين في المتصفح ده بس. لو غيّرت المتصفح أو الجهاز أو اتمسحت بيانات المتصفح، نزّل نسخة من هنا واسترجعها بعدين.</p>
 <div class="row noprint"><button class="sec" id="recbak">نزّل نسخة احتياطية</button><button class="sec" id="recres">استرجع من نسخة</button><input type="file" id="recfile" accept=".json,application/json" style="display:none"></div>
@@ -540,6 +544,12 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <div style="border-bottom:1px solid #ddd;height:7mm"></div>
 <div style="border-bottom:1px solid #ddd;height:7mm"></div>
 <div style="font-size:8pt;color:#555;margin-top:4mm">فحص.اللاب — التقرير الكامل على mohamedtharwat556.github.io/laptop-check</div></div>
+<div id="monthrep"><div style="text-align:center;font-weight:700;font-size:14pt">فحص.اللاب — ملخص الشهر</div>
+<div style="text-align:center;font-size:9pt;color:#555;margin-bottom:4mm" id="mmonth"></div>
+<table style="width:100%;font-size:10pt;border-collapse:collapse"><tbody id="mrows"></tbody></table>
+<div style="font-weight:700;margin:5mm 0 2mm">الأجهزة اللي اتباعت الشهر ده</div>
+<table style="width:100%;font-size:9pt;border-collapse:collapse"><tr><th style="text-align:right;border-bottom:1px solid #999">الجهاز</th><th style="text-align:right;border-bottom:1px solid #999">آخر 4 من السيريال</th><th style="text-align:right;border-bottom:1px solid #999">الشراء</th><th style="text-align:right;border-bottom:1px solid #999">البيع</th><th style="text-align:right;border-bottom:1px solid #999">الربح</th></tr><tbody id="mlist"></tbody></table>
+<div style="font-size:8pt;color:#555;margin-top:5mm">الأرقام دي من سجل الأجهزة المحفوظ على الجهاز ده.</div></div>
 <div id="px"><small>دوس لتغيير اللون - Esc للخروج</small></div>
 
 <script>/*! QR Code Generator for JavaScript - (c) 2009 Kazuhiko Arase - MIT License - https://github.com/kazuhikoarase/qrcode-generator */
@@ -1045,7 +1055,7 @@ function drawRecs(){
   if(!a.length){$('rec').innerHTML='<tr><td>مفيش نتايج مطابقة.</td></tr>';return}
   const all=recs();const sc=all.filter(r=>r.score!=null).map(r=>r.score);const avg=sc.length?Math.round(sc.reduce((x,y)=>x+y,0)/sc.length):0;const cnt={};all.forEach(r=>{const k=r.status||'اتفحص';cnt[k]=(cnt[k]||0)+1});
     const sm=$('recstats');const td=new Date().toDateString();const today=all.filter(r=>new Date(r.at).toDateString()===td).length;let bk='';try{const lb=+localStorage.getItem('laptop-check-lastbak')||0;if(all.length>=5&&Date.now()-lb>14*864e5)bk='\nتنبيه: مفيش نسخة احتياطية من آخر 14 يوم. اضغط "نزّل نسخة احتياطية" تحت.'}catch(e){}
-    const nw=new Date();const mp=all.filter(r=>r.sell>0&&r.buy>0&&new Date(r.at).getMonth()===nw.getMonth()&&new Date(r.at).getFullYear()===nw.getFullYear()).reduce((s2,r)=>s2+(r.sell-r.buy),0);const mpc=all.filter(r=>r.sell>0&&r.buy>0&&new Date(r.at).getMonth()===nw.getMonth()&&new Date(r.at).getFullYear()===nw.getFullYear()).length;if(sm){sm.style.whiteSpace='pre-wrap';sm.textContent='إجمالي: '+all.length+' جهاز | النهارده: '+today+' | متوسط التقييم: '+avg+'/100 | '+Object.keys(cnt).map(k=>k+': '+cnt[k]).join(' | ')+(mpc?' | ربح الشهر: '+mp.toLocaleString('en-US')+' جنيه من '+mpc+' جهاز':'')+bk}
+    const nw=new Date();const unsold=all.filter(r=>r.buy>0&&(r.status||'اتفحص')!=='اتباع');const capT=unsold.reduce((s2,r)=>s2+r.buy,0);const mp=all.filter(r=>r.sell>0&&r.buy>0&&new Date(r.at).getMonth()===nw.getMonth()&&new Date(r.at).getFullYear()===nw.getFullYear()).reduce((s2,r)=>s2+(r.sell-r.buy),0);const mpc=all.filter(r=>r.sell>0&&r.buy>0&&new Date(r.at).getMonth()===nw.getMonth()&&new Date(r.at).getFullYear()===nw.getFullYear()).length;if(sm){sm.style.whiteSpace='pre-wrap';sm.textContent='إجمالي: '+all.length+' جهاز | النهارده: '+today+' | متوسط التقييم: '+avg+'/100 | '+Object.keys(cnt).map(k=>k+': '+cnt[k]).join(' | ')+(mpc?' | ربح الشهر: '+mp.toLocaleString('en-US')+' جنيه من '+mpc+' جهاز':'')+(capT>0?' | رأس مال في أجهزة لسه معاك: '+capT.toLocaleString('en-US')+' جنيه ('+unsold.length+' جهاز)':'')+bk}
   {const so=(($('recsort')||{}).value)||'new';if(so==='hi')a.sort((x,y)=>(y.score||0)-(x.score||0));else if(so==='lo')a.sort((x,y)=>(x.score==null?999:x.score)-(y.score==null?999:y.score))}
   const head='<tr><th>التاريخ</th><th>الجهاز</th><th>التقييم</th><th>الحالة</th><th>ربح</th><th></th></tr>';
   $('rec').innerHTML=head+a.map(r=>{
@@ -1233,7 +1243,7 @@ if($('stkbtn'))$('stkbtn').onclick=function(){
   document.body.classList.add('sticker');
   setTimeout(function(){window.print()},250);
 };
-addEventListener('afterprint',function(){document.body.classList.remove('sticker');document.body.classList.remove('ptagp');document.body.classList.remove('blankck')});
+addEventListener('afterprint',function(){document.body.classList.remove('sticker');document.body.classList.remove('ptagp');document.body.classList.remove('blankck');document.body.classList.remove('monthp')});
 
 /* ---------- log export + backup ---------- */
 function dlFile(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
@@ -1510,6 +1520,19 @@ if($('fairbtn'))$('fairbtn').onclick=()=>{
   let hist='';
   if(mdlNow){const same=recs().filter(r=>(r.model||'').toLowerCase()===mdlNow&&r.sell>0);if(same.length){const av=Math.round(same.reduce((s3,r)=>s3+r.sell,0)/same.length);hist=' شفت الموديل ده في سجلك قبل كده: اتباع بـ '+av.toLocaleString('en-US')+' جنيه في المتوسط ('+same.length+' مرة).'}}
   out.textContent='تقدير محلي: '+pr.toLocaleString('en-US')+' جنيه. تقريبي، ومبني على المعالج والرام والهارد وصحة البطارية ومصروف الإصلاح. مش سعر السوق النهائي.'+extra+hist;
+};
+if($('monthbtn'))$('monthbtn').onclick=function(){
+  const all=recs();const nd=new Date();
+  const cur=all.filter(r=>{const d=new Date(r.at||0);return d.getMonth()===nd.getMonth()&&d.getFullYear()===nd.getFullYear()});
+  const sold=cur.filter(r=>numOf(r.sell)>0&&numOf(r.buy)>0);
+  const totB=sold.reduce((s2,r)=>s2+numOf(r.buy),0),totS=sold.reduce((s2,r)=>s2+numOf(r.sell),0);
+  const best=sold.slice().sort((x,y)=>(numOf(y.sell)-numOf(y.buy))-(numOf(x.sell)-numOf(x.buy)))[0];
+  const sc=cur.filter(r=>r.score!=null);const avg=sc.length?Math.round(sc.reduce((s2,r)=>s2+r.score,0)/sc.length):0;
+  const F=n=>n?n.toLocaleString('en-US')+' جنيه':'—';
+  $('mmonth').textContent=nd.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
+  $('mrows').innerHTML=[['أجهزة اتفحصت',String(cur.length)],['أجهزة اتباعت',String(sold.length)],['إجمالي الشراء',F(totB)],['إجمالي البيع',F(totS)],['إجمالي الربح',F(totS-totB)],['أعلى ربح جهاز',best?((numOf(best.sell)-numOf(best.buy)).toLocaleString('en-US')+' جنيه — '+(best.model||'')):'—'],['متوسط التقييم',avg?avg+'/100':'—']].map(r=>'<tr><td style="padding:1.5mm 0;color:#555;width:45mm">'+r[0]+'</td><td>'+esc(r[1])+'</td></tr>').join('');
+  $('mlist').innerHTML=sold.length?sold.map(r=>'<tr><td style="padding:1.5mm 0">'+esc(r.model||'')+'</td><td class="ltr">'+esc(r.sn||'')+'</td><td>'+numOf(r.buy).toLocaleString('en-US')+'</td><td>'+numOf(r.sell).toLocaleString('en-US')+'</td><td>'+(numOf(r.sell)-numOf(r.buy)).toLocaleString('en-US')+'</td></tr>').join(''):'<tr><td colspan="5" style="padding:2mm 0">مفيش أجهزة اتباعت الشهر ده.</td></tr>';
+  document.body.classList.add('monthp');setTimeout(()=>window.print(),250);
 };
 if($('blankbtn'))$('blankbtn').onclick=()=>{document.body.classList.add('blankck');setTimeout(()=>window.print(),250)};
 if($('fitbtn'))$('fitbtn').onclick=()=>{
