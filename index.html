@@ -101,6 +101,10 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 #px{position:fixed;inset:0;z-index:99;display:none;cursor:pointer}
 #px small{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.6);color:#fff;padding:4px 10px;border-radius:3px;font-size:12px}
 .warn{background:var(--warnbg);border-right:3px solid var(--warn);padding:10px 12px;font-size:13px;margin:8px 0;border-radius:0 3px 3px 0}
+#tips{width:100%;border-collapse:collapse}
+#tips td{padding:9px 8px;border-bottom:1px solid var(--line);font-size:13.5px;text-align:right;vertical-align:top}
+#tips tr:last-child td{border-bottom:0}
+#tips td:first-child{width:180px;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--ink);font-weight:600}
 .pill{display:inline-block;padding:1px 8px;border-radius:3px;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:var(--sheet)}
 .pill.ok{background:var(--okbg);border-color:#bcdccb;color:var(--ok)}
 .pill.bad{background:var(--badbg);border-color:#e3c3bc;color:var(--bad)}
@@ -116,6 +120,8 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 .ab b{display:block;font-size:13.5px;margin-bottom:4px}
 .ab ul{margin:4px 0 0;padding-inline-start:18px}
 .ab.r{border-right-color:var(--bad)}.ab.y{border-right-color:var(--warn)}.ab.g{border-right-color:var(--ok)}
+.printhdr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px}
+.printhdr b{font-size:13px;color:var(--ink);font-weight:700}
 .ai{white-space:pre-wrap;font-size:14px;line-height:1.9}
 .airow{margin-top:8px}
 .aib{font-size:12.5px;padding:6px 12px}
@@ -142,10 +148,12 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
  .shell{display:block;padding:0;max-width:none}
  main{padding:0}
  .panel{display:none!important}
+ .panel.on{animation:none!important}
  #p5{display:block!important}
  body{background:#fff}
  .card,.test,.score,.ab,.xi{border-color:#bbb;box-shadow:none}
- .printhdr{display:flex!important;justify-content:space-between;font-size:12px;color:#444;border-bottom:1px solid #999;padding-bottom:6px;margin-bottom:10px}
+ .printhdr{display:flex!important;position:fixed;top:0;left:0;right:0;justify-content:space-between;font-size:11px;color:#444;border-bottom:1px solid #999;padding-bottom:5px;margin:0;background:#fff}
+ #p5{padding-top:26px}
  #p5 h2{font-size:20px;margin-top:0}
  #p5 h2::before{display:none}
  #rep td{padding:5px 2px;font-size:12px}
@@ -187,6 +195,8 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 </div>
 <div class="card"><h3>اللي المتصفح يعرفه لوحده</h3><table id="auto"></table>
 <p class="note">المتصفح مش بيعرف موديل المعالج بالظبط ولا الهارد ولا السيريال، والرام بيظهر حتى 8 جيجا بس. التفاصيل في الخطوة التالية.</p></div>
+<div class="card" id="recwrap" style="display:none"><h3>آخر التقارير المحفوظة</h3><table id="rec"></table>
+<p class="note" style="margin-bottom:0">دي قائمة محفوظة على الجهاز ده بس، عشان ترجع لأي تقرير حفظته من غير ما تدور على اللينك. <button class="sec" id="recclear" style="font-size:12px;padding:3px 10px;margin-inline-start:6px">مسح القائمة</button></p></div>
 <div class="nav"><span></span><button class="acc" data-go="2">التالي: المواصفات</button></div>
 </section>
 
@@ -275,9 +285,34 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <div class="row noprint"><button class="acc" id="aib">حلل واحفظ التقرير</button><span id="lnk" class="ltr"></span></div></div>
 <div class="card"><h3>تفاصيل التقرير</h3><table id="rep"></table>
 <div class="fld" style="grid-template-columns:1fr;margin-top:10px"><textarea id="notes" style="direction:rtl;text-align:right;font-family:inherit;font-size:14px;min-height:70px" placeholder="ملاحظات"></textarea></div>
-<div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" onclick="window.print()">طباعة / PDF</button></div>
+<div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" id="pr">طباعة / PDF</button></div>
 <div class="note" id="cpn"></div></div>
-<div class="nav"><button class="sec" data-go="4">السابق</button><button class="acc" id="newchk">فحص جديد</button></div>
+<div class="nav"><button class="sec" data-go="4">السابق</button><button class="acc" data-go="6">التالي: نصائح</button><button class="acc" id="newchk">فحص جديد</button></div>
+</section>
+
+<!-- 6 -->
+<section class="panel" id="p6">
+<h2>نصائح واختصارات</h2>
+<p class="lead">اختصارات ويندوز بتوفر وقت في الفحص، وبتوريك حاجات المتصفح مش بيشوفها.</p>
+<div class="card"><h3>اختصارات تفيدك وانت بتفحص</h3>
+<table id="tips">
+<tr><td class="ltr">Ctrl + Shift + T</td><td>يرجّع التاب اللي قفلته بالغلط، بدل ما تفتح الصفحة من الأول.</td></tr>
+<tr><td class="ltr">Win + X</td><td>قائمة سريعة فيها Device Manager و Disk Management و Terminal، من غير ما تدور في الإعدادات.</td></tr>
+<tr><td class="ltr">Win + R → msinfo32</td><td>ملف مواصفات كامل للجهاز: المعالج، الرام، المذربورد، وإصدار الويندوز. مفيد لو المواصفات مش واضحة.</td></tr>
+<tr><td class="ltr">Win + R → dxdiag</td><td>تفاصيل كارت الشاشة والدرايفر. اضغط Save All Information لو عايز تحتفظ بالملف.</td></tr>
+<tr><td class="ltr">Win + R → diskmgmt.msc</td><td>تقسيمات الهارد والمساحات الفاضية. تعرف الهارد متقسم ولا لأ قبل ما تحكم على السعة.</td></tr>
+<tr><td class="ltr">Win + R → powercfg /batteryreport</td><td>تقرير بطارية كامل: السعة الأصلية والحالية وعدد دورات الشحن. أدق من النسبة اللي بتظهر في الشريط.</td></tr>
+<tr><td class="ltr">Win + R → osk</td><td>كيبورد على الشاشة. كل زرار بتدوس عليه بينوّر، فتعرف الزرار شغال ولا لأ من غير تخمين.</td></tr>
+<tr><td class="ltr">Win + Ctrl + Shift + B</td><td>بيعيد تشغيل كارت الشاشة. لو الشاشة رمشت ورجعت، يبقى الكارت والدرايفر شغالين.</td></tr>
+<tr><td class="ltr">Ctrl + Shift + Esc</td><td>مدير المهام على طول. شوف المعالج والرام مشغولين بأيه، وهل فيه برامج غريبة شغالة.</td></tr>
+<tr><td class="ltr">Win + Shift + S</td><td>قص جزء من الشاشة بسرعة (للصور اللي بتضمها في التقرير).</td></tr>
+<tr><td class="ltr">Win + L</td><td>تقفل الشاشة. اختبار سريع إن الكيبورد والويندوز بيستجيبوا.</td></tr>
+<tr><td class="ltr">Win + D / Alt + Tab</td><td>تصغّر كل البرامج أو تنقّل بينها. كويس للتأكد إن الأزرار دي شغالة.</td></tr>
+</table>
+<p class="note" style="margin-bottom:0">الاختصارات دي على ويندوز 10 و11. بعض الأجهزة القديمة بتحتاج <span class="ltr">Fn</span> مع أزرار F، فجرّب الاتنين قبل ما تحكم على الزرار إنه عاطل.</p></div>
+<div class="card"><h3>أثناء فحص الكيبورد</h3>
+<p class="note" style="margin:0">في خطوة الاختبارات الصفحة بتمنع المتصفح من تنفيذ اختصارات الأزرار، فالزرار بيتسجل في الفحص ومش بيفتح حاجة. لو خرجت من خطوة الاختبارات، الأزرار ترجع لطبيعتها.</p></div>
+<div class="nav"><button class="sec" data-go="5">السابق</button><button class="acc" id="newchk2">فحص جديد</button></div>
 </section>
 
 </main>
@@ -292,7 +327,7 @@ var curStep=1,restoredStep=1;
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
 /* ---------- steps ---------- */
-const STEPS=['البيانات','المواصفات','الاختبارات','الخارجي','التقرير'];
+const STEPS=['البيانات','المواصفات','الاختبارات','الخارجي','التقرير','نصائح'];
 $('steps').innerHTML=STEPS.map((s,i)=>`<button data-go="${i+1}"><span class="n">${i+1}</span>${s}</button>`).join('');
 function go(n){
   curStep=n;if(typeof saveDraft==='function')saveDraft();
@@ -450,16 +485,20 @@ document.addEventListener('click',e=>{
   const k=e.target.closest('.k[data-c]');
   if(k){const code=k.dataset.c;if(hit.has(code))hit.delete(code);else hit.add(code);drawKb();drawRep()}
 });
+function kbActive(){
+  return $('p3').classList.contains('on')&&!document.fullscreenElement&&$('px').style.display!=='block'&&
+    !(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+}
 addEventListener('keydown',e=>{
-  if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
-  if(!$('p3').classList.contains('on'))return;
-  const codeMap={AltGraph:'AltRight'};
+  if(!kbActive())return;
+  e.preventDefault();
   const c=e.code;
   if(!allKeys().has(c)&&!document.querySelector(`.k[data-c="${c}"]`))return;
-  e.preventDefault();hit.add(c);
+  hit.add(c);
   const el=document.querySelector(`.k[data-c="${c}"]`);if(el)el.classList.add('on');
   kbCount();drawRep();
-});
+},true);
+addEventListener('keyup',e=>{if(kbActive())e.preventDefault()},true);
 $('mdl').addEventListener('input',()=>{autoBrand();drawRep()});
 
 /* ---------- pixel test ---------- */
@@ -648,7 +687,26 @@ function shareText(){
   return reportLines().filter(([k])=>k!=='السعر المطلوب'&&(inc||k!=='العميل / رقم الفحص')).map(([k,v])=>k+': '+(k==='السيريال'?maskSerial(v):v)).join('\n');
 }
 $('pdate').textContent=' — '+new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+function repEmpty(){
+  const t=TESTS.filter(k=>T[k]&&T[k]!=='لم يُفحص').length;
+  const x=EXT.filter(k=>X[k]&&X[k]!=='لم يُفحص').length;
+  const spec=!!(S.cpu||S.ramGB||S.model||S.serial||S.disk||S.screen);
+  return !(spec||t||x||$('notes').value.trim());
+}
+function emptyMsg(){$('cpn').textContent='التقرير لسه فاضي. افحص حاجة واحدة على الأقل أو اكتب ملاحظة، وبعدها اطبع أو شارك.'}
+$('pr').onclick=()=>{if(repEmpty()){emptyMsg();return}window.print()};
+const RK='laptop-check-reports-v1';
+function recs(){try{const a=JSON.parse(localStorage.getItem(RK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function saveRec(r){try{const a=recs().filter(x=>x.id!==r.id);a.unshift(r);localStorage.setItem(RK,JSON.stringify(a.slice(0,8)))}catch(e){}drawRecs()}
+function drawRecs(){
+  const w=$('recwrap');if(!w)return;const a=recs().sort((x,y)=>(y.at||0)-(x.at||0));
+  if(!a.length){w.style.display='none';return}
+  w.style.display='';
+  $('rec').innerHTML=a.map(r=>`<tr><td>${new Date(r.at).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})}</td><td>${esc(r.model||'بدون موديل')}</td><td>${r.score!=null?r.score+' / 100':'—'}</td><td><a href="?r=${encodeURIComponent(r.id)}">فتح</a></td></tr>`).join('');
+}
+$('recclear').onclick=()=>{if(confirm('هتمسح قائمة التقارير المحفوظة على الجهاز ده. التقارير نفسها مش هتتمسح من اللينكات. متأكد؟')){try{localStorage.removeItem(RK)}catch(e){}drawRecs()}};
 $('wa').onclick=()=>{
+  if(repEmpty()){emptyMsg();return}
   const a=analyze();
   const t='تقرير فحص لابتوب ('+new Date().toLocaleDateString('ar-EG')+')\nالتقييم: '+a.score+'/100 - '+a.verdict+'\n\n'+shareText();
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
@@ -669,7 +727,7 @@ $('aib').onclick=async()=>{
     if(!r.ok)throw new Error(d.error||r.status);
     $('aiout').className='ai';
     $('aiout').textContent=d.analysis||('التحليل مش متاح دلوقتي ('+(d.aiError?'الخدمة مشغولة':'')+'). التقرير اتحفظ، جرب تاني بعد شوية.');
-    if(d.id){const u=location.origin+location.pathname+'?r='+d.id;$('lnk').innerHTML='<a href="'+u+'">لينك التقرير المحفوظ</a>'}
+    if(d.id){const u=location.origin+location.pathname+'?r='+d.id;$('lnk').innerHTML='<a href="'+u+'">لينك التقرير المحفوظ</a>';saveRec({id:d.id,at:Date.now(),model:($('mdl').value||'').trim(),score:analyze().score})}
   }catch(e){$('aiout').className='ai note';$('aiout').textContent='حصل خطأ في الاتصال. اتأكد من النت وجرب تاني.'}
   b.disabled=false;b.textContent='حلل واحفظ تاني';
 };
@@ -690,7 +748,8 @@ async function loadShared(id){
   }catch(e){$('rep').innerHTML='<tr><td>التقرير مش موجود.</td></tr>'}
 }
 $('newchk').onclick=()=>{if(confirm('هتبدأ فحص جديد وكل اللي كتبته وصورته هيتمسح. متأكد؟')){clearDraft();location.href=location.pathname}};
-initAuto();drawKb();drawSpecs();go(1);
+$('newchk2').onclick=$('newchk').onclick;
+initAuto();drawKb();drawSpecs();drawRecs();go(1);
 const sp=new URLSearchParams(location.search).get('r');
 if(sp)loadShared(sp);
 else if(restoreDraft()){go(restoredStep);drawRep();$('cpn').textContent='رجّعت لك شغل محفوظ على الجهاز من آخر مرة.'}
