@@ -105,6 +105,19 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 #tips td{padding:9px 8px;border-bottom:1px solid var(--line);font-size:13.5px;text-align:right;vertical-align:top}
 #tips tr:last-child td{border-bottom:0}
 #tips td:first-child{width:180px;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--ink);font-weight:600}
+.ck{display:flex;align-items:center;gap:9px;font-size:13.5px;padding:7px 0;cursor:pointer}
+.ck input{width:16px;height:16px;accent-color:var(--acc);cursor:pointer}
+#wlinks{width:100%;border-collapse:collapse}
+#wlinks td{padding:9px 8px;border-bottom:1px solid var(--line);font-size:13.5px;text-align:right;vertical-align:top}
+#wlinks td:first-child{width:250px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+#wlinks tr:last-child td{border-bottom:0}
+#progs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.prow{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:#fff}
+.pinfo b{display:block;font-size:14px}
+.pinfo .note{font-size:12px;display:block;margin-top:2px}
+.pact{display:flex;align-items:center;gap:12px;margin-top:9px}
+.pact .btn{padding:6px 14px;font-size:12.5px}
+.psteps{margin:9px 0 0;padding-inline-start:18px;line-height:1.9;font-size:12.5px}
 .pill{display:inline-block;padding:1px 8px;border-radius:3px;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:var(--sheet)}
 .pill.ok{background:var(--okbg);border-color:#bcdccb;color:var(--ok)}
 .pill.bad{background:var(--badbg);border-color:#e3c3bc;color:var(--bad)}
@@ -247,10 +260,13 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <div class="note" id="micn">اتكلم أو اخبط جنبه، الشريط لازم يتحرك.</div>
 <div class="seg" data-k="ميكروفون"><label class="ok"><input type="radio" name="t4"><span>سليم</span></label><label class="bad"><input type="radio" name="t4"><span>عاطل</span></label><label class="na"><input type="radio" name="t4"><span>لم يُفحص</span></label></div></div>
 
-<div class="test"><h3>السماعات</h3>
-<div class="row"><button class="acc" id="spl">يسار</button><button class="acc" id="spr">يمين</button><button class="sec" id="spb">الاتنين</button></div>
-<p class="note">لازم الصوت يطلع من الجهة الصح وبدون خشخشة.</p>
-<div class="seg" data-k="سماعات"><label class="ok"><input type="radio" name="t5"><span>سليمة</span></label><label class="bad"><input type="radio" name="t5"><span>عاطلة</span></label><label class="na"><input type="radio" name="t5"><span>لم تُفحص</span></label></div></div>
+<div class="test"><h3>السماعات (شمال ويمين)</h3>
+<div class="row"><button class="acc" id="spl">نغمة شمال</button><button class="acc" id="spr">نغمة يمين</button><button class="sec" id="spb">الاتنين</button></div>
+<p class="note">دوس "نغمة شمال" الأول: لازم تسمعها من السماعة الشمال بس. بعدين "نغمة يمين": لازم تسمعها من اليمين بس. لو سمعتها في الناحية التانية أو الاتنين مع بعض، القناة مش مظبوطة.</p>
+<div class="two" style="margin-top:6px">
+<div><span class="tag">القناة الشمال</span><div class="seg" data-k="سماعة شمال" style="margin-top:6px"><label class="ok"><input type="radio" name="t5l"><span>سليمة</span></label><label class="bad"><input type="radio" name="t5l"><span>عاطلة</span></label><label class="na"><input type="radio" name="t5l"><span>لم تُفحص</span></label></div></div>
+<div><span class="tag">القناة اليمين</span><div class="seg" data-k="سماعة يمين" style="margin-top:6px"><label class="ok"><input type="radio" name="t5r"><span>سليمة</span></label><label class="bad"><input type="radio" name="t5r"><span>عاطلة</span></label><label class="na"><input type="radio" name="t5r"><span>لم تُفحص</span></label></div></div>
+</div></div>
 
 <div class="test"><h3>التاتش باد والماوس</h3>
 <div id="pad" style="height:90px;border:2px dashed var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;user-select:none;background:#fff">حرّك الإصبع هنا. كليك يمين / شمال / دبل / سكرول</div>
@@ -312,7 +328,43 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <p class="note" style="margin-bottom:0">الاختصارات دي على ويندوز 10 و11. بعض الأجهزة القديمة بتحتاج <span class="ltr">Fn</span> مع أزرار F، فجرّب الاتنين قبل ما تحكم على الزرار إنه عاطل.</p></div>
 <div class="card"><h3>أثناء فحص الكيبورد</h3>
 <p class="note" style="margin:0">في خطوة الاختبارات الصفحة بتمنع المتصفح من تنفيذ اختصارات الأزرار، فالزرار بيتسجل في الفحص ومش بيفتح حاجة. لو خرجت من خطوة الاختبارات، الأزرار ترجع لطبيعتها.</p></div>
-<div class="nav"><button class="sec" data-go="5">السابق</button><button class="acc" id="newchk2">فحص جديد</button></div>
+<div class="nav"><button class="sec" data-go="5">السابق</button><button class="acc" data-go="7">التالي: فلاشة ويندوز</button><button class="acc" id="newchk2">فحص جديد</button></div>
+</section>
+
+<!-- 7 -->
+<section class="panel" id="p7">
+<h2>نسخة ويندوز على فلاشة</h2>
+<p class="lead">الخطوات والروابط الرسمية لعمل فلاشة تسطيب ويندوز، وتشيك ليست بتتحفظ في التقرير.</p>
+<div class="card"><h3>الروابط الرسمية</h3>
+<table id="wlinks">
+<tr><td class="ltr"><a href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">microsoft.com/software-download/windows11</a></td><td>صفحة مايكروسوفت الرسمية: Media Creation Tool أو تحميل الـ ISO. النسخة الأصلية من مايكروسوفت مباشرة.</td></tr>
+<tr><td class="ltr"><a href="https://rufus.ie/" target="_blank" rel="noopener">rufus.ie</a></td><td>Rufus: أداة مجانية مفتوحة المصدر بتعمل فلاشة إقلاع من ملف ISO.</td></tr>
+<tr><td class="ltr"><a href="https://www.microsoft.com/software-download/windows10" target="_blank" rel="noopener">microsoft.com/software-download/windows10</a></td><td>لو الجهاز قديم ومحتاج ويندوز 10.</td></tr>
+</table>
+<p class="note" style="margin-bottom:0">الروابط رسمية بس. مفيش نسخ مقرصنة ولا ملفات معدّلة. ملفات الويندوز الكبيرة بتتحمّل من مايكروسوفت أو من GitHub Releases، لأن GitHub Pages بيسمح بملف ١٠٠ ميجا كأقصى حاجة.</p></div>
+<div class="card"><h3>الخطوات بالترتيب</h3>
+<ol class="note" style="margin:0;padding-inline-start:20px;line-height:2;font-size:13.5px">
+<li>فلاشة ٨ جيجا على الأقل. انسخ اللي عليها الأول، لأنها هتتمسح.</li>
+<li>افتح صفحة مايكروسوفت، ونزّل <span class="ltr">Media Creation Tool</span> (أو نزّل الـ ISO واستخدم Rufus).</li>
+<li>شغّل الأداة، اقبل الاتفاقية، واختار <span class="ltr">Create installation media for another PC</span>.</li>
+<li>اختار اللغة والإصدار (Home أو Pro)، وبعدها <span class="ltr">USB flash drive</span>.</li>
+<li>اختار الفلاشة الصح بالحرف (مثلاً <span class="ltr">E:</span>)، واستنى النسخ يخلص (١٥–٣٠ دقيقة).</li>
+<li>للتسطيب: دخل الفلاشة في الجهاز، واعمل إقلاع منها بـ <span class="ltr">F12</span> أو <span class="ltr">F9</span> أو <span class="ltr">F10</span> حسب الماركة (أو من إعدادات البوت في الـ BIOS).</li>
+</ol></div>
+<div class="card"><h3>تشيك ليست الفلاشة</h3>
+<div id="usb"></div>
+<p class="note" style="margin-bottom:0">اللي بتعلّمه هنا بيدخل في التقرير، فتعرف بعدين إيه اللي اتعمل على الجهاز ده.</p></div>
+<div class="nav"><button class="sec" data-go="6">السابق</button><button class="acc" data-go="8">التالي: تسطيب البرامج</button></div>
+</section>
+
+<!-- 8 -->
+<section class="panel" id="p8">
+<h2>تسطيب البرامج</h2>
+<p class="lead">قائمة البرامج اللي بتتسطّب على الجهاز، بروابط رسمية وخطوات قصيرة وتشيك ليست بتتحفظ في التقرير.</p>
+<div class="card"><h3>البرامج</h3>
+<div id="progs"></div>
+<p class="note" style="margin-bottom:0">الروابط كلها رسمية ومجانية أو بترخيص. مفيش برامج مقرصنة. أي برنامج جديد بيتضاف للقائمة بسطر واحد، ولو عندك ملف على جهازك (زي Office) بيترفع على GitHub Releases ويتحط لينكه هنا.</p></div>
+<div class="nav"><button class="sec" data-go="7">السابق</button><button class="acc" data-go="5">التقرير</button><button class="acc" id="newchk3">فحص جديد</button></div>
 </section>
 
 </main>
@@ -327,7 +379,7 @@ var curStep=1,restoredStep=1;
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
 /* ---------- steps ---------- */
-const STEPS=['البيانات','المواصفات','الاختبارات','الخارجي','التقرير','نصائح'];
+const STEPS=['البيانات','المواصفات','الاختبارات','الخارجي','التقرير','نصائح','فلاشة ويندوز','تسطيب البرامج'];
 $('steps').innerHTML=STEPS.map((s,i)=>`<button data-go="${i+1}"><span class="n">${i+1}</span>${s}</button>`).join('');
 function go(n){
   curStep=n;if(typeof saveDraft==='function')saveDraft();
@@ -597,7 +649,7 @@ function collectChecks(){const o={};document.querySelectorAll('input[type=radio]
 function saveDraft(){
   clearTimeout(asTimer);
   asTimer=setTimeout(()=>{try{
-    localStorage.setItem(AS,JSON.stringify({who:$('who').value,mdl:$('mdl').value,price:$('price').value,notes:$('notes').value,S,T,X,XN,checks:collectChecks(),step:curStep,at:Date.now()}))
+    localStorage.setItem(AS,JSON.stringify({who:$('who').value,mdl:$('mdl').value,price:$('price').value,notes:$('notes').value,S,T,X,XN,usb:U,prog:P,checks:collectChecks(),step:curStep,at:Date.now()}))
   }catch(e){}},350);
 }
 function clearDraft(){try{localStorage.removeItem(AS)}catch(e){}}
@@ -606,21 +658,49 @@ function restoreDraft(){
   if(!d||!d.at)return false;
   if(Date.now()-d.at>7*864e5){clearDraft();return false}
   $('who').value=d.who||'';$('mdl').value=d.mdl||'';$('price').value=d.price||'';$('notes').value=d.notes||'';
-  Object.assign(S,d.S||{});Object.assign(T,d.T||{});Object.assign(X,d.X||{});Object.assign(XN,d.XN||{});
+  Object.assign(S,d.S||{});Object.assign(T,d.T||{});Object.assign(X,d.X||{});Object.assign(XN,d.XN||{});U=Object.assign({},d.usb||{});P=Object.assign({},d.prog||{});
   Object.keys(XN).forEach(part=>{const i=EXT.indexOf(part);const el=document.querySelector(`[data-xn="${i}"]`);if(i>=0&&el)el.value=XN[part]});
   Object.entries(d.checks||{}).forEach(([n,i])=>{const r=document.getElementsByName(n)[i];if(r&&!r.checked){r.checked=true;if(r.onchange)r.onchange()}});
   restoredStep=d.step||1;
-  drawSpecs();drawKb();
+  drawSpecs();drawKb();drawUsb();drawProgs();
   return true;
 }
 
+/* ---------- windows usb checklist ---------- */
+const USB=['فلاشة ٨ جيجا جاهزة واتمسحت','أداة مايكروسوفت أو Rufus اتحمّلت','اللغة والإصدار اتاختاروا','الفلاشة اتنسخت وخلصت','جربت الإقلاع منها','الويندوز اتسطّب على الجهاز'];
+let U={};
+function drawUsb(){
+  const el=$('usb');if(!el)return;
+  el.innerHTML=USB.map((t,i)=>`<label class="ck"><input type="checkbox" data-u="${i}"${U[i]?' checked':''}><span>${esc(t)}</span></label>`).join('');
+  el.querySelectorAll('input').forEach(c=>c.onchange=()=>{if(c.checked)U[c.dataset.u]=true;else delete U[c.dataset.u];saveDraft();drawRep()});
+}
+
+/* ---------- programs (زوّد سطر واحد هنا لإضافة برنامج) ---------- */
+const PROGRAMS=[
+ {id:'chrome',name:'Google Chrome',note:'متصفح',url:'https://www.google.com/chrome/',steps:['نزّل الملف من اللينك','شغّله واتركه يخلص','اقفل المتصفح القديم قبل التسطيب']},
+ {id:'firefox',name:'Mozilla Firefox',note:'متصفح بديل',url:'https://www.mozilla.org/firefox/new/',steps:['نزّل الملف','شغّل المثبّت','اختار التسطيب القياسي']},
+ {id:'7zip',name:'7-Zip',note:'فك وضغط الملفات - مجاني',url:'https://www.7-zip.org/download.html',steps:['نزّل نسخة 64-bit','شغّل الملف','اضغط Install']},
+ {id:'vlc',name:'VLC',note:'تشغيل الفيديو والصوت - مجاني',url:'https://www.videolan.org/vlc/',steps:['نزّل نسخة Windows','شغّل الملف','Next لحد النهاية']},
+ {id:'reader',name:'Adobe Acrobat Reader',note:'قراءة ملفات PDF',url:'https://get.adobe.com/reader/',steps:['نزّل الملف','شغّله','شيل علامة أي برنامج إضافي قبل التسطيب']},
+ {id:'office',name:'Microsoft 365 / Office',note:'محتاج ترخيص أو حساب مايكروسوفت',url:'https://www.microsoft.com/microsoft-365',steps:['سجّل الدخول بحساب مايكروسوفت','نزّل Office','شغّل المثبّت واستنى لحد ما يخلص']},
+ {id:'anydesk',name:'AnyDesk',note:'دعم عن بعد',url:'https://anydesk.com/en/downloads',steps:['نزّل نسخة Windows','شغّل الملف','سجّل الرقم اللي بيظهر']}
+];
+let P={};
+function drawProgs(){
+  const el=$('progs');if(!el)return;
+  el.innerHTML=PROGRAMS.map(p=>`<div class="prow"><div class="pinfo"><b>${esc(p.name)}</b><span class="note">${esc(p.note)}</span></div>
+<div class="pact"><a class="btn sec" href="${p.url}" target="_blank" rel="noopener">تحميل</a><label class="ck" style="padding:0"><input type="checkbox" data-p="${p.id}"${P[p.id]?' checked':''}><span>اتسطّب</span></label></div>
+<ol class="psteps">${p.steps.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol></div>`).join('');
+  el.querySelectorAll('input[data-p]').forEach(c=>c.onchange=()=>{if(c.checked)P[c.dataset.p]=true;else delete P[c.dataset.p];saveDraft();drawRep()});
+}
+
 /* ---------- analysis ---------- */
-const TESTS=['شاشة','كيبورد','كاميرا','ميكروفون','سماعات','تاتش باد','بطارية'];
+const TESTS=['شاشة','كيبورد','كاميرا','ميكروفون','سماعة شمال','سماعة يمين','تاتش باد','بطارية'];
 function analyze(){
   const bad=[],warn=[],good=[];let score=100;
   const dn=(k,l,pen)=>{if(T[k]==='عيب'){bad.push(l);score-=pen}else if(!T[k]||T[k]==='لم يُفحص')warn.push(k+': لم يُفحص');else good.push(k)};
   dn('شاشة','الشاشة فيها بكسلات أو عيوب',25);dn('كيبورد','الكيبورد فيه أزرار عاطلة',15);dn('كاميرا','الكاميرا عاطلة',8);
-  dn('ميكروفون','الميكروفون عاطل',6);dn('سماعات','السماعات عاطلة',8);dn('تاتش باد','التاتش باد فيه عيب',12);dn('بطارية','البطارية ضعيفة',10);
+  dn('ميكروفون','الميكروفون عاطل',6);dn('سماعة شمال','سماعة الشمال عاطلة',5);dn('سماعة يمين','سماعة اليمين عاطلة',5);dn('تاتش باد','التاتش باد فيه عيب',12);dn('بطارية','البطارية ضعيفة',10);
   const ak=allKeys();let n=0;ak.forEach(c=>{if(hit.has(c))n++});
   if(n>0&&n<ak.size*.8)warn.push('اشتغل '+n+' من '+ak.size+' زرار بس. اتأكد إنك جربت كل الأزرار.');
   Object.keys(X).filter(k=>X[k]==='عيب').forEach(k=>{bad.push('عيب خارجي: '+k+(XN[k]?' ('+XN[k]+')':''));score-=6});
@@ -657,6 +737,8 @@ function reportLines(){
   const ak=allKeys();let n=0;ak.forEach(c=>{if(hit.has(c))n++});if(n)L.push(['أزرار الكيبورد اللي اشتغلت',n+' / '+ak.size]);
   TESTS.forEach(k=>L.push([k,T[k]||'لم يُفحص']));
   EXT.forEach(k=>{if(X[k])L.push(['خارجي: '+k,X[k]+(XN[k]?' - '+XN[k]:'')])});
+  {const n=Object.keys(U).length;if(n)L.push(['فلاشة ويندوز',n>=USB.length?'اتعملت كل الخطوات ('+USB.length+' / '+USB.length+')':'خطوات اتعملت: '+n+' من '+USB.length])}
+  PROGRAMS.forEach(p=>{if(P[p.id])L.push(['برنامج: '+p.name,'اتسطّب'])})
   {const a=analyze();L.push(['التقييم',a.score+' / 100 - '+a.verdict])}
   if($('notes').value.trim())L.push(['ملاحظات',$('notes').value.trim()]);
   return L;
@@ -749,7 +831,8 @@ async function loadShared(id){
 }
 $('newchk').onclick=()=>{if(confirm('هتبدأ فحص جديد وكل اللي كتبته وصورته هيتمسح. متأكد؟')){clearDraft();location.href=location.pathname}};
 $('newchk2').onclick=$('newchk').onclick;
-initAuto();drawKb();drawSpecs();drawRecs();go(1);
+$('newchk3').onclick=$('newchk').onclick;
+initAuto();drawKb();drawSpecs();drawRecs();drawUsb();drawProgs();go(1);
 const sp=new URLSearchParams(location.search).get('r');
 if(sp)loadShared(sp);
 else if(restoreDraft()){go(restoredStep);drawRep();$('cpn').textContent='رجّعت لك شغل محفوظ على الجهاز من آخر مرة.'}
