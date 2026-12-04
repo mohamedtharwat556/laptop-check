@@ -212,8 +212,10 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 </div>
 <div class="card"><h3>اللي المتصفح يعرفه لوحده</h3><table id="auto"></table>
 <p class="note">المتصفح مش بيعرف موديل المعالج بالظبط ولا الهارد ولا السيريال، والرام بيظهر حتى 8 جيجا بس. التفاصيل في الخطوة التالية.</p></div>
-<div class="card" id="recwrap" style="display:none"><h3>آخر التقارير المحفوظة</h3><table id="rec"></table>
-<p class="note" style="margin-bottom:0">دي قائمة محفوظة على الجهاز ده بس، عشان ترجع لأي تقرير حفظته من غير ما تدور على اللينك. <button class="sec" id="recclear" style="font-size:12px;padding:3px 10px;margin-inline-start:6px">مسح القائمة</button></p></div>
+<div class="card" id="recwrap" style="display:none"><h3>سجل الأجهزة اللي اتفحصت</h3>
+<div class="fld" style="grid-template-columns:1fr;margin:0 0 8px"><input type="text" id="recq" placeholder="دوّر بالموديل أو آخر أرقام السيريال"></div>
+<table id="rec"></table>
+<p class="note" style="margin-bottom:0">السجل محفوظ على الجهاز ده بس (مش على السيرفر)، عشان ترجع لأي تقرير حفظته من غير ما تدور على اللينك. <button class="sec" id="recclear" style="font-size:12px;padding:3px 10px;margin-inline-start:6px">مسح السجل</button></p></div>
 <div class="nav"><span></span><button class="acc" data-go="2">التالي: المواصفات</button></div>
 </section>
 
@@ -823,13 +825,23 @@ function emptyMsg(){$('cpn').textContent='التقرير لسه فاضي. افح
 $('pr').onclick=()=>{if(repEmpty()){emptyMsg();return}window.print()};
 const RK='laptop-check-reports-v1';
 function recs(){try{const a=JSON.parse(localStorage.getItem(RK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
-function saveRec(r){try{const a=recs().filter(x=>x.id!==r.id);a.unshift(r);localStorage.setItem(RK,JSON.stringify(a.slice(0,8)))}catch(e){}drawRecs()}
+function saveRec(r){try{const a=recs().filter(x=>x.id!==r.id);a.unshift(r);localStorage.setItem(RK,JSON.stringify(a.slice(0,50)))}catch(e){}drawRecs()}
 function drawRecs(){
-  const w=$('recwrap');if(!w)return;const a=recs().sort((x,y)=>(y.at||0)-(x.at||0));
+  const w=$('recwrap');if(!w)return;
+  let a=recs().sort((x,y)=>(y.at||0)-(x.at||0));
   if(!a.length){w.style.display='none';return}
   w.style.display='';
-  $('rec').innerHTML=a.map(r=>`<tr><td>${new Date(r.at).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})}</td><td>${esc(r.model||'بدون موديل')}</td><td>${r.score!=null?r.score+' / 100':'—'}</td><td><a href="?r=${encodeURIComponent(r.id)}">فتح</a></td></tr>`).join('');
+  const q=(($('recq')||{}).value||'').trim().toLowerCase();
+  if(q)a=a.filter(r=>((r.model||'')+' '+(r.sn||'')+' '+(r.verdict||'')).toLowerCase().indexOf(q)>=0);
+  if(!a.length){$('rec').innerHTML='<tr><td>مفيش نتايج مطابقة.</td></tr>';return}
+  $('rec').innerHTML=a.map(r=>{
+    const d=new Date(r.at).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
+    const sc=r.score!=null?r.score+'/100':'—';
+    const cls=r.score==null?'':(r.score>=80?'ok':(r.score>=60?'':'bad'));
+    return `<tr><td>${d}</td><td>${esc(r.model||'بدون موديل')}${r.sn?'<br><span class="note">سيريال: '+esc(r.sn)+'</span>':''}</td><td>${sc}</td><td><a href="?r=${encodeURIComponent(r.id)}">فتح</a></td></tr>`;
+  }).join('');
 }
+if($('recq'))$('recq').addEventListener('input',drawRecs);
 $('recclear').onclick=()=>{if(confirm('هتمسح قائمة التقارير المحفوظة على الجهاز ده. التقارير نفسها مش هتتمسح من اللينكات. متأكد؟')){try{localStorage.removeItem(RK)}catch(e){}drawRecs()}};
 $('wa').onclick=()=>{
   if(repEmpty()){emptyMsg();return}
@@ -853,7 +865,7 @@ $('aib').onclick=async()=>{
     if(!r.ok)throw new Error(d.error||r.status);
     $('aiout').className='ai';
     $('aiout').textContent=d.analysis||('التحليل مش متاح دلوقتي ('+(d.aiError?'الخدمة مشغولة':'')+'). التقرير اتحفظ، جرب تاني بعد شوية.');
-    if(d.id){const u=location.origin+location.pathname+'?r='+d.id;$('lnk').innerHTML='<a href="'+u+'">لينك التقرير المحفوظ</a>';drawQR(u);saveRec({id:d.id,at:Date.now(),model:($('mdl').value||'').trim(),score:analyze().score})}
+    if(d.id){const u=location.origin+location.pathname+'?r='+d.id;$('lnk').innerHTML='<a href="'+u+'">لينك التقرير المحفوظ</a>';drawQR(u);saveRec({id:d.id,at:Date.now(),model:($('mdl').value||'').trim(),score:analyze().score,sn:(function(){const s2=(S.serial||'').trim();return s2.length>4?s2.slice(-4):s2})(),verdict:analyze().verdict})}
   }catch(e){$('aiout').className='ai note';$('aiout').textContent='حصل خطأ في الاتصال. اتأكد من النت وجرب تاني.'}
   b.disabled=false;b.textContent='حلل واحفظ تاني';
 };
