@@ -401,6 +401,14 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <div class="card noprint" id="tagcard"><h3>بطاقة سعر للعرض</h3>
 <p class="note">بطاقة تتحط جنب الجهاز: الموديل والمواصفات والدرجة والسعر بخط كبير. من غير سيريال.</p>
 <div class="row noprint"><label class="ck" style="padding:0"><span>سعر العرض (جنيه):</span><input type="number" id="tagp" inputmode="numeric" style="width:120px;font-family:inherit;padding:6px 8px"></label> <button class="sec" id="tagbtn" type="button">اطبع بطاقة السعر</button></div></div>
+<div class="card noprint" id="faircard"><h3>تقدير سعر عادل (من غير نت)</h3>
+<p class="note">حساب محلي تقريبي من المعالج والرام والهارد وصحة البطارية ومصروف الإصلاح. مش سعر السوق النهائي، بس نقطة بداية للتفاوض.</p>
+<div class="row noprint"><button class="sec" id="fairbtn" type="button">احسب تقدير السعر</button></div>
+<div class="note" id="fairout" style="margin-top:6px"></div></div>
+<div class="card noprint" id="fitcard"><h3>الجهاز مناسب لمين</h3>
+<p class="note">يقولك الجهاز ينفع لإيه، والبطارية تعيش قد إيه، ورقم الفحص بتاعه.</p>
+<div class="row noprint"><button class="sec" id="fitbtn" type="button">اعرف التقييم</button></div>
+<div class="note" id="useout" style="margin-top:6px"></div></div>
 <div class="card" id="cmpcard"><h3>مقارنة جهازين</h3>
 <p class="note">خزّن الجهاز الحالي في خانة أ، وبعدين افتح الجهاز التاني وخزّنه في ب، وقارن بينهم في جدول واحد.</p>
 <div class="row noprint"><button class="sec" id="cmpa">خزّن كأ</button><button class="sec" id="cmpb">خزّن كب</button><button class="sec" id="cmpclear">امسح المقارنة</button></div>
@@ -553,7 +561,7 @@ const FIELDS=[['maker','الشركة'],['model','الموديل'],['serial','ا�
 function gen(cpu){
   if(!cpu)return '';
   const m=cpu.match(/i[3579]-(\d{4,5})/i);
-  if(m){const n=m[1];return 'الجيل '+(n.length===5?n.slice(0,2):n[0])+' (Intel)'}
+  if(m){const n=m[1];const g2=n.length===5?+n.slice(0,2):((+n.slice(0,2)>=10&&+n.slice(0,2)<=19)?+n.slice(0,2):+n[0]);return 'الجيل '+g2+' (Intel)'}
   const a=cpu.match(/Ryzen\s+[3579]\s+(\d{4})/i);if(a)return 'سلسلة '+a[1][0]+'000 (AMD)';
   if(/Core\(TM\)\s*2|Pentium|Celeron/i.test(cpu))return 'قديم';
   return '';
@@ -1419,7 +1427,7 @@ try{if(navigator.getBattery)navigator.getBattery().then(b=>{NX.chg={level:Math.r
 
 /* ---------- batch8: completion helper, CPU age, Windows 11 check ---------- */
 function completionPct(){const tot=TESTS.length+EXT.length+3;const dn=TESTS.filter(k=>T[k]&&T[k]!=='لم يُفحص').length+EXT.filter(k=>X[k]&&X[k]!=='لم يُفحص').length+(S.cpu?1:0)+(S.ramGB?1:0)+(S.disk?1:0);return Math.round(dn/tot*100)}
-function cpuGenNum(){const m=(S.cpu||'').match(/i[3579]-(\d{4,5})/i);if(!m)return null;const n=m[1];return n.length===5?+n.slice(0,2):+n[0]}
+function cpuGenNum(){const m=(S.cpu||'').match(/i[3579]-(\d{4,5})/i);if(!m)return null;const n=m[1];if(n.length===5)return +n.slice(0,2);const two=+n.slice(0,2);return (two>=10&&two<=19)?two:+n[0]}
 const GEN_YEAR={2:2011,3:2012,4:2013,5:2014,6:2015,7:2016,8:2017,9:2018,10:2019,11:2020,12:2021,13:2022,14:2023};
 
 /* ---------- batch9: price tag, backup stamp ---------- */
@@ -1430,11 +1438,49 @@ $('tagbtn').onclick=()=>{
   $('ptmodel').textContent=($('mdl').value||'').trim()||[(S.maker||''),(S.model||'')].join(' ').trim()||'لابتوب مستعمل';
   const sp=[S.cpu,S.ramGB?S.ramGB+' GB رام':'',S.disk,S.batteryHealth?'البطارية '+S.batteryHealth+'%':''].filter(Boolean);
   $('ptspecs').innerHTML=sp.map(x=>'<li>'+esc(x)+'</li>').join('');
-  $('ptgrade').textContent='تقييم الفحص: '+a.score+'/100 (درجة '+gradeOf(a)+')';
+  $('ptgrade').textContent='تقييم الفحص: '+a.score+'/100 (درجة '+gradeOf(a)+') — '+inspNo();
   $('ptprice').textContent=pr.toLocaleString('en-US')+' جنيه';
   document.body.classList.add('ptagp');setTimeout(()=>window.print(),250);
 };
 if($('recbak')){const ob=$('recbak').onclick;$('recbak').onclick=function(){try{localStorage.setItem('laptop-check-lastbak',String(Date.now()))}catch(e){}try{drawRecs()}catch(e){}return ob&&ob.apply(this,arguments)}}
+/* ---------- batch10: fair price, fit, inspection no ---------- */
+function inspNo(){const sn=(S.serial||'').trim();const d=new Date();const p2=n=>String(n).padStart(2,'0');return 'INSP-'+String(d.getFullYear()).slice(2)+p2(d.getMonth()+1)+p2(d.getDate())+'-'+(sn.length>=4?sn.slice(-4):'0000')}
+function numOf(v){const m=String(v==null?'':v).replace(/[^\d.]/g,'');return m?parseFloat(m):0}
+function cpuBase(){
+  const c=(S.cpu||'').toLowerCase();const g=cpuGenNum();
+  if(/i9/.test(c))return 19000;
+  if(/i7/.test(c))return g?(g>=12?17000:g>=10?13500:g>=8?10500:8000):9000;
+  if(/i5/.test(c))return g?(g>=12?13000:g>=10?10500:g>=8?8500:6500):7000;
+  if(/i3/.test(c))return g?(g>=10?7500:5500):5500;
+  if(/ryzen 7/.test(c))return 13000;if(/ryzen 5/.test(c))return 10000;if(/ryzen 3/.test(c))return 7000;
+  if(/celeron|pentium|athlon/.test(c))return 4000;
+  return 0;
+}
+if($('fairbtn'))$('fairbtn').onclick=()=>{
+  const base=cpuBase();const out=$('fairout');
+  if(!base){out.textContent='اكتب المعالج في خطوة المواصفات الأول (مثال: i5-8250U) عشان أقدر أقدّر.';return}
+  const ram=numOf(S.ramGB);const disk=(S.disk||'').toLowerCase();let pr=base;
+  pr+=ram>=32?3500:ram>=16?1800:ram>=8?800:0;
+  if(/nvme|m\.2/.test(disk))pr+=/1\s?tb|1024/.test(disk)?2600:1600;
+  else if(/ssd/.test(disk))pr+=/512/.test(disk)?1600:/256/.test(disk)?900:700;
+  const bh=numOf(S.batteryHealth);
+  if(bh&&bh<60)pr-=900;else if(bh&&bh<80)pr-=300;
+  pr-=numOf($('repair')?$('repair').value:0);
+  const a=analyze();pr-=Math.min(1500,(a.bad||[]).length*300);
+  pr=Math.max(2000,Math.round(pr/100)*100);
+  out.textContent='تقدير محلي: '+pr.toLocaleString('en-US')+' جنيه. تقريبي، ومبني على المعالج والرام والهارد وصحة البطارية ومصروف الإصلاح. مش سعر السوق النهائي.';
+};
+if($('fitbtn'))$('fitbtn').onclick=()=>{
+  const ram=numOf(S.ramGB);const c=(S.cpu||'').toLowerCase();const disk=(S.disk||'').toLowerCase();const g=cpuGenNum();
+  let use;
+  if(ram>=16&&(/i7|i9/.test(c)||(g&&g>=10))&&/ssd|nvme/.test(disk))use='ينفع للبرمجة والتصميم والشغل التقيل.';
+  else if(ram>=8&&/ssd|nvme/.test(disk))use='ينفع للدراسة والشغل المكتبي والتصفح.';
+  else if(/hdd/.test(disk))use='للاستخدام الخفيف بس: الهارد HDD بطيء.';
+  else use='استخدام خفيف: تصفح وملفات، مش للشغل التقيل.';
+  const bh=numOf(S.batteryHealth);
+  const bat=!bh?'صحة البطارية مش متسجلة. اكتبها في المواصفات عشان تعرف تعيش قد إيه.':(bh>=80?'البطارية تعيش سنة أو أكتر.':bh>=60?'البطارية تعيش من 6 لـ12 شهر.':bh>=40?'البطارية تعيش شهور قليلة حسب الاستخدام.':'البطارية قربت تخلص، احسبها في السعر.');
+  $('useout').innerHTML='<b>الاستخدام:</b> '+esc(use)+'<br><b>البطارية:</b> '+esc(bat)+'<br><b>رقم الفحص:</b> '+esc(inspNo());
+};
 /* ---------- AI + save ---------- */
 $('aib').onclick=async()=>{
   const filled=(S.cpu&&S.ramGB)||TESTS.filter(k=>T[k]).length>=3||EXT.filter(k=>X[k]).length>=2;
