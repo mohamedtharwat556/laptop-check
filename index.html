@@ -165,7 +165,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 }
 @media print{
  @page{margin:14mm}
- .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
+ .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#profitcard,#aiprice,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
  .shell{display:block;padding:0;max-width:none}
  main{padding:0}
  .panel{display:none!important}
@@ -328,6 +328,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <div id="ana"></div>
 <div class="card" id="aicard"><h3>تحليل الذكاء الاصطناعي</h3>
 <div id="aiout" class="ai note">اضغط الزر، والتحليل بيتكتب بناء على المواصفات والنتايج (من غير الصور) ويتحفظ التقرير في لينك تشاركه. أي حد معاه اللينك يقدر يفتحه.</div>
+<div id="aiprice" class="ai note" style="display:none;margin-top:8px"></div>
 <label class="note" style="display:block;margin-top:8px"><input type="checkbox" id="incname"> ضمّن اسم العميل في التقرير المحفوظ (الافتراضي: لا). السعر مش بيتحفظ، والسيريال آخر 4 أرقام بس. لا تكتب بيانات شخصية في الملاحظات.</label>
 <div class="row noprint"><button class="acc" id="aib">حلل واحفظ التقرير</button><span id="lnk" class="ltr"></span></div></div>
 <div id="dupnote" class="note" style="display:none;margin:0 0 10px"></div>
@@ -1155,6 +1156,17 @@ if($('recfile'))$('recfile').onchange=function(e){
   rd.readAsText(f);
 };
 
+
+async function priceAI(){
+  const o=$('aiprice');o.style.display='block';o.className='ai note';o.textContent='بيقدّر السعر المقترح للسوق المصري...';
+  try{
+    const rep='مطلوب فقط تقدير سعر. اكتب سطر واحد بالشكل: السعر المقترح: من X إلى Y جنيه مصري. وبعده سبب في جملة واحدة. استخدم المواصفات ونتايج الفحص والبطارية والـSSD. سوق مصر مستعمل. الجهاز:\n'+shareText();
+    const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({label:'',report:rep})});
+    const d=await r.json();
+    if(!r.ok||!d.analysis||!/جنيه/.test(d.analysis))throw 0;
+    o.className='ai';o.textContent=d.analysis.trim().replace(/^[^\n]*?(?=من\s*[\d٠-٩])/,'السعر المقترح: ')+'\n(تقدير تقريبي، راجع أسعار السوق الحالية.)';
+  }catch(e){const x=priceEst();o.className='ai note';o.textContent=x?('تقدير تقريبي من المواصفات: من '+x.lo.toLocaleString('en-US')+' إلى '+x.hi.toLocaleString('en-US')+' جنيه.'):'التقدير مش متاح دلوقتي. أكمل المواصفات وجرب تاني.'}
+}
 /* ---------- AI + save ---------- */
 $('aib').onclick=async()=>{
   const filled=(S.cpu&&S.ramGB)||TESTS.filter(k=>T[k]).length>=3||EXT.filter(k=>X[k]).length>=2;
@@ -1166,6 +1178,7 @@ $('aib').onclick=async()=>{
     if(!r.ok)throw new Error(d.error||r.status);
     $('aiout').className='ai';
     $('aiout').textContent=d.analysis||('التحليل مش متاح دلوقتي ('+(d.aiError?'الخدمة مشغولة':'')+'). التقرير اتحفظ، جرب تاني بعد شوية.');
+    priceAI();
     if(d.id){const u=location.origin+location.pathname+'?r='+d.id;$('lnk').innerHTML='<a href="'+u+'">لينك التقرير المحفوظ</a>';drawQR(u);saveRec({id:d.id,at:Date.now(),model:($('mdl').value||'').trim(),score:analyze().score,sn:(function(){const s2=(S.serial||'').trim();return s2.length>4?s2.slice(-4):s2})(),verdict:analyze().verdict})}
   }catch(e){$('aiout').className='ai note';$('aiout').textContent='حصل خطأ في الاتصال. اتأكد من النت وجرب تاني.'}
   b.disabled=false;b.textContent='حلل واحفظ تاني';
