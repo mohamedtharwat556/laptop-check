@@ -307,6 +307,8 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <div class="row noprint"><button class="acc" id="aib">حلل واحفظ التقرير</button><span id="lnk" class="ltr"></span></div></div>
 <div class="card"><h3>تفاصيل التقرير</h3><table id="rep"></table>
 <div class="fld" style="grid-template-columns:1fr;margin-top:10px"><textarea id="notes" style="direction:rtl;text-align:right;font-family:inherit;font-size:14px;min-height:70px" placeholder="ملاحظات"></textarea></div>
+<div class="row noprint" id="voicebox"><button class="sec" id="voicemic">🎤 سجّل ملاحظة صوتية</button><span class="note" id="voicest"></span></div>
+<div id="voiceout" class="noprint" style="display:none;margin-top:8px"><audio id="voiceaud" controls style="width:100%;max-width:420px"></audio><div class="row"><a class="sec" id="voicedl" download="ملاحظة-صوتية.webm">نزّل التسجيل</a></div><p class="note" style="margin:6px 0 0">التسجيل ده ليك وانت بتفحص — مش بيتحفظ في التقرير ولا اللينك المشترك. نزّله لو عايز تبعته للعميل.</p></div>
 <div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" id="pr">طباعة / PDF</button><label class="ck" style="padding:0;margin-inline-start:6px"><input type="checkbox" id="en"><span>التقرير بالإنجليزي</span></label></div>
 <div class="note" id="cpn"></div></div>
 <div class="card" id="pricecard"><h3>السعر السوقي التقريبي</h3>
@@ -900,6 +902,33 @@ $('aib').onclick=async()=>{
     if(d.id){const u=location.origin+location.pathname+'?r='+d.id;$('lnk').innerHTML='<a href="'+u+'">لينك التقرير المحفوظ</a>';drawQR(u);saveRec({id:d.id,at:Date.now(),model:($('mdl').value||'').trim(),score:analyze().score,sn:(function(){const s2=(S.serial||'').trim();return s2.length>4?s2.slice(-4):s2})(),verdict:analyze().verdict})}
   }catch(e){$('aiout').className='ai note';$('aiout').textContent='حصل خطأ في الاتصال. اتأكد من النت وجرب تاني.'}
   b.disabled=false;b.textContent='حلل واحفظ تاني';
+};
+
+
+/* ---------- voice note ---------- */
+let mr=null,chunks=[],vt0=0,vtimer=null;
+$('voicemic').onclick=async()=>{
+  const st=$('voicest');
+  if(mr&&mr.state==='recording'){mr.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){st.textContent='المتصفح ده مش بيسجل صوت. جرب Chrome أو Edge.';return}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks=[];mr=new MediaRecorder(stream);
+    mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    mr.onstop=()=>{
+      clearInterval(vtimer);$('voicemic').textContent='🎤 سجّل ملاحظة صوتية';$('voicemic').classList.remove('acc');
+      stream.getTracks().forEach(t=>t.stop());
+      if(!chunks.length){st.textContent='التسجيل فاضي، جرب تاني.';return}
+      const blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'});
+      const u=URL.createObjectURL(blob);
+      $('voiceaud').src=u;$('voicedl').href=u;
+      const secs=Math.round((Date.now()-vt0)/1000);
+      $('voiceout').style.display='block';
+      st.textContent='اتسجلت ('+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+')';
+    };
+    mr.start();vt0=Date.now();$('voicemic').textContent='⏹ وقّف التسجيل';$('voicemic').classList.add('acc');$('voiceout').style.display='none';
+    vtimer=setInterval(()=>{const s2=Math.round((Date.now()-vt0)/1000);st.textContent='بيسجل... '+Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0')},500);
+  }catch(e){st.textContent='مفيش إذن ميكروفون. اسمح للموقع بالمايك من إعدادات المتصفح وجرب تاني.'}
 };
 
 /* ---------- market price estimate ---------- */
