@@ -909,6 +909,7 @@ function reportLines(){
   {const m=Math.round((Date.now()-(NX.t0||Date.now()))/60000);if(m>=1&&m<=720)L.push(['مدة الفحص',m+' دقيقة'])}
   if(NX.stress)L.push(['اختبار الحمل','نزول الأداء '+NX.stress.drop+'% ('+NX.stress.secs+' ث)']);
   {const tot=TESTS.length+EXT.length+3;let dn=TESTS.filter(k=>T[k]&&T[k]!=='لم يُفحص').length+EXT.filter(k=>X[k]&&X[k]!=='لم يُفحص').length+(S.cpu?1:0)+(S.ramGB?1:0)+(S.disk?1:0);L.push(['اكتمال الفحص',Math.round(dn/tot*100)+'%'])}
+  {const g=cpuGenNum();if(g&&GEN_YEAR[g]){L.push(['سنة صدور المعالج (تقريبي)',String(GEN_YEAR[g])]);L.push(['ويندوز 11 (من ناحية المعالج)',g>=8?'مدعوم رسمياً':'غير مدعوم رسمياً'])}}
   if(NX.hz&&NX.hz>=50)L.push(['معدل تحديث الشاشة (تقريبي)',(NX.hz>=130?'144':NX.hz>=100?'120':'60')+' Hz']);
   if(NX.chg)L.push(['حالة الشحن وقت الفحص',NX.chg.level+'% '+(NX.chg.charging?'(الشاحن متوصل)':'(على البطارية)')]);
   {const h=Object.keys(NX.hand).filter(k=>NX.hand[k]).length;if(h)L.push(['جاهزية التسليم',h+' / '+HANDS.length])}
@@ -978,7 +979,7 @@ function repEmpty(){
   return !(spec||t||x||$('notes').value.trim());
 }
 function emptyMsg(){$('cpn').textContent='التقرير لسه فاضي. افحص حاجة واحدة على الأقل أو اكتب ملاحظة، وبعدها اطبع أو شارك.'}
-$('pr').onclick=()=>{if(repEmpty()){emptyMsg();return}window.print()};
+$('pr').onclick=()=>{if(repEmpty()){emptyMsg();return}const c=completionPct();if(c<60&&!confirm('الفحص مكتمل '+c+'% بس. التقرير هيطلع ناقص. تطبع برضو؟'))return;window.print()};
 const RK='laptop-check-reports-v1';
 function recs(){try{const a=JSON.parse(localStorage.getItem(RK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function saveRec(r){try{const a=recs().filter(x=>x.id!==r.id);a.unshift(r);localStorage.setItem(RK,JSON.stringify(a.slice(0,50)))}catch(e){}drawRecs()}
@@ -1371,8 +1372,8 @@ $('onel').onclick=()=>{
   [LOCKS,['Windows activated','No BIOS password','No MDM / company management lock','Secure Boot and TPM enabled','Serial matches box and invoice (not stolen)']],
   [ACC,['Original box','Original charger','Purchase invoice','Valid warranty','Bag or extra cables']]];
   pairs.forEach(([ar,en])=>ar.forEach((a,i)=>{EN_K['قفل: '+a]='Lock: '+en[i];EN_K['منفذ: '+a]='Port: '+en[i];EN_V[a]=en[i]}));
-  Object.assign(EN_K,{'معدل تحديث الشاشة (تقريبي)':'Screen refresh rate (approx.)','حالة الشحن وقت الفحص':'Charge state at inspection','الدرجة':'Grade','جاهزية التسليم':'Hand-over readiness','علامات تلاعب':'Tampering signs','الملحقات والأوراق':'Accessories & papers','فحص الرام السريع':'Quick RAM check','اللمس المتعدد':'Multi-touch','مدة الفحص':'Inspection time','اكتمال الفحص':'Completion','اختبار الحمل':'Load test','معلن مقابل حقيقي: المعالج':'Declared vs actual: CPU','معلن مقابل حقيقي: الرام':'Declared vs actual: RAM','معلن مقابل حقيقي: التخزين':'Declared vs actual: Storage'});
-  Object.assign(EN_V,{'مطابق':'Match','غير مطابق':'Mismatch','لا يوجد':'None','تمام':'OK'});
+  Object.assign(EN_K,{'سنة صدور المعالج (تقريبي)':'CPU release year (approx.)','ويندوز 11 (من ناحية المعالج)':'Windows 11 (CPU support)','معدل تحديث الشاشة (تقريبي)':'Screen refresh rate (approx.)','حالة الشحن وقت الفحص':'Charge state at inspection','الدرجة':'Grade','جاهزية التسليم':'Hand-over readiness','علامات تلاعب':'Tampering signs','الملحقات والأوراق':'Accessories & papers','فحص الرام السريع':'Quick RAM check','اللمس المتعدد':'Multi-touch','مدة الفحص':'Inspection time','اكتمال الفحص':'Completion','اختبار الحمل':'Load test','معلن مقابل حقيقي: المعالج':'Declared vs actual: CPU','معلن مقابل حقيقي: الرام':'Declared vs actual: RAM','معلن مقابل حقيقي: التخزين':'Declared vs actual: Storage'});
+  Object.assign(EN_V,{'مدعوم رسمياً':'Officially supported','غير مدعوم رسمياً':'Not officially supported','مطابق':'Match','غير مطابق':'Mismatch','لا يوجد':'None','تمام':'OK'});
   const ALLP=[];pairs.forEach(([ar,en])=>ar.forEach((a,i)=>ALLP.push([a,en[i]])));
   const _ev0=enVal;enVal=function(v){if(v==null)return v;let x=String(v);ALLP.forEach(([a,e])=>{if(x.indexOf(a)>=0)x=x.split(a).join(e)});x=x.split(' / ').join(', ').replace(/(\d+) دقيقة/,'$1 min');return _ev0(x)};
 })();
@@ -1402,6 +1403,11 @@ $('buyb').onclick=()=>{
 NX.hz=null;NX.chg=null;
 (function(){let n=0,t0=0;function f(t){if(!t0)t0=t;n++;if(t-t0<1000)requestAnimationFrame(f);else{const hz=Math.round(n/((t-t0)/1000));NX.hz=hz;try{drawRep()}catch(e){}}}try{requestAnimationFrame(f)}catch(e){}})();
 try{if(navigator.getBattery)navigator.getBattery().then(b=>{NX.chg={level:Math.round(b.level*100),charging:b.charging};try{drawRep()}catch(e){}})}catch(e){}
+
+/* ---------- batch8: completion helper, CPU age, Windows 11 check ---------- */
+function completionPct(){const tot=TESTS.length+EXT.length+3;const dn=TESTS.filter(k=>T[k]&&T[k]!=='لم يُفحص').length+EXT.filter(k=>X[k]&&X[k]!=='لم يُفحص').length+(S.cpu?1:0)+(S.ramGB?1:0)+(S.disk?1:0);return Math.round(dn/tot*100)}
+function cpuGenNum(){const m=(S.cpu||'').match(/i[3579]-(\d{4,5})/i);if(!m)return null;const n=m[1];return n.length===5?+n.slice(0,2):+n[0]}
+const GEN_YEAR={2:2011,3:2012,4:2013,5:2014,6:2015,7:2016,8:2017,9:2018,10:2019,11:2020,12:2021,13:2022,14:2023};
 /* ---------- AI + save ---------- */
 $('aib').onclick=async()=>{
   const filled=(S.cpu&&S.ramGB)||TESTS.filter(k=>T[k]).length>=3||EXT.filter(k=>X[k]).length>=2;
