@@ -377,7 +377,7 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <div class="noprint" id="notechips" style="margin-top:6px"></div>
 <div class="row noprint" id="voicebox"><button class="sec" id="voicemic">🎤 سجّل ملاحظة صوتية</button><span class="note" id="voicest"></span></div>
 <div id="voiceout" class="noprint" style="display:none;margin-top:8px"><audio id="voiceaud" controls style="width:100%;max-width:420px"></audio><div class="row"><a class="sec" id="voicedl" download="ملاحظة-صوتية.webm">نزّل التسجيل</a></div><p class="note" style="margin:6px 0 0">التسجيل ده ليك وانت بتفحص — مش بيتحفظ في التقرير ولا اللينك المشترك. نزّله لو عايز تبعته للعميل.</p></div>
-<div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" id="pr">طباعة / PDF</button><button class="sec" id="png">التقرير كصورة</button><label class="ck" style="padding:0;margin-inline-start:6px"><input type="checkbox" id="en"><span>التقرير بالإنجليزي</span></label></div>
+<div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" id="pr">طباعة / PDF</button><button class="sec" id="png">التقرير كصورة</button><button class="sec" id="rf">التقرير كملف</button><label class="ck" style="padding:0;margin-inline-start:6px"><input type="checkbox" id="en"><span>التقرير بالإنجليزي</span></label></div>
 <div class="note" id="cpn"></div></div>
 <div class="card" id="pricecard"><h3>السعر السوقي التقريبي</h3>
 <p class="note">تقدير من مواصفات الجهاز وحالته، للتفاوض بس — مش سعر عرض حقيقي. السعر مش بيتحفظ في التقرير ولا في اللينك المشترك. اتأكد من عروض السوق في اللينكات قبل ما تحدد سعر.</p>
@@ -988,7 +988,7 @@ function drawRep(){
   $('rep').innerHTML=reportLines().map(([k,v])=>{
     let c='';if(v==='سليم')c='ok';else if(v==='عيب')c='bad';
     const kk=en?enKey(k):k,vv=en?enVal(v):v;
-    return `<tr><td>${esc(kk)}</td><td>${c?`<span class="pill ${c}">${esc(vv)}</span>`:esc(vv)}</td></tr>`}).join('')+
+    return `<tr${k==='السعر المطلوب'?' class="noprint"':''}><td>${esc(kk)}</td><td>${c?`<span class="pill ${c}">${esc(vv)}</span>`:esc(vv)}</td></tr>`}).join('')+
     Object.keys(XP).map(k=>`<tr><td>صورة: ${esc(k)}</td><td><img src="${XP[k]}" style="max-width:220px;border-radius:6px;border:2px solid #15171a"></td></tr>`).join('')+
     (SIG?`<tr><td>${en?'Client signature':'توقيع العميل'}</td><td><img src="${SIG}" style="max-width:220px;border:1px solid #bbb;border-radius:4px"></td></tr>`:'');
   progress();
@@ -1090,6 +1090,37 @@ $('cp').onclick=async()=>{
   try{await navigator.clipboard.writeText(plain());$('cpn').textContent='اتنسخ.'}catch(e){
     const ta=document.createElement('textarea');ta.value=plain();document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();$('cpn').textContent='اتنسخ.'}
 };
+$('rf').onclick=()=>{
+  const en=isEN(), inc=$('incname').checked;
+  const rows=reportLines().filter(([k])=>k!=='السعر المطلوب'&&(inc||k!=='العميل / رقم الفحص')).map(([k,v])=>{
+    const vv=(k==='السيريال'?maskSerial(v):v);
+    const kk=en?enKey(k):k, vvv=en?enVal(vv):vv;
+    let c='';if(vv==='سليم')c=' class="ok"';else if(vv==='عيب')c=' class="bad"';
+    return '<tr><td>'+esc(kk)+'</td><td'+c+'>'+esc(vvv)+'</td></tr>'}).join('');
+  const an=$('ana'); const mm=an&&an.textContent.match(/(\d+)\/100/);
+  const title=(en?'Laptop inspection report':'تقرير فحص لابتوب')+(S.model?' - '+S.model:'');
+  const pics=Object.keys(XP||{}).map(k=>'<figure><img src="'+XP[k]+'" alt=""><figcaption>'+esc(k)+'</figcaption></figure>').join('');
+  const notes=(S.notes||'').trim();
+  const html='<!doctype html><html dir="'+(en?'ltr':'rtl')+'" lang="'+(en?'en':'ar')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><style>'
+    +'body{font-family:Arial,"Segoe UI",Tahoma,sans-serif;margin:22px;color:#15171a;line-height:1.6}'
+    +'h1{font-size:19px;margin:0 0 4px}.sub{color:#666;font-size:12px;margin:0 0 14px}'
+    +'table{border-collapse:collapse;width:100%;max-width:780px}td{border-bottom:1px solid #ddd;padding:6px;font-size:14px;vertical-align:top}'
+    +'td:first-child{color:#555;width:38%}.ok{color:#0a7d3c;font-weight:700}.bad{color:#b00020;font-weight:700}'
+    +'h2{font-size:15px;margin:18px 0 6px}.notes{white-space:pre-wrap;border:1px solid #ddd;border-radius:8px;padding:8px;font-size:13px;max-width:760px}'
+    +'figure{display:inline-block;margin:6px 8px 6px 0;text-align:center;font-size:11px;color:#666}img{max-width:240px;border-radius:6px;border:1px solid #15171a;display:block}'
+    +'footer{margin-top:18px;color:#888;font-size:11px}@media print{@page{margin:12mm}body{margin:0}}</style></head><body>'
+    +'<h1>'+esc(title)+'</h1><p class="sub">'+new Date().toLocaleString(en?'en-GB':'ar-EG')+(mm?' — '+mm[1]+'/100':'')+'</p>'
+    +'<table>'+rows+'</table>'
+    +(notes?'<h2>'+(en?'Notes':'ملاحظات')+'</h2><div class="notes">'+esc(notes)+'</div>':'')
+    +(pics?'<h2>'+(en?'Photos':'صور')+'</h2>'+pics:'')
+    +'<footer>'+(en?'Serial shown by its last 4 digits. Works offline - just open the file.':'السيريال بآخر 4 أرقام بس. الملف بيفتح على أي جهاز من غير نت.')+'</footer></body></html>';
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const link=document.createElement('a');
+  link.href=url;link.download=(en?'inspection-report':'تقرير-فحص')+(S.model?'-'+String(S.model).replace(/[^\w\u0600-\u06FF-]+/g,'_'):'')+'.html';
+  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  $('cpn').textContent='نزل ملف التقرير — بيفتح على أي جهاز من غير نت.';
+};
+
 
 
 
