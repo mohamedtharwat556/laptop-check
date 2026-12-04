@@ -165,7 +165,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 }
 @media print{
  @page{margin:14mm}
- .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#profitcard,#disccard,#adcard,#aiprice,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
+ .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#profitcard,#ramcard,#touchcard,#qcard,#notechips,#disccard,#adcard,#aiprice,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
  .shell{display:block;padding:0;max-width:none}
  main{padding:0}
  .panel{display:none!important}
@@ -323,6 +323,10 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <p class="note" style="margin-top:0">الشاشة هتتملي بألوان (أسود، أبيض، أحمر، أخضر، أزرق). دوس عشان تغيّر اللون، وادور على بكسلات ميتة أو بقع أو تسريب إضاءة. النتيجة اختارها في «شاشة» فوق.</p>
 <button class="sec" id="solidb" type="button">ابدأ فحص الألوان</button></div>
 <div class="card" id="portcard"><h3>المنافذ والشاحن</h3><div id="portlist"></div></div>
+<div class="card noprint" id="ramcard"><h3>فحص الرام السريع</h3><p class="note" style="margin-top:0">بيحجز 256 ميجا ويكتب فيها ويقرأها تاني للتأكد إنها سليمة. مش بديل لـ MemTest.</p>
+<button class="sec" id="ramb" type="button">ابدأ فحص الرام</button> <span class="note" id="ramst"></span></div>
+<div class="card noprint" id="touchcard"><h3>اختبار اللمس المتعدد</h3><p class="note" style="margin-top:0">للشاشات اللمس: حط كذا صباع في نفس الوقت وهيتعدّوا. اقفل بزرار الخروج.</p>
+<button class="sec" id="touchb" type="button">ابدأ اختبار اللمس</button> <span class="note" id="touchst"></span></div>
 <div class="card" id="lockcard"><h3>الأقفال والتفعيل</h3><p class="note" style="margin-top:0">حاجات بتبوّظ الشراء لو اتأخرت. اسأل وجرّب.</p><div id="locklist"></div></div>
 <div class="nav"><button class="sec" data-go="2">السابق</button><button class="acc" data-go="4">التالي: الفحص الخارجي</button></div>
 </section>
@@ -332,6 +336,9 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <h2>الفحص الخارجي</h2>
 <p class="lead">لكل جزء: صوّر أو اختار صورة، وحدد الحالة. الصور بتفضل على جهازك. لو دوست «حلّل الصورة بالذكاء الاصطناعي» الصورة الواحدة دي بتتبعت مرة واحدة للتحليل ومش بتتخزن، والتقرير المحفوظ مش بيشمل صور.</p>
 <div class="card" id="ext"></div>
+<div class="card" id="acccard"><h3>الملحقات والأوراق</h3><div id="acclist"></div></div>
+<div class="card noprint" id="qcard"><h3>أسئلة للبائع</h3><ul style="margin:0;padding-inline-start:20px;line-height:2">
+<li>الجهاز اتفتح أو اتصلّح قبل كده؟ وفين؟</li><li>ليه بتبيعه؟ واشتريته من فين وإمتى؟</li><li>فيه فاتورة أو ضمان لسه ساري؟</li><li>اتغيّر فيه حاجة (بطارية، شاشة، هارد، رامات)؟</li><li>اتسكب عليه سوائل أو وقع؟</li><li>بيسخن أو بيقفل لوحده؟</li><li>ينفع أفحصه قدامك وأجرّب الشاحن؟</li><li>آخر سعر نقدي؟</li></ul></div>
 <div class="nav"><button class="sec" data-go="3">السابق</button><button class="acc" data-go="5">التالي: التقرير</button></div>
 </section>
 
@@ -349,6 +356,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 <div id="dupnote" class="note" style="display:none;margin:0 0 10px"></div>
 <div class="card"><h3>تفاصيل التقرير</h3><table id="rep"></table>
 <div class="fld" style="grid-template-columns:1fr;margin-top:10px"><textarea id="notes" style="direction:rtl;text-align:right;font-family:inherit;font-size:14px;min-height:70px" placeholder="ملاحظات"></textarea></div>
+<div class="noprint" id="notechips" style="margin-top:6px"></div>
 <div class="row noprint" id="voicebox"><button class="sec" id="voicemic">🎤 سجّل ملاحظة صوتية</button><span class="note" id="voicest"></span></div>
 <div id="voiceout" class="noprint" style="display:none;margin-top:8px"><audio id="voiceaud" controls style="width:100%;max-width:420px"></audio><div class="row"><a class="sec" id="voicedl" download="ملاحظة-صوتية.webm">نزّل التسجيل</a></div><p class="note" style="margin:6px 0 0">التسجيل ده ليك وانت بتفحص — مش بيتحفظ في التقرير ولا اللينك المشترك. نزّله لو عايز تبعته للعميل.</p></div>
 <div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" id="pr">طباعة / PDF</button><button class="sec" id="png">التقرير كصورة</button><label class="ck" style="padding:0;margin-inline-start:6px"><input type="checkbox" id="en"><span>التقرير بالإنجليزي</span></label></div>
@@ -488,7 +496,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 const $=id=>document.getElementById(id);
-var NX={decl:{},tam:{},port:{},lock:{},stress:null};
+var NX={decl:{},tam:{},port:{},lock:{},acc:{},ram:null,touch:null,t0:Date.now(),stress:null};
 const API='https://obzqenhfsidayhnvffyk.supabase.co/functions/v1/laptop-ai';
 const S={},T={},auto={};
 var curStep=1,restoredStep=1;
@@ -787,7 +795,7 @@ function restoreDraft(){
   Object.assign(S,d.S||{});Object.assign(T,d.T||{});Object.assign(X,d.X||{});Object.assign(XN,d.XN||{});U=Object.assign({},d.usb||{});P=Object.assign({},d.prog||{});
   Object.keys(XN).forEach(part=>{const i=EXT.indexOf(part);const el=document.querySelector(`[data-xn="${i}"]`);if(i>=0&&el)el.value=XN[part]});
   Object.entries(d.checks||{}).forEach(([n,i])=>{const r=document.getElementsByName(n)[i];if(r&&!r.checked){r.checked=true;if(r.onchange)r.onchange()}});
-  if(d.nx){['tam','port','lock'].forEach(k=>Object.assign(NX[k],d.nx[k]||{}));NX.dv=d.nx.dv||null;NX.stress=d.nx.stress||null;try{syncNX()}catch(e){}}
+  if(d.nx){['tam','port','lock'].forEach(k=>Object.assign(NX[k],d.nx[k]||{}));NX.dv=d.nx.dv||null;Object.assign(NX.acc,d.nx.acc||{});NX.ram=d.nx.ram||null;NX.touch=d.nx.touch||null;if(d.nx.t0)NX.t0=d.nx.t0;NX.stress=d.nx.stress||null;try{syncNX()}catch(e){}}
   restoredStep=d.step||1;
   drawSpecs();drawKb();drawUsb();drawProgs();
   return true;
@@ -845,6 +853,7 @@ function analyze(){
   Object.keys(NX.tam).filter(k=>NX.tam[k]).forEach(k=>{bad.push('علامة تلاعب: '+k);score-=8});
   Object.keys(NX.port).filter(k=>NX.port[k]==='عيب').forEach(k=>{bad.push('عيب: '+k);score-=5});
   Object.keys(NX.lock).filter(k=>NX.lock[k]==='عيب').forEach(k=>{bad.push('قفل أو تفعيل: '+k);score-=10});
+  if(NX.ram&&NX.ram.err>0){bad.push('فحص الرام: '+NX.ram.err+' خطأ');score-=20}
   if(NX.stress){if(NX.stress.drop>=35){warn.push('الأداء نزل '+NX.stress.drop+'% تحت الحمل (سخونة محتملة)');score-=8}else if(NX.stress.drop>=20)warn.push('الأداء نزل '+NX.stress.drop+'% تحت الحمل')}
   score=Math.max(0,score);
   let verdict,cls;
@@ -886,6 +895,10 @@ function reportLines(){
   {const t=Object.keys(NX.tam);if(t.length){const f=t.filter(k=>NX.tam[k]);L.push(['علامات تلاعب',f.length?f.join(' / '):'لا يوجد'])}}
   Object.keys(NX.port).forEach(k=>L.push(['منفذ: '+k,NX.port[k]]));
   Object.keys(NX.lock).forEach(k=>L.push(['قفل: '+k,NX.lock[k]]));
+  {const a=Object.keys(NX.acc).filter(k=>NX.acc[k]);if(Object.keys(NX.acc).length)L.push(['الملحقات والأوراق',a.length?a.join('، '):'لا يوجد'])}
+  if(NX.ram)L.push(['فحص الرام السريع',NX.ram.err?NX.ram.err+' خطأ':'سليم ('+NX.ram.mb+' MB)']);
+  if(NX.touch)L.push(['اللمس المتعدد','حتى '+NX.touch.max+' نقاط']);
+  {const m=Math.round((Date.now()-(NX.t0||Date.now()))/60000);if(m>=1&&m<=720)L.push(['مدة الفحص',m+' دقيقة'])}
   if(NX.stress)L.push(['اختبار الحمل','نزول الأداء '+NX.stress.drop+'% ('+NX.stress.secs+' ث)']);
   {const a=analyze();L.push(['التقييم',a.score+' / 100 - '+a.verdict])}
   if($('notes').value.trim())L.push(['ملاحظات',$('notes').value.trim()]);
@@ -1287,8 +1300,41 @@ function syncNX(){
   $('dcpu').value=NX.dv?NX.dv.c||'':'';$('dram').value=NX.dv?NX.dv.r||'':'';$('dsto').value=NX.dv?NX.dv.s||'':'';
   decl();
   document.querySelectorAll('[data-tam]').forEach(c=>{c.checked=!!NX.tam[TAM[c.dataset.tam]]});
+  document.querySelectorAll('[data-acc]').forEach(c=>{c.checked=!!NX.acc[ACC[c.dataset.acc]]});
   [['pt',PORTS,'port'],['lk',LOCKS,'lock']].forEach(([k,arr,key])=>{document.querySelectorAll('[data-'+k+']').forEach(b=>{const v=NX[key][arr[b.dataset[k]]];if(v){const r=b.querySelectorAll('input')[v==='عيب'?1:0];if(r)r.checked=true}})})
 }
+
+/* ---------- batch4: accessories, note chips, ram check, multitouch, duration ---------- */
+const ACC=['العلبة الأصلية','الشاحن الأصلي','فاتورة الشراء','ضمان ساري','حقيبة أو كابلات إضافية'];
+$('acclist').innerHTML=ACC.map((t,i)=>`<label style="display:block;margin:6px 0"><input type="checkbox" data-acc="${i}"> ${t}</label>`).join('');
+document.querySelectorAll('[data-acc]').forEach(c=>c.onchange=()=>{NX.acc[ACC[c.dataset.acc]]=c.checked;drawRep()});
+const CHIPS=['خدوش بسيطة على الغطا','لمعة على الكيبورد من الاستخدام','المفصلات سليمة','الشاحن بيسخن شوية','السعر قابل للتفاوض','محتاج تنضيف من جوه','بدون ضمان'];
+$('notechips').innerHTML=CHIPS.map(c=>'<button type="button" class="sec aib" data-chip="'+c+'" style="margin:3px">+ '+c+'</button>').join('');
+document.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{const n=$('notes');n.value=(n.value?n.value.trim()+'\n':'')+b.dataset.chip;n.dispatchEvent(new Event('input'));drawRep()});
+$('ramb').onclick=async()=>{
+  const st=$('ramst'),b=$('ramb');b.disabled=true;st.textContent='بيفحص...';
+  await new Promise(r=>setTimeout(r,30));
+  try{
+    const N=64*1024*1024,a=new Uint32Array(N);let err=0;
+    for(let i=0;i<N;i++)a[i]=(i^0x5a5a5a5a)>>>0;
+    for(let i=0;i<N;i++)if(a[i]!==((i^0x5a5a5a5a)>>>0))err++;
+    for(let i=0;i<N;i++)a[i]=(~i)>>>0;
+    for(let i=0;i<N;i++)if(a[i]!==((~i)>>>0))err++;
+    NX.ram={mb:256,err:err};
+    st.textContent=err?('فيه '+err+' خطأ في القراءة! الرام ممكن تكون عاطلة.'):'256 ميجا اتفحصت من غير أخطاء ✔';
+  }catch(e){NX.ram=null;st.textContent='المتصفح مش قادر يحجز المساحة دي (الرام قليلة أو مشغولة).'}
+  b.disabled=false;drawRep();try{drawAna()}catch(e){}
+};
+$('touchb').onclick=()=>{
+  const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#111;color:#fff;font:18px sans-serif;touch-action:none;display:flex;align-items:center;justify-content:center;flex-direction:column';
+  d.innerHTML='<div id="tcn" style="font-size:64px">0</div><div id="tcm">أقصى عدد لمس في نفس الوقت: 0</div><button id="tcx" style="margin-top:20px;padding:10px 20px;font-size:16px">خروج</button>';
+  document.body.appendChild(d);
+  const act=new Set();let mx=0;
+  const upd=()=>{d.querySelector('#tcn').textContent=act.size;mx=Math.max(mx,act.size);d.querySelector('#tcm').textContent='أقصى عدد لمس في نفس الوقت: '+mx};
+  d.addEventListener('pointerdown',e=>{act.add(e.pointerId);upd()});
+  const up=e=>{act.delete(e.pointerId);upd()};d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
+  d.querySelector('#tcx').onclick=e=>{e.stopPropagation();d.remove();NX.touch={max:mx};$('touchst').textContent='أقصى لمس: '+mx+(mx>=5?' (ممتاز)':mx>=2?' (متعدد شغال)':' (مفيش لمس متعدد)');drawRep()};
+};
 /* ---------- AI + save ---------- */
 $('aib').onclick=async()=>{
   const filled=(S.cpu&&S.ramGB)||TESTS.filter(k=>T[k]).length>=3||EXT.filter(k=>X[k]).length>=2;
