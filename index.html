@@ -274,7 +274,7 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <div class="note" id="custTot"></div></div>
 <div class="card noprint" id="duecard"><h3>الفلوس اللي عند العملاء</h3>
 <p class="note">لو بعت جهاز بتقسيط، اكتب المبلغ اللي اتدفع في خانة "المدفوع" جنب الجهاز في السجل. الباقي بيظهر هنا مع رقم العميل عشان تتابعه. الأجهزة اللي مش مكتوب فيها مدفوع بتتحسب خالصة.</p>
-<div class="row noprint"><button class="sec" id="duetxt">انسخ قايمة المتبقي</button></div>
+<div class="row noprint"><button class="sec" id="duetxt">انسخ قايمة المتبقي</button><button class="sec" id="duecsv">قايمة المتبقي Excel/CSV</button></div>
 <table id="dueT" style="margin-top:8px"></table>
 <div class="note" id="dueTot"></div></div>
 <div class="nav"><span></span><button class="acc" data-go="2">التالي: المواصفات</button></div>
@@ -1173,7 +1173,7 @@ function custList(){const map={};recs().filter(r=>r.status==='اتباع').forEa
 function custWa(p){let d=String(p||'').replace(/\D/g,'');if(!d)return'';if(d.indexOf('00')===0)d=d.slice(2);if(d.charAt(0)==='0'&&d.length===11)d='20'+d.slice(1);return d}
 function drawCust(){const t=$('custT');if(!t)return;const a=custList();
   if(!a.length){t.innerHTML='<tr><td class="note">لسه مفيش عملاء مسجلين. سجّل جهاز كـ"اتباع" واكتب اسم أو تليفون المشتري في السجل.</td></tr>';if($('custTot'))$('custTot').textContent='';return}
-  t.innerHTML='<tr><th>العميل</th><th>التليفون</th><th>أجهزة</th><th>إجمالي الشراء</th><th>آخر عملية</th><th></th></tr>'+a.map(function(c){const wa=custWa(c.phone);const dd=c.last?new Date(c.last).toLocaleDateString('ar-EG'):'—';return '<tr><td>'+esc(c.name)+'</td><td dir="ltr" style="text-align:right">'+esc(c.phone||'—')+'</td><td>'+c.count+'</td><td>'+c.total.toLocaleString('en-US')+'</td><td style="font-size:12px;color:#666">'+dd+'</td><td style="white-space:nowrap">'+(c.phone?'<a href="tel:'+esc(c.phone)+'" style="color:#0a6">اتصال</a> ':'')+(wa?'<a href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="color:#0a6">واتساب</a>':'')+'</td></tr>'}).join('');
+  t.innerHTML='<tr><th>العميل</th><th>التليفون</th><th>أجهزة</th><th>إجمالي الشراء</th><th>آخر عملية</th><th></th></tr>'+a.map(function(c){const wa=custWa(c.phone);const dd=c.last?new Date(c.last).toLocaleDateString('ar-EG'):'—';return '<tr><td>'+esc(c.name)+'</td><td dir="ltr" style="text-align:right">'+esc(c.phone||'—')+'</td><td>'+c.count+'</td><td>'+c.total.toLocaleString('en-US')+'</td><td style="font-size:12px;color:#666">'+dd+'</td><td style="white-space:nowrap">'+(c.phone?'<a href="tel:'+esc(c.phone)+'" style="color:#0a6">اتصال</a> ':'')+(wa?'<a href="https://wa.me/'+wa+'?text='+encodeURIComponent('أهلاً '+c.name+'، فاضل '+c.due.toLocaleString('en-US')+' جنيه من جهاز '+(c.model||'')+'. لو تحب نراجع الحساب أنا موجود.')+'" target="_blank" rel="noopener" style="color:#0a6">واتساب</a>':'')+'</td></tr>'}).join('');
   if($('custTot'))$('custTot').textContent='إجمالي العملاء: '+a.length+' | إجمالي مبيعاتهم: '+a.reduce((s2,c)=>s2+c.total,0).toLocaleString('en-US')+' جنيه';
 }
 if($('custtxt'))$('custtxt').onclick=async function(){const a=custList();const b=this;
@@ -1205,6 +1205,15 @@ if($('duetxt'))$('duetxt').onclick=async function(){const a=dueList();const b=th
   window.__lastDue=txt;
   try{await Promise.race([navigator.clipboard.writeText(txt),new Promise((_,rj)=>setTimeout(rj,1500))])}catch(e){try{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e2){}}
   b.textContent='اتنسخت ✔';setTimeout(function(){b.textContent='انسخ قايمة المتبقي'},2500)};
+if($('duecsv'))$('duecsv').onclick=function(){const a=dueList();
+  if(!a.length){if($('dueTot'))$('dueTot').textContent='مفيش فلوس متبقية على حد.';return}
+  const rows=[['العميل','التليفون','الجهاز','إجمالي البيع','المدفوع','الباقي','آخر دفعة']].concat(a.map(function(c){return [c.name,c.phone,c.model,c.sell,c.paid,c.due,c.last?new Date(c.last).toISOString().slice(0,10):'']}));
+  rows.push(['الإجمالي','','','','',a.reduce(function(s2,c){return s2+c.due},0),'']);
+  const csv='\ufeff'+rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  const bl=new Blob([csv],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(bl);const a2=document.createElement('a');a2.href=u;a2.download='due-payments.csv';document.body.appendChild(a2);a2.click();a2.remove();setTimeout(function(){URL.revokeObjectURL(u)},3000);
+  window.__lastDueCsv=csv;
+  if($('dueTot'))$('dueTot').textContent='تم تنزيل قايمة المتبقي: '+a.length+' عميل.'};
+
 drawDue();
 if(__rc){__rc.addEventListener('input',function(){drawDue()});__rc.addEventListener('change',function(){drawDue()});__rc.addEventListener('click',function(){setTimeout(drawDue,300)})}
 if($('recq'))$('recq').addEventListener('input',drawRecs);
