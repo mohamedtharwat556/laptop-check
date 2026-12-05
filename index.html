@@ -167,7 +167,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.quickmode #steps [data-go="6"],body.quickmode #steps [data-go="7"],body.quickmode #steps [data-go="8"]{display:none!important}
 @media print{
  @page{margin:14mm}
- .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#profitcard,#instcard,#tradecard,#tagcard,#buycard,#handcard,#ramcard,#touchcard,#qcard,#notechips,#disccard,#adcard,#aiprice,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
+ .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#profitcard,#instcard,#tradecard,#tagcard,#buycard,#handcard,#rcptcard,#ramcard,#touchcard,#qcard,#notechips,#disccard,#adcard,#aiprice,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
  .shell{display:block;padding:0;max-width:none}
  main{padding:0}
  .panel{display:none!important}
@@ -1290,6 +1290,7 @@ function snapDevice(){
 function drawCmp(){
   const t=$('cmp');if(!t)return;
   const d=cmpData();
+  {const cc=$('cmpcard');if(cc){if(!d.A&&!d.B)cc.classList.add('noprint');else cc.classList.remove('noprint')}}
   if(!d.A&&!d.B){t.innerHTML='<tr><td class="note">لسه مفيش أجهزة متخزنة للمقارنة.</td></tr>';return}
   const rows=[['الموديل','model'],['المعالج','cpu'],['الرام (GB)','ram'],['الهارد','disk'],['صحة البطارية %','batt'],['التقييم','score']];
   let h='<tr><th></th><th>أ</th><th>ب</th></tr>';
