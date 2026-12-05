@@ -764,26 +764,41 @@ if($('camoff'))$('camoff').onclick=function(){camStop()};
 if($('spdb'))$('spdb').onclick=async function(){
   const b=this,msg=$('spdmsg'),out=$('spdout');
   b.disabled=true;out.textContent='';msg.textContent='بيقيس البنق...';
+  const base='https://speed.cloudflare.com/';
   try{
     const pings=[];
     for(let i=0;i<3;i++){
       const t0=performance.now();
-      await fetch('https://speed.cloudflare.com/__down?bytes=0&r='+Math.random(),{cache:'no-store'});
+      await fetch(base+'__down?bytes=0&r='+Math.random(),{cache:'no-store'});
       pings.push(performance.now()-t0);
     }
     const ping=Math.round(Math.min.apply(null,pings));
-    msg.textContent='بيقيس التحميل...';
-    const dlB=10000000;const t1=performance.now();
-    const r1=await fetch('https://speed.cloudflare.com/__down?bytes='+dlB+'&r='+Math.random(),{cache:'no-store'});
-    const buf=await r1.arrayBuffer();
-    const dlS=Math.max(0.05,(performance.now()-t1)/1000);
-    const down=(buf.byteLength*8/1e6)/dlS;
+    msg.textContent='بيقيس التحميل (٥ ثواني)...';
+    let down=0;
+    {
+      const t0=performance.now();
+      const res=await fetch(base+'__down?bytes=25000000&r='+Math.random(),{cache:'no-store'});
+      if(!res.body)throw new Error('no stream');
+      const rd=res.body.getReader();let bytes=0;
+      while(true){
+        const step=await rd.read();
+        if(step.done)break;
+        bytes+=step.value?step.value.length:0;
+        if(performance.now()-t0>5000){try{rd.cancel()}catch(e){};break}
+      }
+      const sec=Math.max(0.4,(performance.now()-t0)/1000);
+      down=(bytes*8/1e6)/sec;
+      if(!bytes)throw new Error('no data');
+    }
     msg.textContent='بيقيس الرفع...';
-    const upB=2000000;const blob=new Blob([new Uint8Array(upB)]);
-    const t2=performance.now();
-    await fetch('https://speed.cloudflare.com/__up',{method:'POST',body:blob,headers:{'content-type':'application/octet-stream'}});
-    const upS=Math.max(0.05,(performance.now()-t2)/1000);
-    const up=(upB*8/1e6)/upS;
+    let up=0;
+    {
+      const upB=750000;const blob=new Blob([new Uint8Array(upB)]);
+      const t0=performance.now();
+      await fetch(base+'__up',{method:'POST',body:blob,headers:{'content-type':'application/octet-stream'}});
+      const sec=Math.max(0.4,(performance.now()-t0)/1000);
+      up=(upB*8/1e6)/sec;
+    }
     NX.spd={down:Math.round(down*10)/10,up:Math.round(up*10)/10,ping:ping};
     out.textContent='تحميل: '+NX.spd.down+' ميجابت/ث\nرفع: '+NX.spd.up+' ميجابت/ث\nبنق: '+NX.spd.ping+' ms';
     msg.textContent='اتقاس.';
