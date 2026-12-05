@@ -254,7 +254,7 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <select id="recsort" class="noprint" style="font-family:inherit;margin-bottom:6px"><option value="new">الأحدث أولاً</option><option value="old">الأقدم أولاً</option><option value="held">الأطول قاعداً</option><option value="prof">الأعلى ربحاً</option><option value="hi">الأعلى تقييماً</option><option value="lo">الأقل تقييماً</option></select>
 <div class="row noprint" style="margin-bottom:6px"><label class="ck" style="padding:0"><span>مصاريف الشهر (إيجار/مواصلات):</span><input type="number" id="expM" inputmode="numeric" style="width:120px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label></div><table id="rec"></table>
 <p class="note" style="margin-bottom:0">السجل محفوظ على الجهاز ده بس (مش على السيرفر)، عشان ترجع لأي تقرير حفظته من غير ما تدور على اللينك.</p>
-<div class="row noprint" style="margin-top:8px"><button class="sec" id="monthbtn">اطبع ملخص الشهر</button><button class="sec" id="recexp">تصدير السجل Excel/CSV</button><button class="sec" id="monthcsv">ملخص الشهر Excel/CSV</button><button class="sec" id="stocktxt">انسخ قايمة المعروض للبيع</button><button class="sec" id="repairstxt">انسخ قايمة الصيانة</button><button class="sec" id="stockprint">اطبع قايمة المخزون</button><button class="sec" id="recclear" style="font-size:12px;padding:3px 10px">مسح السجل</button></div><div class="row noprint" style="margin-top:6px"><button class="sec" id="undodel" style="display:none">تراجع عن الحذف</button><span class="note" id="undomsg"></span></div></div>
+<div class="row noprint" style="margin-top:8px"><button class="sec" id="monthbtn">اطبع ملخص الشهر</button><button class="sec" id="recexp">تصدير السجل Excel/CSV</button><button class="sec" id="monthcsv">ملخص الشهر Excel/CSV</button><button class="sec" id="monthtxt">انسخ ملخص الشهر</button><button class="sec" id="stocktxt">انسخ قايمة المعروض للبيع</button><button class="sec" id="repairstxt">انسخ قايمة الصيانة</button><button class="sec" id="stockprint">اطبع قايمة المخزون</button><button class="sec" id="recclear" style="font-size:12px;padding:3px 10px">مسح السجل</button></div><div class="row noprint" style="margin-top:6px"><button class="sec" id="undodel" style="display:none">تراجع عن الحذف</button><span class="note" id="undomsg"></span></div></div>
 <div class="card" id="backupcard"><h3>نسخة احتياطية من سجلك</h3>
 <p class="note">السجل ومسودة الفحص محفوظين في المتصفح ده بس. لو غيّرت المتصفح أو الجهاز أو اتمسحت بيانات المتصفح، نزّل نسخة من هنا واسترجعها بعدين.</p>
 <div class="row noprint"><button class="sec" id="recbak">نزّل نسخة احتياطية</button><button class="sec" id="recres">استرجع من نسخة</button><input type="file" id="recfile" accept=".json,application/json" style="display:none"></div>
@@ -1102,17 +1102,20 @@ function drawRecs(){
     const prof=(r.sell>0&&r.buy>0)?(r.sell-r.buy-numOf(r.rep)):null;
     const pv=prof!=null?('<span'+(prof<0?' style="color:#b33;font-weight:700"':'')+'>'+prof.toLocaleString('en-US')+'</span>'+(numOf(r.rep)>0?'<br><span class="note">صيانة: '+numOf(r.rep).toLocaleString('en-US')+'</span>':'')):(held?('قاعد '+held+' يوم'):'—');
     const badl=(r.bad||[]).length?'<br><span class="note">عيوب: '+esc((r.bad||[]).slice(0,3).join('، '))+'</span>':'';
+    const selin='<br><input class="spin" data-id="'+esc(r.id)+'" type="number" inputmode="numeric" value="'+(numOf(r.sell)>0?numOf(r.sell):'')+'" placeholder="سعر البيع" style="font-family:inherit;font-size:12px;padding:3px 6px;margin-top:3px;width:110px;border:1px solid var(--line);border-radius:5px">';
     const byin=(st==='اتباع')?'<br><input class="byin" data-id="'+esc(r.id)+'" value="'+esc(r.buyer||'')+'" placeholder="اسم/تليفون المشتري" style="font-family:inherit;font-size:12px;padding:3px 6px;margin-top:3px;width:150px;border:1px solid var(--line);border-radius:5px">':'';
-    return `<tr><td>${d}</td><td>${esc(r.model||'بدون موديل')}${r.sn?'<br><span class="note">سيريال: '+esc(r.sn)+'</span>':''}${r.inote?'<br><span class="note">ملاحظة: '+esc(r.inote)+'</span>':''}${badl}${byin}</td><td>${sc}</td><td><select class="stsel" data-id="${esc(r.id)}" style="font-family:inherit;font-size:12px;padding:2px 4px">${opts}</select></td><td>${pv}</td><td><a href="?r=${encodeURIComponent(r.id)}">فتح</a> <a href="#" data-del="${esc(r.id)}" style="color:#b33">حذف</a></td></tr>`;
+    return `<tr><td>${d}</td><td>${esc(r.model||'بدون موديل')}${r.sn?'<br><span class="note">سيريال: '+esc(r.sn)+'</span>':''}${r.inote?'<br><span class="note">ملاحظة: '+esc(r.inote)+'</span>':''}${badl}${selin}${byin}</td><td>${sc}</td><td><select class="stsel" data-id="${esc(r.id)}" style="font-family:inherit;font-size:12px;padding:2px 4px">${opts}</select></td><td>${pv}</td><td><a href="?r=${encodeURIComponent(r.id)}">فتح</a> <a href="#" data-del="${esc(r.id)}" style="color:#b33">حذف</a></td></tr>`;
   }).join('');
   $('rec').querySelectorAll('.stsel').forEach(sel=>{sel.onchange=()=>setRecStatus(sel.getAttribute('data-id'),sel.value)});
   $('rec').querySelectorAll('.byin').forEach(function(inp){inp.onchange=function(){setRecBuyer(inp.getAttribute('data-id'),inp.value)}});
+  $('rec').querySelectorAll('.spin').forEach(function(inp){inp.onchange=function(){setRecSell(inp.getAttribute('data-id'),inp.value)}});
   $('rec').querySelectorAll('[data-del]').forEach(function(a){a.onclick=function(ev){ev.preventDefault();const id=a.getAttribute('data-del');if(confirm('تحذف الجهاز ده من السجل؟ التقرير نفسه مش هيتأثر.')){try{const rr=recs().filter(function(x){return x.id===id})[0];if(rr)localStorage.setItem(UK,JSON.stringify({rec:rr,at:Date.now()}));localStorage.setItem(RK,JSON.stringify(recs().filter(function(x){return x.id!==id})))}catch(e2){}drawRecs()}}});
 }
 const UK='laptop-check-undo-v1';
 function getUndo(){try{const o=JSON.parse(localStorage.getItem(UK)||'null');if(!o||!o.rec)return null;if(Date.now()-(o.at||0)>864e5)return null;return o}catch(e){return null}}
 function drawUndo(){const b=$('undodel');if(!b)return;const o=getUndo();if(o){b.style.display='';b.textContent='تراجع عن حذف '+(o.rec.model||'جهاز');if($('undomsg'))$('undomsg').textContent='الجهاز ده اتمسح من السجل لسه. تقدر ترجّعه.'}else{b.style.display='none';if($('undomsg'))$('undomsg').textContent=''}}
 if($('undodel'))$('undodel').onclick=function(){const o=getUndo();if(!o){drawRecs();return}try{const a=recs();if(!a.some(x=>x.id===o.rec.id))a.unshift(o.rec);localStorage.setItem(RK,JSON.stringify(a.slice(0,50)));localStorage.removeItem(UK)}catch(e){}drawRecs()};
+function setRecSell(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){a[i].sell=Math.max(0,numOf(val));localStorage.setItem(RK,JSON.stringify(a));drawRecs()}}catch(e){}}
 function setRecBuyer(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){a[i].buyer=String(val||'').trim().slice(0,40);localStorage.setItem(RK,JSON.stringify(a))}}catch(e){}}
 function setRecStatus(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){a[i].status=val;localStorage.setItem(RK,JSON.stringify(a))}}catch(e){}}
 function expKey(){const d=new Date();return 'laptop-check-exp-'+d.getFullYear()+'-'+(d.getMonth()+1)}
@@ -1649,6 +1652,17 @@ if($('monthcsv'))$('monthcsv').onclick=function(){
   const b=new Blob([csv],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(b);const a=document.createElement('a');
   a.href=u;a.download='ملخص-الشهر-'+nd.getFullYear()+'-'+(nd.getMonth()+1)+'.csv';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(u),4000);
+};
+if($('monthtxt'))$('monthtxt').onclick=async function(){
+  const all=recs();const nd=new Date();
+  const cur=all.filter(r=>{const d=new Date(r.at||0);return d.getMonth()===nd.getMonth()&&d.getFullYear()===nd.getFullYear()});
+  const sold=cur.filter(r=>numOf(r.sell)>0&&numOf(r.buy)>0);
+  const totB=sold.reduce((s2,r)=>s2+numOf(r.buy),0),totS=sold.reduce((s2,r)=>s2+numOf(r.sell),0),totR=sold.reduce((s2,r)=>s2+numOf(r.rep),0);
+  const ex=getExp();const net=totS-totB-totR-ex;
+  const txt='ملخص '+nd.toLocaleDateString('ar-EG',{month:'long',year:'numeric'})+':\nأجهزة اتفحصت: '+cur.length+'\nأجهزة اتباعت: '+sold.length+'\nإجمالي البيع: '+totS.toLocaleString('en-US')+' جنيه\nإجمالي الشراء: '+totB.toLocaleString('en-US')+' جنيه'+(totR?'\nصيانة: '+totR.toLocaleString('en-US')+' جنيه':'')+(ex?'\nمصاريف: '+ex.toLocaleString('en-US')+' جنيه':'')+'\nصافي الربح: '+net.toLocaleString('en-US')+' جنيه';
+  window.__lastMonthTxt=txt;const b=this;
+  try{await Promise.race([navigator.clipboard.writeText(txt),new Promise((_,rj)=>setTimeout(rj,1500))])}catch(e){try{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e2){}}
+  b.textContent='اتنسخ ✔';setTimeout(function(){b.textContent='انسخ ملخص الشهر'},2500);
 };
 if($('stocktxt'))$('stocktxt').onclick=async function(){
   const st=recs().filter(r=>(r.status||'اتفحص')!=='اتباع'&&(r.status||'')!=='مرتجع');
