@@ -479,6 +479,7 @@ function gen(cpu){
 }
 function setSpec(k,v){if(v!==undefined&&v!==null&&String(v).trim()!=='')S[k]=String(v).trim()}
 function fromJSON(j){
+  resetSrc();
   setSpec('maker',j.maker);setSpec('model',j.model);setSpec('serial',j.serial);setSpec('cpu',j.cpu);
   if(j.cores)S.cpuCores=j.cores+' cores / '+j.threads+' threads';
   setSpec('ramGB',j.ramGB);if(j.ramSticks&&j.ramSticks.length)S.ramDetail=j.ramSticks.join(' + ');
@@ -490,9 +491,8 @@ function fromJSON(j){
     const hrs=j.smart.map(x=>parseFloat(x.powerOnHours)).filter(v=>!isNaN(v));
     const temps=j.smart.map(x=>parseFloat(x.temperature)).filter(v=>!isNaN(v));
     const wrs=j.smart.map(x=>parseFloat(x.writtenGB)).filter(v=>!isNaN(v));
-    if(wears.length)setSpec('smartWear',Math.max.apply(null,wears));else S.smartWear='غير متاح';
-    if(hrs.length)setSpec('smartHours',Math.max.apply(null,hrs));else S.smartHours='غير متاح';
-    {const hn=j.smart.map(x=>x.hoursNote).filter(Boolean);if(hn.length&&!hrs.length)S.smartNote=hn[0]}
+    if(wears.length)setSpec('smartWear',Math.max.apply(null,wears));
+    if(hrs.length)setSpec('smartHours',Math.max.apply(null,hrs));
     if(temps.length)S.smartTemp=Math.max.apply(null,temps);
     if(wrs.length)setSpec('smartWritten',Math.max.apply(null,wrs));
     const srcs=j.smart.map(x=>x.source).filter(Boolean);if(srcs.length)S.smartSrc=srcs[0];
@@ -502,6 +502,10 @@ function fromJSON(j){
   if(j.batteryDesign)setSpec('batteryDesign',Number(j.batteryDesign).toLocaleString('en-US'));
   if(j.batteryFull)setSpec('batteryFull',Number(j.batteryFull).toLocaleString('en-US'));
   if(j.batteryCycles)S.batteryCycles=j.batteryCycles;
+  if(j.via)Object.keys(j.via).forEach(k=>addVia(k,j.via[k]));
+  if(j.missing)Object.keys(j.missing).forEach(k=>addMiss(k,j.missing[k]));
+  (j.smart||[]).forEach(x=>{if(x.via)Object.keys(x.via).forEach(k=>addVia('disk-'+k,x.via[k]));if(x.missing)Object.keys(x.missing).forEach(k=>addMiss('disk-'+k,x.missing[k]))});
+  if(j.osBuild)setSpec('osBuild',j.osBuild);
 }
 function fromText(t){
   const g=re=>{const m=t.match(re);return m?m[1].trim():''};
@@ -526,16 +530,39 @@ function numCheck(){
   if(S.batteryHealth&&parseFloat(S.batteryHealth)<60)w.push('البطارية أقل من 60% من سعتها الأصلية.');
   return w;
 }
+
+const METH_AR={nvme:'قراية NVMe المباشرة',windows:'عدّادات ويندوز',windows2:'عدّادات ويندوز بالـDeviceId','wmi-ata':'WMI (SMART)',smartctl:'smartctl',cim:'WMI/CIM',registry:'الريجستري',baseboard:'اللوحة الأم',enclosure:'الشاسيه',env:'متغيرات النظام',sticks:'مجموع شرائح الرام',computerinfo:'Get-ComputerInfo',wmi:'WMI',powercfg:'powercfg',win32:'Win32_Battery',portable:'Win32_PortableBattery','nvme-raw':'NVMe (خام)'};
+const FKEY={maker:'maker',model:'model',serial:'serial',biosVersion:'biosVersion',cpu:'cpu',ram:'ramGB',gpu:'gpu',os:'os',osBuild:'osBuild',batteryDesign:'batteryDesign',batteryFull:'batteryFull',batteryCycles:'batteryCycles',battery:'batteryDesign','disk-hours':'smartHours','disk-wear':'smartWear','disk-temp':'smartTemp','disk-written':'smartWritten'};
+const REASON={smartHours:'الدرايف مش بيطلّع الساعات',smartWear:'الدرايف مش بيطلّع نسبة الاستهلاك',smartTemp:'الدرايف مش بيطلّع الحرارة',smartWritten:'الدرايف مش بيطلّع إجمالي المكتوب',batteryDesign:'البطارية مش بتطلّع السعة الأصلية',batteryFull:'البطارية مش بتطلّع السعة الحالية',batteryCycles:'البطارية مش بتطلّع دورات الشحن',batteryHealth:'سعة البطارية مش مقروءة'};
+function mAr(list){return String(list||'').split(',').filter(Boolean).map(x=>METH_AR[x]||x).join('، ')}
+function addVia(key,meth){if(!key||!meth)return;const k=FKEY[key]||key;(S.viaMap=S.viaMap||{})[k]=meth}
+function addMiss(key,tried){if(!key)return;const k=FKEY[key]||key;(S.missMap=S.missMap||{})[k]=tried||''}
+function resetSrc(){delete S.viaMap;delete S.missMap}
+function reasonFor(k){
+  const t=(S.missMap||{})[k];
+  if(k==='batteryHealth'&&!t&&(S.missMap||{}).batteryFull!=null)return REASON.batteryHealth+' ('+((S.missMap||{}).batteryFull?'اتجرب: '+mAr((S.missMap||{}).batteryFull):'')+')';
+  if(t==null)return 'ويندوز مرجّعش القيمة دي';
+  if(/no-battery/.test(t))return 'مفيش بطارية متعرّفة على الجهاز';
+  return (REASON[k]||'ويندوز مرجّعش القيمة دي')+(t?' (اتجرب: '+mAr(t)+')':'');
+}
+function srcNotes(){
+  const via=S.viaMap||{},miss=S.missMap||{},out={via:[],miss:[]};
+  const lab={};FIELDS.forEach(([k,l])=>lab[k]=l);lab.batteryCycles='دورات شحن البطارية';lab.osBuild='رقم نسخة ويندوز';
+  Object.keys(via).forEach(k=>{if(S[k]!=null&&S[k]!=='')out.via.push((lab[k]||k)+': '+(METH_AR[via[k]]||via[k]))});
+  Object.keys(miss).forEach(k=>{if(S[k]==null||S[k]==='')out.miss.push((lab[k]||k)+': '+reasonFor(k))});
+  return out;
+}
 function drawSpecs(){
   if(S.smartTemp!=null)S.smartTempShow=S.smartTemp+'°'
   $('specs').innerHTML=FIELDS.map(([k,l])=>{let v=S[k];if(k==='cpu'&&v){const g=gen(v);if(g)v+='  ('+g+')'}
-    return `<tr><td>${l}</td><td class="ltr">${v?esc(v):'<span class="note" style="font-family:Cairo">غير متاح</span>'}</td></tr>`}).join('')+
-    [['cpuCores','أنوية'],['ramDetail','شرائح الرام'],['biosVersion','BIOS'],['smartNote','سبب غياب ساعات الهارد']].filter(([k])=>S[k]).map(([k,l])=>`<tr><td>${l}</td><td class="ltr">${esc(S[k])}</td></tr>`).join('');
+    return `<tr><td>${l}</td><td class="ltr">${v?esc(v):'<span class="note" style="font-family:Cairo">'+esc(reasonFor(k))+'</span>'}</td></tr>`}).join('')+
+    [['cpuCores','أنوية'],['ramDetail','شرائح الرام'],['biosVersion','BIOS']].filter(([k])=>S[k]).map(([k,l])=>`<tr><td>${l}</td><td class="ltr">${esc(S[k])}</td></tr>`).join('');
   $('specwarn').innerHTML=numCheck().map(x=>`<div class="warn">${x}</div>`).join('');
   if(S.maker||S.model)autoBrand();
   drawRep();
 }
 function fromConsole(t){
+  resetSrc();
   const g=re=>{const m=t.match(re);return m?m[1].trim():''};
   const mo=t.match(/^\s*Model\s*:[ \t]*(.*)$/im);
   if(mo){const v=mo[1].trim();if(v){const parts=v.split(/\s+/);let mk=parts.shift();if(parts.length&&/^(Inc\.?|Corporation|Corp\.?|Co\.?,?|Ltd\.?|LLC|Computer)$/i.test(parts[0]))mk+=' '+parts.shift();setSpec('maker',mk);setSpec('model',parts.join(' '))}}
@@ -550,20 +577,20 @@ function fromConsole(t){
   const wr=[],hr=[],tp=[],wt=[];
   sm.forEach(l=>{const a=num(l,'wear'),b=num(l,'hours'),c=num(l,'temp'),d=l.match(/([\d.]+)\s*GB\s*written/i);if(!isNaN(a))wr.push(a);if(!isNaN(b))hr.push(b);if(!isNaN(c))tp.push(c);if(d)wt.push(parseFloat(d[1]))});
   if(wr.length)setSpec('smartWear',Math.max.apply(null,wr));
-  else if(sm.length)S.smartWear='غير متاح';
   if(hr.length)setSpec('smartHours',Math.max.apply(null,hr));
-  else if(sm.length)S.smartHours='غير متاح';
-  const hn=g(/^\s*Hours\s*:[ \t]*N\/A[ \t]*-?[ \t]*(.*)$/im);if(hn)S.smartNote=hn;
   if(tp.length)S.smartTemp=Math.max.apply(null,tp);
   if(wt.length)setSpec('smartWritten',Math.max.apply(null,wt));
   if(sm.length)S.smartDetail=sm.map(l=>{const n=l.replace(/\s+(wear|hours|temp)\s*=.*$/i,'').trim();const a=num(l,'wear'),h=num(l,'hours'),c=num(l,'temp');return [n,!isNaN(a)?'استهلاك '+a+'%':'',!isNaN(h)?h+' ساعة':'',!isNaN(c)?c+'°':''].filter(Boolean).join(' - ')}).join(' ; ');
+  {const cy=t.match(/^\s*Cycles\s*:[ \t]*(\d+)/im);if(cy)S.batteryCycles=cy[1]}
+  {const vm=t.match(/^\s*Via\s*:[ \t]*(.*)$/im);if(vm)vm[1].split(';').forEach(p=>{const q=p.split('=');if(q.length===2)addVia(q[0].trim(),q[1].trim())})}
+  {const mm=t.match(/^\s*Missing\s*:[ \t]*(.*)$/im);if(mm)mm[1].split(';').forEach(p=>{const q=p.split('=');if(q.length===2)addMiss(q[0].trim(),q[1].trim())})}
   const bt=t.match(/^\s*Battery\s*:?[ \t]*([\d.]+)\s*%\s*\(\s*([\d.,]+)\s*of\s*([\d.,]+)\s*mWh/im);
   if(bt){setSpec('batteryHealth',bt[1]);setSpec('batteryFull',Number(bt[2].replace(/,/g,'')).toLocaleString('en-US'));setSpec('batteryDesign',Number(bt[3].replace(/,/g,'')).toLocaleString('en-US'))}
   else{const b2=t.match(/^\s*Battery design\s*:[ \t]*([\d.,]+)/im);if(b2)setSpec('batteryDesign',Number(b2[1].replace(/,/g,'')).toLocaleString('en-US'))}
 }
 function doParse(){
   const t=($('paste').value||'').trim();if(!t)return;
-  const before=Object.keys(S).length;
+  FIELDS.forEach(([k])=>delete S[k]);['smartTemp','smartDetail','smartSrc','batteryCycles','cpuCores','ramDetail','biosVersion','diskHealth','viaMap','missMap','osBuild'].forEach(k=>delete S[k]);
   try{
     const a=t.indexOf('{'),b=t.lastIndexOf('}');
     let done=false;
@@ -955,6 +982,7 @@ function reportLines(){
   if(NX.chg)L.push(['حالة الشحن وقت الفحص',NX.chg.level+'% '+(NX.chg.charging?'(الشاحن متوصل)':'(على البطارية)')]);
   {const h=Object.keys(NX.hand).filter(k=>NX.hand[k]).length;if(h)L.push(['جاهزية التسليم',h+' / '+HANDS.length])}
   if(S.batteryCycles)L.push(['دورات شحن البطارية',String(S.batteryCycles)]);
+  {const sn=srcNotes();if(sn.via.length)L.push(['قيم اتقرت بطريقة بديلة',sn.via.join('؛ ')]);if(sn.miss.length)L.push(['قيم مش مقروءة',sn.miss.join('؛ ')])}
   {const bf=parseFloat(S.batteryFull),bd=parseFloat(S.batteryDesign);if(bf&&bd)L.push(['البطارية: الفعلي مقابل المصنع',bf.toLocaleString('en-US')+' من '+bd.toLocaleString('en-US')+' mWh ('+Math.round(100*bf/bd)+'%)'])}
   if(NX.spd)L.push(['سرعة النت (واي فاي)',NX.spd.down+' ميجابت تحميل'+(NX.spd.up?' · '+NX.spd.up+' ميجابت رفع':'')+' · بنق '+NX.spd.ping+' ms']);
   {const a=analyze();L.push(['الدرجة',gradeOf(a)])}
