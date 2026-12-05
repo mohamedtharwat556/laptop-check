@@ -166,7 +166,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
 body.quickmode #steps [data-go="4"],body.quickmode #steps [data-go="6"],body.quickmode #steps [data-go="7"],body.quickmode #steps [data-go="8"]{display:none!important}
 @media print{
  @page{margin:14mm}
- .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#handcard,#rcptcard,#ramcard,#touchcard,#qcard,#notechips,#disccard,#aiprice,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
+ .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#handcard,#rcptcard,#touchcard,#qcard,#notechips,#disccard,#aiprice,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
  .shell{display:block;padding:0;max-width:none}
  main{padding:0}
  .panel{display:none!important}
@@ -290,8 +290,6 @@ body.quickmode #steps [data-go="4"],body.quickmode #steps [data-go="6"],body.qui
 <select id="strdur" style="font-family:inherit"><option value="20">20 ثانية</option><option value="40" selected>40 ثانية</option><option value="90">90 ثانية</option></select> <button class="sec" id="strb" type="button">ابدأ اختبار الحمل</button> <span class="note" id="strst"></span>
 <div style="height:8px;background:#e3e8ec;border-radius:4px;margin-top:8px;overflow:hidden"><div id="strbar" style="height:100%;width:0;background:#0f6b4f"></div></div></div>
 <div class="card" id="portcard"><h3>المنافذ والشاحن</h3><div id="portlist"></div></div>
-<div class="card noprint" id="ramcard"><h3>فحص الرام السريع</h3><p class="note" style="margin-top:0">بيحجز 256 ميجا ويكتب فيها ويقرأها تاني للتأكد إنها سليمة. مش بديل لـ MemTest.</p>
-<button class="sec" id="ramb" type="button">ابدأ فحص الرام</button> <span class="note" id="ramst"></span></div>
 <div class="card" id="lockcard"><h3>الأقفال والتفعيل</h3><p class="note" style="margin-top:0">حاجات بتبوّظ الشراء لو اتأخرت. اسأل وجرّب.</p><div id="locklist"></div></div>
 <div class="test"><h3>سرعة النت (واي فاي)</h3>
 <p class="note">بيقيس التحميل والرفع والبنق من غير أي تثبيت. محتاج نت شغال وقت القياس.</p>
@@ -430,7 +428,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 const $=id=>document.getElementById(id);
-var NX={decl:{},port:{},lock:{},acc:{},hand:{},ram:null,touch:null,t0:Date.now(),stress:null};
+var NX={decl:{},port:{},lock:{},acc:{},hand:{},touch:null,t0:Date.now(),stress:null};
 const API='https://obzqenhfsidayhnvffyk.supabase.co/functions/v1/laptop-ai';
 const S={},T={},auto={};
 var curStep=1,restoredStep=1;
@@ -497,7 +495,7 @@ function fromJSON(j){
     const srcs=j.smart.map(x=>x.source).filter(Boolean);if(srcs.length)S.smartSrc=srcs[0];
     S.smartDetail=j.smart.map(x=>[x.name,x.wear!=null?'استهلاك '+x.wear+'%':'',x.powerOnHours!=null?x.powerOnHours+' ساعة':'',x.temperature!=null?x.temperature+'°':'',x.writtenGB!=null?x.writtenGB+' GB مكتوب':''].filter(Boolean).join(' - ')).join(' ; ');
   }
-  setSpec('os',j.os);setSpec('batteryHealth',j.batteryHealthPercent);setSpec('biosVersion',j.biosVersion);
+  setSpec('os',String(j.os||'').replace(/^Microsoft\s+/i,'')+(j.osBuild?' (build '+j.osBuild+')':''));setSpec('batteryHealth',j.batteryHealthPercent);setSpec('biosVersion',j.biosVersion);
   if(j.batteryDesign)setSpec('batteryDesign',Number(j.batteryDesign).toLocaleString('en-US'));
   if(j.batteryFull)setSpec('batteryFull',Number(j.batteryFull).toLocaleString('en-US'));
   if(j.batteryCycles)S.batteryCycles=j.batteryCycles;
@@ -563,6 +561,7 @@ function drawSpecs(){
 function fromConsole(t){
   resetSrc();
   const g=re=>{const m=t.match(re);return m?m[1].trim():''};
+  {const o=g(/^[ \t]*OS[ \t]*:[ \t]*(.+)$/im);if(o)setSpec('os',o.replace(/^Microsoft\s+/i,''))}
   const mo=t.match(/^\s*Model\s*:[ \t]*(.*)$/im);
   if(mo){const v=mo[1].trim();if(v){const parts=v.split(/\s+/);let mk=parts.shift();if(parts.length&&/^(Inc\.?|Corporation|Corp\.?|Co\.?,?|Ltd\.?|LLC|Computer)$/i.test(parts[0]))mk+=' '+parts.shift();setSpec('maker',mk);setSpec('model',parts.join(' '))}}
   setSpec('serial',g(/^\s*Serial\s*:[ \t]*(.*)$/im));
@@ -904,7 +903,7 @@ function restoreDraft(){
   Object.assign(S,d.S||{});Object.assign(T,d.T||{});Object.assign(X,d.X||{});Object.assign(XN,d.XN||{});U=Object.assign({},d.usb||{});P=Object.assign({},d.prog||{});
   Object.keys(XN).forEach(part=>{const i=EXT.indexOf(part);const el=document.querySelector(`[data-xn="${i}"]`);if(i>=0&&el)el.value=XN[part]});
   Object.entries(d.checks||{}).forEach(([n,i])=>{const r=document.getElementsByName(n)[i];if(r&&!r.checked){r.checked=true;if(r.onchange)r.onchange()}});
-  if(d.nx){['port','lock'].forEach(k=>Object.assign(NX[k],d.nx[k]||{}));NX.dv=d.nx.dv||null;Object.assign(NX.acc,d.nx.acc||{});Object.assign(NX.hand,d.nx.hand||{});NX.ram=d.nx.ram||null;NX.touch=d.nx.touch||null;if(d.nx.t0)NX.t0=d.nx.t0;NX.stress=d.nx.stress||null;try{syncNX()}catch(e){}}
+  if(d.nx){['port','lock'].forEach(k=>Object.assign(NX[k],d.nx[k]||{}));NX.dv=d.nx.dv||null;Object.assign(NX.acc,d.nx.acc||{});Object.assign(NX.hand,d.nx.hand||{});NX.touch=d.nx.touch||null;if(d.nx.t0)NX.t0=d.nx.t0;NX.stress=d.nx.stress||null;try{syncNX()}catch(e){}}
   restoredStep=d.step||1;
   drawSpecs();drawKb();drawUsb();drawProgs();
   return true;
@@ -961,7 +960,6 @@ function analyze(){
   Object.keys(NX.decl).forEach(k=>{if(NX.decl[k]==='غير مطابق'){bad.push('المواصفة المعلنة ('+({cpu:'المعالج',ram:'الرام',sto:'التخزين'}[k])+') مش مطابقة للحقيقي');score-=15}});
   Object.keys(NX.port).filter(k=>NX.port[k]==='عيب').forEach(k=>{bad.push('عيب: '+k);score-=5});
   Object.keys(NX.lock).filter(k=>NX.lock[k]==='عيب').forEach(k=>{bad.push('قفل أو تفعيل: '+k);score-=10});
-  if(NX.ram&&NX.ram.err>0){bad.push('فحص الرام: '+NX.ram.err+' خطأ');score-=20}
   if(NX.stress){if(NX.stress.drop>=35){warn.push('الأداء نزل '+NX.stress.drop+'% تحت الحمل (سخونة محتملة)');score-=8}else if(NX.stress.drop>=20)warn.push('الأداء نزل '+NX.stress.drop+'% تحت الحمل')}
   score=Math.max(0,score);
   let verdict,cls;
@@ -1001,7 +999,6 @@ function reportLines(){
   Object.keys(NX.port).forEach(k=>L.push(['منفذ: '+k,NX.port[k]]));
   Object.keys(NX.lock).forEach(k=>L.push(['قفل: '+k,NX.lock[k]]));
   {const a=Object.keys(NX.acc).filter(k=>NX.acc[k]);if(Object.keys(NX.acc).length)L.push(['الملحقات والأوراق',a.length?a.join('، '):'لا يوجد'])}
-  if(NX.ram)L.push(['فحص الرام السريع',NX.ram.err?NX.ram.err+' خطأ':'سليم ('+NX.ram.mb+' MB)']);
   {const m=Math.round((Date.now()-(NX.t0||Date.now()))/60000);if(m>=1&&m<=720)L.push(['مدة الفحص',m+' دقيقة'])}
   if(NX.stress)L.push(['اختبار الحمل','نزول الأداء '+NX.stress.drop+'% ('+NX.stress.secs+' ث)']);
   {const tot=TESTS.length+EXT.length+3;let dn=TESTS.filter(k=>T[k]&&T[k]!=='لم يُفحص').length+EXT.filter(k=>X[k]&&X[k]!=='لم يُفحص').length+(S.cpu?1:0)+(S.ramGB?1:0)+(S.disk?1:0);L.push(['اكتمال الفحص',Math.round(dn/tot*100)+'%'])}
@@ -1298,7 +1295,7 @@ async function priceAI(){
     const m=d.analysis.match(/السعر المقترح[^\n]*جنيه[^\n]*(?:\n(?!\(تقدير)[^\n]+)?/);
     if(!m)throw 0;
     o.className='ai';o.textContent=m[0].trim().replace(/^[^\n]*?(?=من\s*[\d٠-٩])/,'السعر المقترح: ')+'\n(تقدير تقريبي، راجع أسعار السوق الحالية.)';
-  }catch(e){const x=priceEst();o.className='ai note';o.textContent=x?('تقدير تقريبي من المواصفات: من '+x.lo.toLocaleString('en-US')+' إلى '+x.hi.toLocaleString('en-US')+' جنيه.'):'التقدير مش متاح دلوقتي. أكمل المواصفات وجرب تاني.'}
+  }catch(e){const x=priceEst();o.className='ai note';o.textContent='تقدير تقريبي من المواصفات: من '+x.lo.toLocaleString('en-US')+' إلى '+x.hi.toLocaleString('en-US')+' جنيه (الثقة '+x.conf+').'+priceMissHtml(x,' ')}
 }
 
 /* ---------- batch2: declared vs actual, tamper, stress, solid colors, ports ---------- */
@@ -1341,20 +1338,6 @@ document.querySelectorAll('[data-acc]').forEach(c=>c.onchange=()=>{NX.acc[ACC[c.
 const CHIPS=['خدوش بسيطة على الغطا','لمعة على الكيبورد من الاستخدام','المفصلات سليمة','الشاحن بيسخن شوية','السعر قابل للتفاوض','محتاج تنضيف من جوه','بدون ضمان'];
 $('notechips').innerHTML=CHIPS.map(c=>'<button type="button" class="sec aib" data-chip="'+c+'" style="margin:3px">+ '+c+'</button>').join('');
 document.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{const n=$('notes');n.value=(n.value?n.value.trim()+'\n':'')+b.dataset.chip;n.dispatchEvent(new Event('input'));drawRep()});
-$('ramb').onclick=async()=>{
-  const st=$('ramst'),b=$('ramb');b.disabled=true;st.textContent='بيفحص...';
-  await new Promise(r=>setTimeout(r,30));
-  try{
-    const N=64*1024*1024,a=new Uint32Array(N);let err=0;
-    for(let i=0;i<N;i++)a[i]=(i^0x5a5a5a5a)>>>0;
-    for(let i=0;i<N;i++)if(a[i]!==((i^0x5a5a5a5a)>>>0))err++;
-    for(let i=0;i<N;i++)a[i]=(~i)>>>0;
-    for(let i=0;i<N;i++)if(a[i]!==((~i)>>>0))err++;
-    NX.ram={mb:256,err:err};
-    st.textContent=err?('فيه '+err+' خطأ في القراءة! الرام ممكن تكون عاطلة.'):'256 ميجا اتفحصت من غير أخطاء ✔';
-  }catch(e){NX.ram=null;st.textContent='المتصفح مش قادر يحجز المساحة دي (الرام قليلة أو مشغولة).'}
-  b.disabled=false;drawRep();try{drawAna()}catch(e){}
-};
 /* english for batch2-4 labels */
 (function(){
   const pairs=[
@@ -1399,25 +1382,10 @@ function cpuBase(){
   return 0;
 }
 if($('fairbtn'))$('fairbtn').onclick=()=>{
-  const base=cpuBase();const out=$('fairout');
-  if(!base){out.textContent='اكتب المعالج في خطوة المواصفات الأول (مثال: i5-8250U) عشان أقدر أقدّر.';return}
-  const ram=numOf(S.ramGB);const disk=(S.disk||'').toLowerCase();let pr=base;
-  pr+=ram>=32?3500:ram>=16?1800:ram>=8?800:0;
-  if(/nvme|m\.2/.test(disk))pr+=/1\s?tb|1024/.test(disk)?2600:1600;
-  else if(/ssd/.test(disk))pr+=/512/.test(disk)?1600:/256/.test(disk)?900:700;
-  const bh=numOf(S.batteryHealth);
-  if(bh&&bh<60)pr-=900;else if(bh&&bh<80)pr-=300;
-  pr-=numOf($('repair')?$('repair').value:0);
-  const a=analyze();pr-=Math.min(1500,(a.bad||[]).length*300);
-  pr=Math.max(2000,Math.round(pr/100)*100);
-  let extra='';
-  const ask=0;
-  if(ask>0){const diff=ask-pr;extra=diff>0?' السعر المطلوب '+ask.toLocaleString('en-US')+' جنيه، أعلى من التقدير بـ '+diff.toLocaleString('en-US')+' جنيه — ده سلاحك في التفاوض.':diff<0?' السعر المطلوب '+ask.toLocaleString('en-US')+' جنيه، أقل من التقدير بـ '+Math.abs(diff).toLocaleString('en-US')+' جنيه — عرض كويس، راجع حالة الجهاز قبل ما توافق.':' السعر المطلوب مطابق للتقدير.'}
-  const mdlNow=(''.trim()||S.model||'').toLowerCase();
-  let hist='';
-  let scLine='';
-  if(mdlNow){const sm2=recs().filter(r=>(r.model||'').toLowerCase()===mdlNow&&r.score!=null);if(sm2.length){const av2=Math.round(sm2.reduce((s3,r)=>s3+r.score,0)/sm2.length);const cur2=analyze().score;scLine=' نفس الموديل في سجلك متوسطه '+av2+'/100، والجهاز ده '+cur2+'/100'+(cur2>av2?' (أحسن من المتوسط).':cur2<av2?' (أقل من المتوسط).':'.');}}
-  out.textContent='تقدير محلي: '+pr.toLocaleString('en-US')+' جنيه. تقريبي، ومبني على المعالج والرام والهارد وصحة البطارية ومصروف الإصلاح. مش سعر السوق النهائي.'+extra+hist+scLine;
+  const e=priceModel(),out=$('fairout');
+  const rp=numOf($('repair')?$('repair').value:0);
+  const lo=Math.max(1000,e.lo-rp),hi=Math.max(1500,e.hi-rp);
+  out.textContent='تقدير محلي: من '+lo.toLocaleString('en-US')+' إلى '+hi.toLocaleString('en-US')+' جنيه. مستوى الثقة: '+e.conf+'. تقريبي، ومبني على '+e.tier+' والرام والهارد وصحة البطارية'+(rp?' ومصروف الإصلاح':'')+'. مش سعر السوق النهائي.'+priceMissHtml(e,' ');
 };
 if($('repairstxt'))$('repairstxt').onclick=async function(){
   const all=recs().filter(r=>(r.bad||[]).length>0);
@@ -1484,22 +1452,39 @@ $('voicemic').onclick=async()=>{
 };
 
 /* ---------- market price estimate ---------- */
-function priceEst(){
-  const cpu=(S.cpu||'').trim(), ram=parseFloat(S.ramGB)||0;
-  let base=0,tier='';
-  let m=cpu.match(/i([3579])[-,]?(\d{4,5})/i);
-  if(m){const fam=+m[1],n=m[2],gen=n.length===5?+n.slice(0,2):+n[0];
+function priceModel(){
+  const cpu=(S.cpu||'').trim(),ram=parseFloat(S.ramGB)||0,disk=S.disk||'',gpu=S.gpu||'';
+  const miss=[];let base=0,tier='',cpuKnown=true;
+  let m=cpu.match(/i([3579])[- ]?(\d{4,5})([A-Z]\d)?/i);
+  if(m){const fam=+m[1],n=m[2];let gen=n.length===5?+n.slice(0,2):(m[3]&&+n.slice(0,2)>=10&&+n.slice(0,2)<=14?+n.slice(0,2):+n[0]);
     base=(3000+gen*900)*(fam===3?0.8:fam===5?1:fam===7?1.25:1.5);tier='Intel Core i'+fam+' جيل '+gen}
-  else{const a=cpu.match(/Ryzen\s+([3579])\s+(\d{4})/i);
+  else if(/Core\s*\(?TM\)?\s*Ultra\s*([579])/i.test(cpu)){const f=+cpu.match(/Ultra\s*([579])/i)[1];base=(3000+13*900)*(f===5?1:f===7?1.25:1.5);tier='Intel Core Ultra '+f}
+  else if(/Xeon/i.test(cpu)){const v=cpu.match(/\bv(\d)\b/i);const gen=v?+v[1]+1:(/E-2\d{3}/i.test(cpu)?8:6);base=(3000+gen*900)*1.4;tier='Intel Xeon (موبايل/ورك ستيشن) تقريبا زي i7 جيل '+gen}
+  else{const a=cpu.match(/Ryzen\s+([3579])\s+(?:PRO\s+)?(\d{4})/i);
     if(a){const fam=+a[1],ser=+a[2][0];base=(3000+ser*900)*(fam===3?0.85:fam===5?1:fam===7?1.25:1.5);tier='AMD Ryzen '+fam+' سلسلة '+ser}
-    else if(/Celeron|Pentium|Atom|Core\(TM\)\s*2/i.test(cpu)){base=2500;tier='معالج قديم'}}
-  if(!base)return null;
-  if(ram>4)base+=(ram-4)*350;
-  if(/SSD/i.test(S.disk||''))base+=1200;else if(/HDD/i.test(S.disk||''))base-=600;
-  const bh=parseFloat(S.batteryHealth);if(!isNaN(bh)){if(bh<60)base-=1200;else if(bh>=85)base+=600}
-  const sc=analyze().score;if(sc<60)base-=1500;else if(sc>=90)base+=500;
+    else if(/Celeron|Pentium|Atom|Athlon|Core\(TM\)\s*2|\bN\d{3,4}\b/i.test(cpu)){base=2500;tier='معالج اقتصادي/قديم'}
+    else if(cpu){base=6500;tier='معالج مش متصنف ('+cpu.slice(0,40)+')، افترضت مستوى متوسط';cpuKnown=false;miss.push({f:'المعالج مش متصنف',imp:3500})}
+    else{base=6500;tier='المعالج مش معروف، افترضت مستوى متوسط';cpuKnown=false;miss.push({f:'المعالج',imp:4500})}}
+  let pts=cpuKnown?40:cpu?15:0;
+  if(ram>0){if(ram>4)base+=(ram-4)*350;pts+=20}else{base+=4*350;miss.push({f:'الرام',imp:2800})}
+  if(disk){if(/SSD|NVMe|M\.2/i.test(disk)){base+=1200;if(/1\s?TB|1000|9\d\dGB/i.test(disk))base+=700}else if(/HDD/i.test(disk))base-=600;else{base+=600;miss.push({f:'نوع الهارد (SSD ولا HDD)',imp:1800})}pts+=20}
+  else{base+=600;miss.push({f:'الهارد',imp:1800})}
+  if(gpu){if(/geforce|rtx|gtx|radeon\s*(rx|pro)|quadro\s*(?!P\d{3}\b)/i.test(gpu)){base+=2500}pts+=10}else miss.push({f:'كارت الشاشة',imp:1500});
+  const bh=parseFloat(S.batteryHealth);
+  if(!isNaN(bh)){if(bh<60)base-=1200;else if(bh>=85)base+=600;pts+=10}else miss.push({f:'صحة البطارية',imp:1200});
+  let sc=null;try{sc=analyze().score}catch(e){}
+  if(sc!=null){if(sc<60)base-=1500;else if(sc>=90)base+=500}
   if(base<1500)base=1500;
-  return {lo:Math.round(base*0.85/500)*500,hi:Math.round(base*1.15/500)*500,tier:tier,score:sc};
+  const spread=miss.reduce((a,x)=>a+x.imp,0)/2;
+  const lo=Math.max(1000,Math.round((base*0.85-spread)/500)*500),hi=Math.round((base*1.15+spread)/500)*500;
+  const conf=pts>=80?'عالية':pts>=55?'متوسطة':'منخفضة';
+  return {lo:lo,hi:hi,tier:tier,score:sc==null?0:sc,conf:conf,miss:miss};
+}
+function priceEst(){return priceModel()}
+function priceMissHtml(e,nl){
+  if(!e.miss.length)return '';
+  const t=e.miss.map(x=>x.f+' (ممكن يغيّر السعر حوالي '+x.imp.toLocaleString('en-US')+' جنيه)').join('، ');
+  return (nl||'')+'ناقص: '+t+'.'
 }
 function priceQuery(){
   const q=[(S.maker||''),(S.model||'')].join(' ').trim()||(S.cpu||'').trim();
@@ -1507,12 +1492,11 @@ function priceQuery(){
 }
 $('priceb').onclick=()=>{
   const e=priceEst(),o=$('priceout'),lk=$('pricelinks');
-  if(!e){o.style.display='block';o.className='ai note';o.textContent='محتاج المعالج الأول (خطوة المواصفات) عشان أقدر أقدّر السعر.';lk.style.display='none';return}
   const ram=parseFloat(S.ramGB);
   o.style.display='block';o.className='ai';
-  o.innerHTML='<b class="ltr">'+e.lo.toLocaleString('en-US')+' - '+e.hi.toLocaleString('en-US')+' EGP</b><br>'
+  o.innerHTML='<b class="ltr">'+e.lo.toLocaleString('en-US')+' - '+e.hi.toLocaleString('en-US')+' EGP</b> - مستوى الثقة: <b>'+e.conf+'</b><br>'
     +'أساسه: '+esc(e.tier)+(ram?' - رام '+esc(S.ramGB)+' جيجا':'')+(S.disk?' - '+esc(S.disk):'')
-    +' - الحالة '+e.score+'/100.<br><span class="note">ده تقدير آلي من المواصفات، مش سعر السوق الحقيقي. السعر الحقيقي بيتحدد من عروض فعليه زي OLX و أمازون.</span>';
+    +' - الحالة '+e.score+'/100.'+(e.miss.length?'<br>'+esc(priceMissHtml(e)):'')+'<br><span class="note">ده تقدير آلي من المواصفات، مش سعر السوق الحقيقي. السعر الحقيقي بيتحدد من عروض فعليه زي OLX و أمازون.</span>';
   const q=priceQuery();
   const u1='https://www.olx.com.eg/items/q-'+encodeURIComponent(q).replace(/%20/g,'-');
   const u2='https://www.amazon.eg/s?k='+encodeURIComponent(q);

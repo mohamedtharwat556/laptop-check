@@ -59,23 +59,39 @@ public static class NvmeSmart {
 }
 '@
 
-function Get-AtaSmartHours([int]$diskNumber) {
-  # Fallback 3: ATA SMART attribute 9 (power-on hours) from WMI. Works on SATA drives, usually not on NVMe.
+function Get-AtaSmart([int]$diskNumber, [string]$model) {
+  # SATA drives: SMART attributes from WMI (MSStorageDriver_FailurePredictData). Needs admin. Usually not available on NVMe.
   try {
     $fp = @(Get-CimInstance -Namespace root\wmi -ClassName MSStorageDriver_FailurePredictData -ErrorAction Stop)
-    $idx = 0
-    foreach ($f in $fp) {
-      $v = $f.VendorSpecific
-      if ($v -and $v.Length -ge 362) {
-        for ($i = 2; $i + 11 -lt 362; $i += 12) {
-          if ($v[$i] -eq 9) {
-            $h = [int64]$v[$i + 5] + 256 * [int64]$v[$i + 6] + 65536 * [int64]$v[$i + 7]
-            if ($h -gt 0) { return @{ hours = $h; idx = $idx } }
-          }
-        }
-      }
-      $idx++
+    if ($fp.Count -eq 0) { return $null }
+    $pick = $null
+    $toks = @(($model -split '[^A-Za-z0-9]+') | Where-Object { $_.Length -ge 3 } | ForEach-Object { $_.ToLower() })
+    if ($toks.Count -gt 0) {
+      $hit = @($fp | Where-Object { $nm = "$($_.InstanceName)".ToLower(); $ok = $true; foreach ($t in $toks) { if (-not $nm.Contains($t)) { $ok = $false; break } }; $ok })
+      if ($hit.Count -ge 1) { $pick = $hit[0] }
     }
+    if (-not $pick) {
+      if ($fp.Count -eq 1) { $pick = $fp[0] }
+      elseif ($diskNumber -ge 0 -and $diskNumber -lt $fp.Count) { $pick = $fp[$diskNumber] }
+      else { $pick = $fp[0] }
+    }
+    $v = $pick.VendorSpecific
+    if (-not $v -or $v.Length -lt 362) { return $null }
+    $at = @{}
+    for ($i = 2; $i + 11 -lt 362; $i += 12) {
+      $id = [int]$v[$i]
+      if ($id -eq 0) { continue }
+      $raw = [int64]0
+      for ($k = 5; $k -ge 0; $k--) { $raw = $raw * 256 + [int64]$v[$i + 5 + $k] }
+      $at[$id] = @{ value = [int]$v[$i + 3]; raw = $raw; b0 = [int]$v[$i + 5] }
+    }
+    $o = [ordered]@{ hours = $null; wear = $null; tempC = $null; writtenGB = $null }
+    if ($at.ContainsKey(9)) { $h = $at[9].raw -band [int64]4294967295; if ($h -gt 0 -and $h -lt 2000000) { $o.hours = [int64]$h } }
+    foreach ($tid in 194, 190) { if (-not $o.tempC -and $at.ContainsKey($tid)) { $t = $at[$tid].b0; if ($t -ge 1 -and $t -le 120) { $o.tempC = [int]$t } } }
+    # wear: normalized value counts down from 100 (new) on these attributes
+    foreach ($wid in 177, 233, 231, 202, 169) { if ($null -eq $o.wear -and $at.ContainsKey($wid)) { $val = $at[$wid].value; if ($val -ge 1 -and $val -le 100) { $o.wear = [int](100 - $val) } } }
+    foreach ($lid in 241, 246) { if (-not $o.writtenGB -and $at.ContainsKey($lid) -and $at[$lid].raw -gt 0) { $o.writtenGB = [int][math]::Round(($at[$lid].raw * 512) / 1GB) } }
+    return $o
   } catch {}
   return $null
 }
@@ -238,6 +254,14 @@ function Get-SmartctlData([int]$n) {
     $o = [ordered]@{ hours = $null; wear = $null; tempC = $null; writtenGB = $null }
     if ($j.power_on_time -and $j.power_on_time.hours) { $o.hours = [int64]$j.power_on_time.hours }
     if ($j.temperature -and $j.temperature.current) { $o.tempC = [int]$j.temperature.current }
+    $tb = $null; if ($j.ata_smart_attributes) { $tb = $j.ata_smart_attributes.table }
+    if ($tb) {
+      $am = @{}; foreach ($t in $tb) { $am[[int]$t.id] = $t }
+      if ($am.ContainsKey(9) -and -not $o.hours) { $o.hours = [int64]($am[9].raw.value -band [int64]4294967295) }
+      foreach ($tid in 194, 190) { if (-not $o.tempC -and $am.ContainsKey($tid)) { $o.tempC = [int]($am[$tid].raw.value -band 0xFF) } }
+      foreach ($wid in 177, 233, 231, 202, 169) { if ($null -eq $o.wear -and $am.ContainsKey($wid)) { $val = [int]$am[$wid].value; if ($val -ge 1 -and $val -le 100) { $o.wear = 100 - $val } } }
+      foreach ($lid in 241, 246) { if (-not $o.writtenGB -and $am.ContainsKey($lid) -and $am[$lid].raw.value -gt 0) { $o.writtenGB = [int][math]::Round(([double]$am[$lid].raw.value * 512) / 1GB) } }
+    }
     $nl = $j.nvme_smart_health_information_log
     if ($nl) {
       if ($null -ne $nl.percentage_used) { $o.wear = [int]$nl.percentage_used }
@@ -261,7 +285,7 @@ foreach ($dsk in $disks) {
   $nvF   = { Get-Cached 'nvme' { if ($num -ge 0) { Get-NvmeSmart $num } } }
   $rcF   = { Get-Cached 'rc'   { $dsk | Get-StorageReliabilityCounter } }
   $rc2F  = { Get-Cached 'rc2'  { if ($num -ge 0) { Get-PhysicalDisk | Where-Object { [string]$_.DeviceId -eq [string]$num } | Get-StorageReliabilityCounter } } }
-  $ataF  = { Get-Cached 'ata'  { if ($num -ge 0) { Get-AtaSmartHours $num } } }
+  $ataF  = { Get-Cached 'ata'  { Get-AtaSmart $num $dName } }
   $sctlF = { Get-Cached 'sctl' { if ($num -ge 0) { Get-SmartctlData $num } } }
 
   $chains = [ordered]@{
@@ -273,17 +297,20 @@ foreach ($dsk in $disks) {
       @('smartctl', { $x = & $sctlF; if ($x) { $x.hours } }))
     wear = @(
       @('nvme',     { $x = & $nvF; if ($x -and ($x.hours -gt 0 -or $x.wear -gt 0)) { $x.wear } }),
-      @('windows',  { $x = & $rcF; if ($x -and $null -ne $x.Wear) { $x.Wear } }),
-      @('windows2', { $x = & $rc2F; if ($x -and $null -ne $x.Wear) { $x.Wear } }),
+      @('wmi-ata',  { $x = & $ataF; if ($x) { $x.wear } }),
+      @('windows',  { $x = & $rcF; if ($x -and $x.Wear -gt 0) { $x.Wear } }),
+      @('windows2', { $x = & $rc2F; if ($x -and $x.Wear -gt 0) { $x.Wear } }),
       @('smartctl', { $x = & $sctlF; if ($x) { $x.wear } }),
       @('nvme-raw', { $x = & $nvF; if ($x) { $x.wear } }))
     temp = @(
       @('nvme',     { $x = & $nvF; if ($x -and $x.tempC -gt 0) { $x.tempC } }),
+      @('wmi-ata',  { $x = & $ataF; if ($x) { $x.tempC } }),
       @('windows',  { $x = & $rcF; if ($x -and $x.Temperature -gt 0) { $x.Temperature } }),
       @('windows2', { $x = & $rc2F; if ($x -and $x.Temperature -gt 0) { $x.Temperature } }),
       @('smartctl', { $x = & $sctlF; if ($x) { $x.tempC } }))
     written = @(
       @('nvme',     { $x = & $nvF; if ($x -and $x.writtenGB -gt 0) { $x.writtenGB } }),
+      @('wmi-ata',  { $x = & $ataF; if ($x) { $x.writtenGB } }),
       @('smartctl', { $x = & $sctlF; if ($x) { $x.writtenGB } }))
   }
   $vals = @{}
@@ -357,6 +384,7 @@ $json | Out-File -FilePath $path -Encoding utf8
 Write-Host ''
 Write-Host "Model : $($r.maker) $($r.model)"
 Write-Host "Serial: $($r.serial)"
+Write-Host "OS    : $($r.os) (build $($r.osBuild))"
 Write-Host "CPU   : $($r.cpu)"
 Write-Host "RAM   : $($r.ramGB) GB"
 Write-Host "GPU   : $($r.gpus -join ' | ')"
