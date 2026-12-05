@@ -1621,8 +1621,9 @@ if($('stocktxt'))$('stocktxt').onclick=async function(){
   const m=$('recstats');
   if(!st.length){if(m)m.textContent=(m.textContent||'')+'\nمفيش أجهزة معروضة للبيع.';return}
   const txt='أجهزة متاحة:\n'+st.map((r,i)=>(i+1)+'. '+(r.model||'جهاز')+(r.score!=null?' - تقييم الفحص '+r.score+'/100':'')+(r.sell>0?' - '+Number(r.sell).toLocaleString('en-US')+' جنيه':'')).join('\n')+'\nكل الأجهزة متفحصة وعليها تقرير.';
-  try{await navigator.clipboard.writeText(txt)}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
-  window.__lastStock=txt;this.textContent='اتنسخت ✔';const b=this;setTimeout(()=>{b.textContent='انسخ قايمة المعروض للبيع'},2500);
+  window.__lastStock=txt;const b=this;
+  try{await Promise.race([navigator.clipboard.writeText(txt),new Promise((_,rj)=>setTimeout(rj,1500))])}catch(e){try{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e2){}}
+  b.textContent='اتنسخت ✔';setTimeout(()=>{b.textContent='انسخ قايمة المعروض للبيع'},2500);
 };
 if($('blankbtn'))$('blankbtn').onclick=()=>{document.body.classList.add('blankck');setTimeout(()=>window.print(),250)};
 if($('fitbtn'))$('fitbtn').onclick=()=>{
