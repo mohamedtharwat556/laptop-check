@@ -791,16 +791,20 @@ if($('spdb'))$('spdb').onclick=async function(){
       if(!bytes)throw new Error('no data');
     }
     msg.textContent='بيقيس الرفع...';
-    let up=0;
+    let up=null;
     {
-      const upB=750000;const blob=new Blob([new Uint8Array(upB)]);
+      const upB=250000;const blob=new Blob([new Uint8Array(upB)]);
       const t0=performance.now();
-      await fetch(base+'__up',{method:'POST',body:blob,headers:{'content-type':'application/octet-stream'}});
-      const sec=Math.max(0.4,(performance.now()-t0)/1000);
-      up=(upB*8/1e6)/sec;
+      const ac=new AbortController();const tm=setTimeout(function(){try{ac.abort()}catch(e){}},12000);
+      try{
+        await fetch(base+'__up',{method:'POST',body:blob,signal:ac.signal});
+        const sec=Math.max(0.4,(performance.now()-t0)/1000);
+        up=(upB*8/1e6)/sec;
+      }catch(e){up=null}
+      clearTimeout(tm);
     }
-    NX.spd={down:Math.round(down*10)/10,up:Math.round(up*10)/10,ping:ping};
-    out.textContent='تحميل: '+NX.spd.down+' ميجابت/ث\nرفع: '+NX.spd.up+' ميجابت/ث\nبنق: '+NX.spd.ping+' ms';
+    NX.spd={down:Math.round(down*10)/10,up:(up==null?null:Math.round(up*10)/10),ping:ping};
+    out.textContent='تحميل: '+NX.spd.down+' ميجابت/ث\n'+(NX.spd.up==null?'رفع: مقاسش (النت بطيء أو الرفع مقفول)':'رفع: '+NX.spd.up+' ميجابت/ث')+'\nبنق: '+NX.spd.ping+' ms';
     msg.textContent='اتقاس.';
     try{drawRep()}catch(e){}
   }catch(e){
@@ -1018,7 +1022,7 @@ function reportLines(){
   {const h=Object.keys(NX.hand).filter(k=>NX.hand[k]).length;if(h)L.push(['جاهزية التسليم',h+' / '+HANDS.length])}
   if(S.batteryCycles)L.push(['دورات شحن البطارية',String(S.batteryCycles)]);
   {const bf=parseFloat(S.batteryFull),bd=parseFloat(S.batteryDesign);if(bf&&bd)L.push(['البطارية: الفعلي مقابل المصنع',bf.toLocaleString('en-US')+' من '+bd.toLocaleString('en-US')+' mWh ('+Math.round(100*bf/bd)+'%)'])}
-  if(NX.spd)L.push(['سرعة النت (واي فاي)',NX.spd.down+' ميجابت تحميل · '+NX.spd.up+' ميجابت رفع · بنق '+NX.spd.ping+' ms']);
+  if(NX.spd)L.push(['سرعة النت (واي فاي)',NX.spd.down+' ميجابت تحميل'+(NX.spd.up?' · '+NX.spd.up+' ميجابت رفع':'')+' · بنق '+NX.spd.ping+' ms']);
   {const a=analyze();L.push(['الدرجة',gradeOf(a)])}
   {const a=analyze();L.push(['التقييم',a.score+' / 100 - '+a.verdict])}
   if($('notes').value.trim())L.push(['ملاحظات',$('notes').value.trim()]);
