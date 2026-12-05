@@ -272,6 +272,11 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <div class="row noprint"><button class="sec" id="custtxt">انسخ قايمة العملاء</button><button class="sec" id="custcsv">قايمة العملاء Excel/CSV</button></div>
 <table id="custT" style="margin-top:8px"></table>
 <div class="note" id="custTot"></div></div>
+<div class="card noprint" id="duecard"><h3>الفلوس اللي عند العملاء</h3>
+<p class="note">لو بعت جهاز بتقسيط، اكتب المبلغ اللي اتدفع في خانة "المدفوع" جنب الجهاز في السجل. الباقي بيظهر هنا مع رقم العميل عشان تتابعه. الأجهزة اللي مش مكتوب فيها مدفوع بتتحسب خالصة.</p>
+<div class="row noprint"><button class="sec" id="duetxt">انسخ قايمة المتبقي</button></div>
+<table id="dueT" style="margin-top:8px"></table>
+<div class="note" id="dueTot"></div></div>
 <div class="nav"><span></span><button class="acc" data-go="2">التالي: المواصفات</button></div>
 </section>
 
@@ -1119,11 +1124,13 @@ function drawRecs(){
     const wd=numOf(r.warr);const wexp=wd>0?((r.at||0)+wd*864e5):0;
     const wtxt=wexp?(wexp>=Date.now()?'<br><span class="note">ضمان لحد '+new Date(wexp).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+'</span>':'<br><span class="note" style="color:#b33">الضمان خلص '+new Date(wexp).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+'</span>'):'';
     const warin=(st==='اتباع')?'<br><input class="warin" data-id="'+esc(r.id)+'" type="number" inputmode="numeric" value="'+(wd>0?wd:'')+'" placeholder="ضمان (أيام)" style="font-family:inherit;font-size:12px;padding:3px 6px;margin-top:3px;width:110px;border:1px solid var(--line);border-radius:5px">':'';
-    const byin=(st==='اتباع')?'<br><input class="byin" data-id="'+esc(r.id)+'" value="'+esc(r.buyer||'')+'" placeholder="اسم/تليفون المشتري" style="font-family:inherit;font-size:12px;padding:3px 6px;margin-top:3px;width:150px;border:1px solid var(--line);border-radius:5px">':'';
+    const paidin=(st==='اتباع')?' <input class="paidin" data-id="'+esc(r.id)+'" value="'+(r.paid==null?'':esc(r.paid))+'" inputmode="numeric" placeholder="المدفوع" style="font-family:inherit;font-size:12px;padding:3px 6px;margin-top:3px;width:90px;border:1px solid var(--line);border-radius:5px">':'';
+    const byin=(st==='اتباع')?'<br><input class="byin" data-id="'+esc(r.id)+'" value="'+esc(r.buyer||'')+'" placeholder="اسم/تليفون المشتري" style="font-family:inherit;font-size:12px;padding:3px 6px;margin-top:3px;width:150px;border:1px solid var(--line);border-radius:5px">'+paidin:'';
     return `<tr><td>${d}</td><td>${esc(r.model||'بدون موديل')}${r.sn?'<br><span class="note">سيريال: '+esc(r.sn)+'</span>':''}${r.inote?'<br><span class="note">ملاحظة: '+esc(r.inote)+'</span>':''}${badl}${wtxt}${selin}${byin}${warin}</td><td>${sc}</td><td><select class="stsel" data-id="${esc(r.id)}" style="font-family:inherit;font-size:12px;padding:2px 4px">${opts}</select></td><td>${pv}</td><td><a href="?r=${encodeURIComponent(r.id)}">فتح</a> <a href="#" data-del="${esc(r.id)}" style="color:#b33">حذف</a></td></tr>`;
   }).join('');
   $('rec').querySelectorAll('.stsel').forEach(sel=>{sel.onchange=()=>setRecStatus(sel.getAttribute('data-id'),sel.value)});
   $('rec').querySelectorAll('.byin').forEach(function(inp){inp.onchange=function(){setRecBuyer(inp.getAttribute('data-id'),inp.value)}});
+  $('rec').querySelectorAll('.paidin').forEach(function(inp){inp.onchange=function(){setRecPaid(inp.getAttribute('data-id'),inp.value)}});
   $('rec').querySelectorAll('.spin').forEach(function(inp){inp.onchange=function(){setRecSell(inp.getAttribute('data-id'),inp.value)}});
   $('rec').querySelectorAll('.warin').forEach(function(inp){inp.onchange=function(){setRecWarr(inp.getAttribute('data-id'),inp.value)}});
   $('rec').querySelectorAll('[data-del]').forEach(function(a){a.onclick=function(ev){ev.preventDefault();const id=a.getAttribute('data-del');if(confirm('تحذف الجهاز ده من السجل؟ التقرير نفسه مش هيتأثر.')){try{const rr=recs().filter(function(x){return x.id===id})[0];if(rr)localStorage.setItem(UK,JSON.stringify({rec:rr,at:Date.now()}));localStorage.setItem(RK,JSON.stringify(recs().filter(function(x){return x.id!==id})))}catch(e2){}drawRecs()}}});
@@ -1134,6 +1141,7 @@ function drawUndo(){const b=$('undodel');if(!b)return;const o=getUndo();if(o){b.
 if($('undodel'))$('undodel').onclick=function(){const o=getUndo();if(!o){drawRecs();return}try{const a=recs();if(!a.some(x=>x.id===o.rec.id))a.unshift(o.rec);localStorage.setItem(RK,JSON.stringify(a.slice(0,50)));localStorage.removeItem(UK)}catch(e){}drawRecs()};
 function setRecWarr(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){a[i].warr=Math.max(0,Math.round(numOf(val)));localStorage.setItem(RK,JSON.stringify(a));drawRecs()}}catch(e){}}
 function setRecSell(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){a[i].sell=Math.max(0,numOf(val));localStorage.setItem(RK,JSON.stringify(a));drawRecs()}}catch(e){}}
+function setRecPaid(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){const v=String(val||'').replace(/[^\d.]/g,'');if(v===''){delete a[i].paid}else{a[i].paid=Math.max(0,+v||0)}localStorage.setItem(RK,JSON.stringify(a))}}catch(e){}}
 function setRecBuyer(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){a[i].buyer=String(val||'').trim().slice(0,40);localStorage.setItem(RK,JSON.stringify(a))}}catch(e){}}
 function setRecStatus(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){a[i].status=val;localStorage.setItem(RK,JSON.stringify(a))}}catch(e){}}
 function expKey(){const d=new Date();return 'laptop-check-exp-'+d.getFullYear()+'-'+(d.getMonth()+1)}
@@ -1182,6 +1190,21 @@ if($('custcsv'))$('custcsv').onclick=function(){const a=custList();
   if($('custTot'))$('custTot').textContent='تم تنزيل قايمة العملاء: '+a.length+' عميل.'};
 drawCust();
 const __rc=$('rec');if(__rc){__rc.addEventListener('input',function(){drawCust()});__rc.addEventListener('change',function(){drawCust()});__rc.addEventListener('click',function(){setTimeout(drawCust,300)})}
+function paidOf(r){return (r.paid==null||r.paid==='')?numOf(r.sell):numOf(r.paid)}
+function dueList(){return recs().filter(function(r){return r.status==='اتباع'&&numOf(r.sell)>0&&r.paid!=null&&r.paid!==''&&paidOf(r)<numOf(r.sell)}).map(function(r){const raw=(r.buyer||'').trim();return {id:r.id,name:custName(raw)||'عميل',phone:custPhone(raw),sell:numOf(r.sell),paid:paidOf(r),due:numOf(r.sell)-paidOf(r),at:r.at||0,model:r.model||''}}).sort(function(a,b){return b.due-a.due})}
+function drawDue(){const t=$('dueT');if(!t)return;const a=dueList();
+  if(!a.length){t.innerHTML='<tr><td class="note">مفيش فلوس متبقية على حد. لو بعت بتقسيط اكتب المدفوع جنب الجهاز في السجل.</td></tr>';if($('dueTot'))$('dueTot').textContent='';return}
+  t.innerHTML='<tr><th>العميل</th><th>التليفون</th><th>إجمالي البيع</th><th>المدفوع</th><th>الباقي</th><th></th></tr>'+a.map(function(c){const wa=custWa(c.phone);return '<tr><td>'+esc(c.name)+(c.model?'<br><span class="note">'+esc(c.model)+'</span>':'')+'</td><td dir="ltr" style="text-align:right">'+esc(c.phone||'—')+'</td><td>'+c.sell.toLocaleString('en-US')+'</td><td>'+c.paid.toLocaleString('en-US')+'</td><td style="color:#b33;font-weight:600">'+c.due.toLocaleString('en-US')+'</td><td style="white-space:nowrap">'+(c.phone?'<a href="tel:'+esc(c.phone)+'" style="color:#0a6">اتصال</a> ':'')+(wa?'<a href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="color:#0a6">واتساب</a>':'')+'</td></tr>'}).join('');
+  if($('dueTot'))$('dueTot').textContent='إجمالي المتبقي عند العملاء: '+a.reduce((s2,c)=>s2+c.due,0).toLocaleString('en-US')+' جنيه ('+a.length+' عميل)';
+}
+if($('duetxt'))$('duetxt').onclick=async function(){const a=dueList();const b=this;
+  if(!a.length){if($('dueTot'))$('dueTot').textContent='مفيش فلوس متبقية على حد.';return}
+  const txt='المتبقي عند العملاء:\n'+a.map(function(c,i){return (i+1)+'. '+c.name+(c.phone?' - '+c.phone:'')+(c.model?' ('+c.model+')':'')+' - الباقي: '+c.due.toLocaleString('en-US')+' جنيه من '+c.sell.toLocaleString('en-US')}).join('\n')+'\nإجمالي المتبقي: '+a.reduce((s2,c)=>s2+c.due,0).toLocaleString('en-US')+' جنيه';
+  window.__lastDue=txt;
+  try{await Promise.race([navigator.clipboard.writeText(txt),new Promise((_,rj)=>setTimeout(rj,1500))])}catch(e){try{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e2){}}
+  b.textContent='اتنسخت ✔';setTimeout(function(){b.textContent='انسخ قايمة المتبقي'},2500)};
+drawDue();
+if(__rc){__rc.addEventListener('input',function(){drawDue()});__rc.addEventListener('change',function(){drawDue()});__rc.addEventListener('click',function(){setTimeout(drawDue,300)})}
 if($('recq'))$('recq').addEventListener('input',drawRecs);
 if($('recsort'))$('recsort').addEventListener('change',drawRecs);
 if($('recfilt'))$('recfilt').addEventListener('change',drawRecs);
