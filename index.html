@@ -163,20 +163,19 @@ video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6
  #tips td:first-child,#wlinks td:first-child{width:auto;margin-bottom:2px}
  .score .num{font-size:34px;min-width:74px}
 }
-#ptag{display:none}
-body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.quickmode #steps [data-go="6"],body.quickmode #steps [data-go="7"],body.quickmode #steps [data-go="8"]{display:none!important}
+body.quickmode #steps [data-go="4"],body.quickmode #steps [data-go="6"],body.quickmode #steps [data-go="7"],body.quickmode #steps [data-go="8"]{display:none!important}
 @media print{
  @page{margin:14mm}
- .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#profitcard,#instcard,#tradecard,#tagcard,#buycard,#handcard,#rcptcard,#ramcard,#touchcard,#qcard,#notechips,#disccard,#adcard,#aiprice,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
+ .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#handcard,#rcptcard,#ramcard,#touchcard,#qcard,#notechips,#disccard,#aiprice,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
  .shell{display:block;padding:0;max-width:none}
  main{padding:0}
  .panel{display:none!important}
  .panel.on{animation:none!important}
  #p5{display:block!important}
- body.rcpt #p5,body.sticker #p5,body.ptagp #p5,body.blankck #p5,body.monthp #p5,body.stockp #p5{display:none!important}
+ body.rcpt #p5,body.sticker #p5,body.blankck #p5{display:none!important}
  body{background:#fff}
  .card,.test,.score,.ab,.xi{border-color:#bbb;box-shadow:none}
- body.quickmode [data-go="2"],body.quickmode [data-go="4"],body.quickmode [data-go="6"],body.quickmode [data-go="7"],body.quickmode [data-go="8"]{display:none!important}
+ body.quickmode [data-go="4"],body.quickmode [data-go="6"],body.quickmode [data-go="7"],body.quickmode [data-go="8"]{display:none!important}
  body.rcpt .panel,body.rcpt .top,body.rcpt .rail,body.rcpt .printhdr{display:none!important}
  body.rcpt #receipt{display:block!important;width:120mm;padding:6mm;border:1px solid #999;border-radius:3mm;box-sizing:border-box}
  body.rcpt .shell{display:block!important;padding:0}
@@ -184,20 +183,9 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
  body.sticker .panel,body.sticker .top,body.sticker .rail,body.sticker .printhdr{display:none!important}
  body.sticker #sticker{display:block!important;width:70mm;border:1px dashed #999;border-radius:3mm;padding:4mm;box-sizing:border-box}
  body.sticker .shell{display:block!important;padding:0}
- body.ptagp .panel,body.ptagp .top,body.ptagp .rail,body.ptagp .printhdr{display:none!important}
- body.ptagp #ptag{display:block!important;width:100mm;border:2px solid #333;border-radius:3mm;padding:5mm;box-sizing:border-box}
- body.ptagp .shell{display:block!important;padding:0}
- #sticker{display:none}
+    #sticker{display:none}
  #blankck{display:none}
- #monthrep{display:none}
- #stockrep{display:none}
- body.monthp .panel,body.monthp .top,body.monthp .rail,body.monthp .printhdr{display:none!important}
- body.monthp #monthrep{display:block!important;width:170mm}
- body.monthp .shell{display:block!important;padding:0}
- body.stockp .panel,body.stockp .top,body.stockp .rail,body.stockp .printhdr{display:none!important}
- body.stockp #stockrep{display:block!important;width:170mm}
- body.stockp .shell{display:block!important;padding:0}
- body.blankck .panel,body.blankck .top,body.blankck .rail,body.blankck .printhdr{display:none!important}
+       body.blankck .panel,body.blankck .top,body.blankck .rail,body.blankck .printhdr{display:none!important}
  body.blankck #blankck{display:block!important;width:180mm}
  body.blankck .shell{display:block!important;padding:0}
  .printhdr{display:flex!important;position:fixed;top:0;left:0;right:0;justify-content:space-between;font-size:11px;color:#444;border-bottom:1px solid #999;padding-bottom:5px;margin:0;background:#fff}
@@ -237,46 +225,28 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <div class="row noprint"><a class="btn sec" href="run-check.bat" download>تحميل run-check.bat</a><a class="btn sec" href="laptop-check.ps1" download>تحميل laptop-check.ps1</a></div>
 <p class="note" style="margin-bottom:0">محتاج نت في التحليل بالذكاء الاصطناعي بس. باقي الصفحة كلها بتشتغل من غير نت.<br>بياناتك ونتايجك بتتحفظ تلقائيًا على جهازك، فلو قفلت الصفحة وفتحتها تاني تكمّل من مكانك (الصور مش بتتحفظ).</p></div>
 <div class="card">
-<div class="fld"><label>اسم العميل / رقم الفحص</label><input type="text" id="who" placeholder="اختياري"></div>
+<div class="fld"><label>اسم صاحب الجهاز / رقم الفحص</label><input type="text" id="who" placeholder="اختياري"></div>
 <div class="fld"><label>الموديل (مكتوب)</label><input type="text" id="mdl" class="ltr" placeholder="HP EliteBook 840 G5"></div>
 <div class="fld"><label>السعر المطلوب</label><input type="text" id="price" placeholder="اختياري"></div>
 </div>
 <div class="card"><h3>اللي المتصفح يعرفه لوحده</h3><table id="auto"></table>
 <p class="note">المتصفح مش بيعرف موديل المعالج بالظبط ولا الهارد ولا السيريال، والرام بيظهر حتى 8 جيجا بس. التفاصيل في الخطوة التالية.</p></div>
 <div class="card" id="quickcard"><h3>وضع الفحص السريع</h3>
-<p class="note">للعميل المستعجل: يخفي المواصفات والفحص الخارجي والنصائح والفلاشة والبرامج، ويسيب البيانات والاختبارات والتقرير.</p>
+<p class="note">لو مستعجل: يخفي الفحص الخارجي والنصائح والفلاشة والبرامج، ويسيب البيانات والمواصفات والاختبارات والتقرير.</p>
 <div class="row noprint"><label class="ck" style="padding:0"><input type="checkbox" id="quick"><span>شغّل الفحص السريع</span></label></div></div>
-<div class="card" id="recwrap" style="display:none"><h3>سجل الأجهزة اللي اتفحصت</h3>
+<div class="card" id="recwrap" style="display:none"><h3>تقاريرك المحفوظة على الجهاز ده</h3>
 <div class="fld" style="grid-template-columns:1fr;margin:0 0 8px"><input type="text" id="recq" placeholder="دوّر بالموديل أو آخر أرقام السيريال"></div>
 <div class="note" id="recstats" style="margin-bottom:6px"></div>
-<select id="recfilt" class="noprint" style="font-family:inherit;margin-bottom:6px;margin-inline-end:6px"><option value="">كل الحالات</option><option value="__bad">فيها عيوب</option><option>اتفحص</option><option>اتصلح</option><option>اتباع</option><option>مرتجع</option></select>
+<select id="recfilt" class="noprint" style="font-family:inherit;margin-bottom:6px;margin-inline-end:6px"><option value="">كل التقارير</option><option value="__bad">فيها عيوب</option></select>
 <select id="recper" class="noprint" style="font-family:inherit;margin-bottom:6px;margin-inline-end:6px"><option value="">كل الفترة</option><option value="7">آخر 7 أيام</option><option value="m">الشهر ده</option></select>
-<select id="recsort" class="noprint" style="font-family:inherit;margin-bottom:6px"><option value="new">الأحدث أولاً</option><option value="old">الأقدم أولاً</option><option value="held">الأطول قاعداً</option><option value="prof">الأعلى ربحاً</option><option value="hi">الأعلى تقييماً</option><option value="lo">الأقل تقييماً</option></select>
-<div class="row noprint" style="margin-bottom:6px"><label class="ck" style="padding:0"><span>مصاريف الشهر (إيجار/مواصلات):</span><input type="number" id="expM" inputmode="numeric" style="width:120px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label></div><table id="rec"></table>
+<select id="recsort" class="noprint" style="font-family:inherit;margin-bottom:6px"><option value="new">الأحدث أولاً</option><option value="old">الأقدم أولاً</option><option value="hi">الأعلى درجة</option><option value="lo">الأقل درجة</option></select>
+<table id="rec"></table>
 <p class="note" style="margin-bottom:0">السجل محفوظ على الجهاز ده بس (مش على السيرفر)، عشان ترجع لأي تقرير حفظته من غير ما تدور على اللينك.</p>
-<div class="row noprint" style="margin-top:8px"><button class="sec" id="monthbtn">اطبع ملخص الشهر</button><button class="sec" id="recexp">تصدير السجل Excel/CSV</button><button class="sec" id="monthcsv">ملخص الشهر Excel/CSV</button><button class="sec" id="monthtxt">انسخ ملخص الشهر</button><button class="sec" id="stocktxt">انسخ قايمة المعروض للبيع</button><button class="sec" id="repairstxt">انسخ قايمة الصيانة</button><button class="sec" id="stockprint">اطبع قايمة المخزون</button><button class="sec" id="recclear" style="font-size:12px;padding:3px 10px">مسح السجل</button></div><div class="row noprint" style="margin-top:6px"><button class="sec" id="undodel" style="display:none">تراجع عن الحذف</button><span class="note" id="undomsg"></span></div></div>
+<div class="row noprint" style="margin-top:8px"><button class="sec" id="recexp">تصدير السجل Excel/CSV</button><button class="sec" id="repairstxt">انسخ قايمة اللي فيها عيوب</button><button class="sec" id="recclear" style="font-size:12px;padding:3px 10px">مسح السجل</button></div><div class="row noprint" style="margin-top:6px"><button class="sec" id="undodel" style="display:none">تراجع عن الحذف</button><span class="note" id="undomsg"></span></div></div>
 <div class="card" id="backupcard"><h3>نسخة احتياطية من سجلك</h3>
 <p class="note">السجل ومسودة الفحص محفوظين في المتصفح ده بس. لو غيّرت المتصفح أو الجهاز أو اتمسحت بيانات المتصفح، نزّل نسخة من هنا واسترجعها بعدين.</p>
 <div class="row noprint"><button class="sec" id="recbak">نزّل نسخة احتياطية</button><button class="sec" id="recres">استرجع من نسخة</button><input type="file" id="recfile" accept=".json,application/json" style="display:none"></div>
 <div class="note" id="recmsg" style="margin-top:6px"></div></div>
-<div class="card noprint" id="expcard"><h3>مصاريف متفرقة</h3>
-<p class="note">سجّل أي مصروف على الشغل (قطع غيار، مواصلات، شحن). بيتحسب في صافي الشهر مع مصاريف الشهر اللي فوق.</p>
-<div class="row noprint"><label class="ck" style="padding:0"><input type="text" id="expD" placeholder="الوصف" style="font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:150px"></label>
-<label class="ck" style="padding:0;margin-inline-start:8px"><input type="number" id="expA" inputmode="numeric" placeholder="المبلغ" style="width:100px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
-<select id="expC" style="font-family:inherit;margin-inline-start:8px"><option>قطع غيار</option><option>مواصلات</option><option>شحن</option><option>أخرى</option></select>
-<button class="sec" id="expAdd" style="margin-inline-start:8px">أضف مصروف</button></div>
-<table id="expT" style="margin-top:8px"></table>
-<div class="note" id="expTot"></div></div>
-<div class="card noprint" id="custcard"><h3>دفتر العملاء</h3>
-<p class="note">كل اللي اشتروا منك، وأرقامهم، وإجمالي كل عميل. بيتجمع أوتوماتيك من الأجهزة اللي حالتها "اتباع" والاسم أو التليفون مكتوب في خانة المشتري.</p>
-<div class="row noprint"><button class="sec" id="custtxt">انسخ قايمة العملاء</button><button class="sec" id="custcsv">قايمة العملاء Excel/CSV</button></div>
-<table id="custT" style="margin-top:8px"></table>
-<div class="note" id="custTot"></div></div>
-<div class="card noprint" id="duecard"><h3>الفلوس اللي عند العملاء</h3>
-<p class="note">لو بعت جهاز بتقسيط، اكتب المبلغ اللي اتدفع في خانة "المدفوع" جنب الجهاز في السجل. الباقي بيظهر هنا مع رقم العميل عشان تتابعه. الأجهزة اللي مش مكتوب فيها مدفوع بتتحسب خالصة.</p>
-<div class="row noprint"><button class="sec" id="duetxt">انسخ قايمة المتبقي</button><button class="sec" id="duecsv">قايمة المتبقي Excel/CSV</button></div>
-<table id="dueT" style="margin-top:8px"></table>
-<div class="note" id="dueTot"></div></div>
 <div class="nav"><span></span><button class="acc" data-go="2">التالي: المواصفات</button></div>
 </section>
 
@@ -391,14 +361,14 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <div class="card" id="aicard"><h3>تحليل ذكي</h3>
 <div id="aiout" class="ai note">اضغط الزر، والتحليل بيتكتب بناء على المواصفات والنتايج (من غير الصور) ويتحفظ التقرير في لينك تشاركه. أي حد معاه اللينك يقدر يفتحه.</div>
 <div id="aiprice" class="ai note" style="display:none;margin-top:8px"></div>
-<label class="note" style="display:block;margin-top:8px"><input type="checkbox" id="incname"> ضمّن اسم العميل في التقرير المحفوظ (الافتراضي: لا). السعر مش بيتحفظ، والسيريال آخر 4 أرقام بس. لا تكتب بيانات شخصية في الملاحظات.</label>
+<label class="note" style="display:block;margin-top:8px"><input type="checkbox" id="incname"> ضمّن اسم صاحب الجهاز في التقرير المحفوظ (الافتراضي: لا). السعر مش بيتحفظ، والسيريال آخر 4 أرقام بس. لا تكتب بيانات شخصية في الملاحظات.</label>
 <div class="row noprint"><button class="acc" id="aib">حلل واحفظ التقرير</button><span id="lnk" class="ltr"></span></div></div>
 <div id="dupnote" class="note" style="display:none;margin:0 0 10px"></div>
 <div class="card"><h3>تفاصيل التقرير</h3><table id="rep"></table>
 <div class="fld" style="grid-template-columns:1fr;margin-top:10px"><textarea id="notes" style="direction:rtl;text-align:right;font-family:inherit;font-size:14px;min-height:70px" placeholder="ملاحظات"></textarea></div>
 <div class="fld noprint" style="grid-template-columns:1fr;margin-top:8px"><textarea id="inotes" style="direction:rtl;text-align:right;font-family:inherit;font-size:13px;min-height:56px" placeholder="ملاحظات ليك انت بس (مش بتظهر في التقرير ولا في الطباعة)"></textarea></div><div class="noprint" id="notechips" style="margin-top:6px"></div>
 <div class="row noprint" id="voicebox"><button class="sec" id="voicemic">🎤 سجّل ملاحظة صوتية</button><span class="note" id="voicest"></span></div>
-<div id="voiceout" class="noprint" style="display:none;margin-top:8px"><audio id="voiceaud" controls style="width:100%;max-width:420px"></audio><div class="row"><a class="sec" id="voicedl" download="ملاحظة-صوتية.webm">نزّل التسجيل</a></div><p class="note" style="margin:6px 0 0">التسجيل ده ليك وانت بتفحص — مش بيتحفظ في التقرير ولا اللينك المشترك. نزّله لو عايز تبعته للعميل.</p></div>
+<div id="voiceout" class="noprint" style="display:none;margin-top:8px"><audio id="voiceaud" controls style="width:100%;max-width:420px"></audio><div class="row"><a class="sec" id="voicedl" download="ملاحظة-صوتية.webm">نزّل التسجيل</a></div><p class="note" style="margin:6px 0 0">التسجيل ده ليك وانت بتفحص — مش بيتحفظ في التقرير ولا اللينك المشترك. نزّله لو عايز تبعته للمشتري.</p></div>
 <div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" id="pr">طباعة / PDF</button><button class="sec" id="png">التقرير كصورة</button><button class="sec" id="rf">التقرير كملف</button><button class="sec" id="lastrep">آخر تقرير محفوظ</button><label class="ck" style="padding:0;margin-inline-start:6px"><input type="checkbox" id="en"><span>التقرير بالإنجليزي</span></label></div>
 <div class="note" id="cpn"></div></div>
 <div class="card" id="pricecard"><h3>السعر السوقي التقريبي</h3>
@@ -407,46 +377,15 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <div id="priceout" class="ai note" style="display:none"></div>
 <div id="pricelinks" class="row noprint" style="display:none"></div>
 </div>
-<div class="card" id="profitcard"><h3>حاسبة السعر والربح</h3>
-<p class="note">حساب سريع ليك انت وقت التفاوض — مش بيظهر في التقرير ولا في اللينك المشترك.</p>
-<div class="row noprint"><label class="ck" style="padding:0"><span>سعر الشراء:</span><input type="number" id="buyP" inputmode="numeric" style="width:110px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
-<label class="ck" style="padding:0;margin-inline-start:10px"><span>سعر البيع:</span><input type="number" id="sellP" inputmode="numeric" style="width:110px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
-<label class="ck" style="padding:0;margin-inline-start:10px"><span>مصاريف إضافية (شاحن/شنطة/تركيب):</span><input type="number" id="extraP" inputmode="numeric" style="width:110px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
-<label class="ck" style="padding:0;margin-inline-start:10px"><span>الهامش اللي عايزه %:</span><input type="number" id="margP" inputmode="numeric" style="width:80px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label><button class="sec" id="calcbtn">احسب</button></div>
-<div class="note" id="calcmsg" style="margin-top:6px"></div></div>
-<div class="card" id="instcard"><h3>حاسبة التقسيط</h3>
-<p class="note">لو بتبيع بالتقسيط: اكتب السعر الكاش ونسبة الزيادة والمقدم وعدد الشهور، وهيطلع القسط الشهري وإجمالي اللي هتاخده.</p>
-<div class="row noprint"><label class="ck" style="padding:0"><span>السعر الكاش:</span><input type="number" id="instP" inputmode="numeric" style="width:110px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
-<label class="ck" style="padding:0;margin-inline-start:10px"><span>نسبة الزيادة %:</span><input type="number" id="instR" value="15" inputmode="numeric" style="width:80px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
-<label class="ck" style="padding:0;margin-inline-start:10px"><span>المقدم:</span><input type="number" id="instD" inputmode="numeric" style="width:100px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
-<label class="ck" style="padding:0;margin-inline-start:10px"><span>عدد الشهور:</span><input type="number" id="instN" value="12" inputmode="numeric" style="width:80px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
-<button class="sec" id="instb" type="button">احسب القسط</button></div>
-<div class="note" id="instout" style="margin-top:6px;white-space:pre-wrap"></div></div>
-<div class="card" id="tradecard"><h3>حاسبة الاستبدال</h3>
-<p class="note">لو العميل عايز يستبدل جهازه بجهاز عندك: اكتب تقدير جهازه وسعر الجهاز الجديد، وهيطلع الفرق اللي هيدفعه.</p>
-<div class="row noprint"><label class="ck" style="padding:0"><span>تقدير جهاز العميل:</span><input type="number" id="trV" inputmode="numeric" style="width:120px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
-<label class="ck" style="padding:0;margin-inline-start:10px"><span>سعر الجهاز الجديد:</span><input type="number" id="trP" inputmode="numeric" style="width:120px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
-<button class="sec" id="trb" type="button">احسب الفرق</button></div>
-<div class="note" id="trout" style="margin-top:6px;white-space:pre-wrap"></div></div>
 <div class="card" id="disccard"><h3>الخصم المقترح للتفاوض</h3>
 <p class="note">لك انت وقت التفاوض، مش بيظهر في التقرير ولا في اللينك.</p>
 <div class="row noprint" style="margin-bottom:8px"><label class="ck" style="padding:0"><span>تكلفة إصلاح متوقعة (جنيه):</span><input type="number" id="repair" inputmode="numeric" style="width:110px;font-family:inherit;padding:6px 8px"></label></div>
 <button class="sec" id="discb" type="button">احسب الخصم</button> <button class="sec" id="negb" type="button">نقاط التفاوض</button><div class="note" id="discout" style="margin-top:6px"></div></div>
-<div class="card noprint" id="buycard"><h3>سعر الشراء من العميل</h3>
-<p class="note">لو بتشتري جهاز مستعمل من عميل: بيحسب عرض شراء من تقدير السوق ودرجة الجهاز وتكلفة الإصلاح. مش بيظهر في التقرير.</p>
-<button class="sec" id="buyb" type="button">احسب عرض الشراء</button><div class="note" id="buyout" style="margin-top:6px;white-space:pre-wrap"></div></div>
-<div class="card" id="adcard"><h3>نص إعلان البيع</h3>
-<p class="note">بيكتب إعلان جاهز للنسخ من المواصفات والفحص (من غير سيريال ولا اسم عميل).</p>
-<button class="sec" id="adb" type="button">اكتب الإعلان</button> <button class="sec" id="onel" type="button">نسخ ملخص سطر واحد</button> <button class="sec" id="adcp" type="button" style="display:none">نسخ الإعلان</button>
-<textarea id="adtx" rows="9" style="width:100%;margin-top:8px;display:none;font-family:inherit"></textarea></div>
 <div class="card noprint" id="handcard"><h3>قبل التسليم</h3><div id="handlist"></div></div>
 <div class="card" id="qrcard" style="display:none"><h3>كود QR للتقرير</h3>
 <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><div id="qr" style="background:#fff;padding:6px;border:1px solid var(--line);border-radius:4px"></div>
-<p class="note" style="flex:1;min-width:200px;margin:0">الكود ده بيفتح التقرير المحفوظ على الموبايل بالكاميرا. ينفع تطبعه وتلزقه على الجهاز، أو تبعته للعميل مع التقرير.</p></div>
+<p class="note" style="flex:1;min-width:200px;margin:0">الكود ده بيفتح التقرير المحفوظ على الموبايل بالكاميرا. ينفع تطبعه وتلزقه على الجهاز، أو تبعته للمشتري مع التقرير.</p></div>
 <div class="row noprint"><button class="sec" id="stkbtn">اطبع ملصق الجهاز</button><span class="note">ملصق صغير فيه الموديل وآخر 4 من السيريال والتقييم وكود التقرير.</span></div></div>
-<div class="card noprint" id="tagcard"><h3>بطاقة سعر للعرض</h3>
-<p class="note">بطاقة تتحط جنب الجهاز: الموديل والمواصفات والدرجة والسعر بخط كبير. من غير سيريال.</p>
-<div class="row noprint"><label class="ck" style="padding:0"><span>سعر العرض (جنيه):</span><input type="number" id="tagp" inputmode="numeric" style="width:120px;font-family:inherit;padding:6px 8px"></label> <button class="sec" id="tagbtn" type="button">اطبع بطاقة السعر</button></div></div>
 <div class="card noprint" id="blankcard"><h3>شيك ليست فاضية للطباعة</h3>
 <p class="note">تطبع ورقة فاضية تاخدها معاك وانت بتفحص جهاز في محل أو عند بائع، وتعلّم فيها بالقلم.</p>
 <div class="row noprint"><button class="sec" id="blankbtn" type="button">اطبع الشيك ليست</button></div></div>
@@ -458,18 +397,14 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <p class="note">يقولك الجهاز ينفع لإيه، والبطارية تعيش قد إيه، ورقم الفحص بتاعه.</p>
 <div class="row noprint"><button class="sec" id="fitbtn" type="button">اعرف التقييم</button></div>
 <div class="note" id="useout" style="margin-top:6px"></div></div>
-<div class="card" id="cmpcard"><h3>مقارنة جهازين</h3>
-<p class="note">خزّن الجهاز الحالي في خانة أ، وبعدين افتح الجهاز التاني وخزّنه في ب، وقارن بينهم في جدول واحد.</p>
-<div class="row noprint"><button class="sec" id="cmpa">خزّن كأ</button><button class="sec" id="cmpb">خزّن كب</button><button class="sec" id="cmpclear">امسح المقارنة</button></div>
-<table id="cmp" style="margin-top:8px"></table></div>
 <div class="card" id="rcptcard"><h3>إيصال استلام / ضمان</h3>
-<p class="note">إيصال صغير للعميل فيه تاريخ الفحص ومدة الضمان. السعر مش بيظهر فيه.</p>
-<div class="row noprint"><label class="ck" style="padding:0"><input type="checkbox" id="rcptuse"><span>ضمّن اسم العميل</span></label>
+<p class="note">إيصال صغير للمشتري فيه تاريخ الفحص ومدة الضمان. السعر مش بيظهر فيه.</p>
+<div class="row noprint"><label class="ck" style="padding:0"><input type="checkbox" id="rcptuse"><span>ضمّن الاسم في الإيصال</span></label>
 <label class="ck" style="padding:0;margin-inline-start:10px"><span>مدة الضمان:</span>
 <select id="warranty" style="font-family:inherit;font-size:13px;padding:4px 6px"><option value="7">7 أيام</option><option value="15">15 يوم</option><option value="30">30 يوم</option><option value="0">بدون ضمان</option></select></label>
 <button class="acc" id="rcptbtn">اطبع الإيصال</button></div>
 <div class="note" id="rcptmsg" style="margin-top:6px"></div></div>
-<div class="card" id="sigcard"><h3>توقيع العميل / البائع</h3>
+<div class="card" id="sigcard"><h3>توقيع صاحب الجهاز / المشتري</h3>
 <p class="note">اختياري. وقّع بالإصبع على الموبايل أو بالماوس، والتوقيع بيظهر في التقرير وفي الـ PDF المطبوع.</p>
 <canvas id="sig" width="640" height="200" style="display:block;width:100%;max-width:520px;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;touch-action:none;cursor:crosshair"></canvas>
 <div class="row noprint"><button class="sec" id="sigclear">مسح التوقيع</button><span class="note" id="sign"></span></div></div>
@@ -544,19 +479,18 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <div id="sticker"><div style="display:flex;gap:3mm;align-items:center"><div id="stq" style="width:24mm;height:24mm;flex:none"></div>
 <div style="flex:1"><div style="font-weight:700;font-size:12pt">فحص.اللاب</div><div id="stmodel" style="font-size:9pt;margin-top:1mm"></div><div id="stsn" class="ltr" style="font-size:9pt"></div><div id="stscore" style="font-size:9pt"></div></div></div>
 <div style="font-size:7pt;color:#555;margin-top:2mm">امسح الكود تشوف التقرير كامل</div></div>
-<div id="ptag"><div style="font-weight:700;font-size:13pt;text-align:center">فحص.اللاب</div><div id="ptmodel" style="font-size:12pt;font-weight:700;text-align:center;margin-top:2mm"></div><ul id="ptspecs" style="font-size:10pt;margin:3mm 0;padding-inline-start:5mm"></ul><div id="ptgrade" style="font-size:10pt;text-align:center"></div><div id="ptprice" style="font-size:24pt;font-weight:700;text-align:center;margin-top:3mm"></div></div>
 <div id="receipt"><div style="text-align:center;font-weight:700;font-size:13pt">فحص.اللاب — إيصال استلام</div>
 <div style="text-align:center;font-size:8pt;color:#555;margin-bottom:3mm">فحص لابتوب مستعمل</div>
 <table style="width:100%;font-size:9pt;border-collapse:collapse">
 <tr><td style="padding:1.5mm 0;color:#555">التاريخ</td><td id="rcdate" style="padding:1.5mm 0"></td></tr>
-<tr id="rcclientrow"><td style="padding:1.5mm 0;color:#555">العميل</td><td id="rcclient" style="padding:1.5mm 0"></td></tr>
+<tr id="rcclientrow"><td style="padding:1.5mm 0;color:#555">الاسم</td><td id="rcclient" style="padding:1.5mm 0"></td></tr>
 <tr><td style="padding:1.5mm 0;color:#555">الجهاز</td><td id="rcmodel" style="padding:1.5mm 0"></td></tr>
 <tr><td style="padding:1.5mm 0;color:#555">السيريال (آخر 4)</td><td id="rcsn" class="ltr" style="padding:1.5mm 0"></td></tr>
 <tr><td style="padding:1.5mm 0;color:#555">نتيجة الفحص</td><td id="rcscore" style="padding:1.5mm 0"></td></tr>
 <tr><td style="padding:1.5mm 0;color:#555">الضمان</td><td id="rcwarranty" style="padding:1.5mm 0"></td></tr>
 </table>
 <div id="rcsigwrap" style="margin-top:4mm;font-size:9pt;color:#555">توقيع المستلم:</div>
-<div style="margin-top:6mm;display:flex;justify-content:space-between;font-size:8pt;color:#555"><span>فحص.اللاب</span><span>الجهاز اتفحص قدام العميل ومفيش أي برامج مقرصنة</span></div></div>
+<div style="margin-top:6mm;display:flex;justify-content:space-between;font-size:8pt;color:#555"><span>فحص.اللاب</span><span>الجهاز اتفحص قدام المشتري ومفيش أي برامج مقرصنة</span></div></div>
 <div id="blankck"><div style="text-align:center;font-weight:700;font-size:14pt">فحص.اللاب — شيك ليست فحص لابتوب</div>
 <div style="text-align:center;font-size:8pt;color:#555;margin-bottom:4mm">اطبعها وعلّم بالقلم وانت بتفحص</div>
 <table style="width:100%;font-size:9pt;border-collapse:collapse">
@@ -580,18 +514,6 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <div style="border-bottom:1px solid #ddd;height:7mm"></div>
 <div style="border-bottom:1px solid #ddd;height:7mm"></div>
 <div style="font-size:8pt;color:#555;margin-top:4mm">فحص.اللاب — التقرير الكامل على mohamedtharwat556.github.io/laptop-check</div></div>
-<div id="monthrep"><div style="text-align:center;font-weight:700;font-size:14pt">فحص.اللاب — ملخص الشهر</div>
-<div style="text-align:center;font-size:9pt;color:#555;margin-bottom:4mm" id="mmonth"></div>
-<table style="width:100%;font-size:10pt;border-collapse:collapse"><tbody id="mrows"></tbody></table>
-<div style="font-weight:700;margin:5mm 0 2mm">الأجهزة اللي اتباعت الشهر ده</div>
-<table style="width:100%;font-size:9pt;border-collapse:collapse"><tr><th style="text-align:right;border-bottom:1px solid #999">الجهاز</th><th style="text-align:right;border-bottom:1px solid #999">آخر 4 من السيريال</th><th style="text-align:right;border-bottom:1px solid #999">الشراء</th><th style="text-align:right;border-bottom:1px solid #999">البيع</th><th style="text-align:right;border-bottom:1px solid #999">الربح</th></tr><tbody id="mlist"></tbody></table>
-<div style="font-weight:700;margin:5mm 0 2mm">أجهزة لسه معاك (رأس المال)</div>
-<table style="width:100%;font-size:9pt;border-collapse:collapse"><tr><th style="text-align:right;border-bottom:1px solid #999">الجهاز</th><th style="text-align:right;border-bottom:1px solid #999">آخر 4 من السيريال</th><th style="text-align:right;border-bottom:1px solid #999">الشراء</th><th style="text-align:right;border-bottom:1px solid #999">قاعد من (يوم)</th></tr><tbody id="mstock"></tbody></table>
-<div style="font-size:8pt;color:#555;margin-top:5mm">الأرقام دي من سجل الأجهزة المحفوظ على الجهاز ده.</div></div>
-<div id="stockrep"><div style="text-align:center;font-weight:700;font-size:14pt">فحص.اللاب — قايمة المخزون</div>
-<div style="text-align:center;font-size:9pt;color:#555;margin-bottom:4mm" id="sdate"></div>
-<table style="width:100%;font-size:10pt;border-collapse:collapse"><tr><th style="text-align:right;border-bottom:1px solid #999">الجهاز</th><th style="text-align:right;border-bottom:1px solid #999">آخر 4 من السيريال</th><th style="text-align:right;border-bottom:1px solid #999">سعر البيع</th><th style="text-align:right;border-bottom:1px solid #999">التقييم</th><th style="text-align:right;border-bottom:1px solid #999">قاعد (يوم)</th></tr><tbody id="srows"></tbody></table>
-<div style="font-size:8pt;color:#555;margin-top:5mm">قايمة الأجهزة اللي لسه في المخزون. السعر للعرض، والسيريال آخر 4 أرقام بس.</div></div>
 <div id="px"><small>دوس لتغيير اللون - Esc للخروج</small></div>
 
 <script>/*! QR Code Generator for JavaScript - (c) 2009 Kazuhiko Arase - MIT License - https://github.com/kazuhikoarase/qrcode-generator */
@@ -641,7 +563,7 @@ function initAuto(){
 function drawAuto(){$('auto').innerHTML=Object.entries(auto).map(([k,v])=>`<tr><td>${k}</td><td class="ltr">${esc(v)}</td></tr>`).join('')}
 
 /* ---------- specs ---------- */
-const FIELDS=[['maker','الشركة'],['model','الموديل'],['serial','السيريال'],['cpu','المعالج'],['ramGB','الرام (GB)'],['gpu','كارت الشاشة'],['disk','الهارد'],['smartWear','استهلاك الهارد SSD %'],['smartHours','ساعات تشغيل الهارد'],['os','النظام'],['batteryHealth','صحة البطارية %']];
+const FIELDS=[['maker','الشركة'],['model','الموديل'],['serial','السيريال'],['cpu','المعالج'],['ramGB','الرام (GB)'],['gpu','كارت الشاشة'],['disk','الهارد'],['smartWear','استهلاك الهارد SSD %'],['smartHours','ساعات تشغيل الهارد'],['smartTemp','حرارة الهارد °C'],['smartWritten','إجمالي المكتوب على الهارد (GB)'],['os','النظام'],['batteryHealth','صحة البطارية %']];
 function gen(cpu){
   if(!cpu)return '';
   const m=cpu.match(/i[3579]-(\d{4,5})/i);
@@ -662,10 +584,13 @@ function fromJSON(j){
     const wears=j.smart.map(x=>parseFloat(x.wear)).filter(v=>!isNaN(v));
     const hrs=j.smart.map(x=>parseFloat(x.powerOnHours)).filter(v=>!isNaN(v));
     const temps=j.smart.map(x=>parseFloat(x.temperature)).filter(v=>!isNaN(v));
+    const wrs=j.smart.map(x=>parseFloat(x.writtenGB)).filter(v=>!isNaN(v));
     if(wears.length)setSpec('smartWear',Math.max.apply(null,wears));
     if(hrs.length)setSpec('smartHours',Math.max.apply(null,hrs));
     if(temps.length)S.smartTemp=Math.max.apply(null,temps);
-    S.smartDetail=j.smart.map(x=>[x.name,x.wear!=null?'استهلاك '+x.wear+'%':'',x.powerOnHours!=null?x.powerOnHours+' ساعة':'',x.temperature!=null?x.temperature+'°':''].filter(Boolean).join(' - ')).join(' ; ');
+    if(wrs.length)setSpec('smartWritten',Math.max.apply(null,wrs));
+    const srcs=j.smart.map(x=>x.source).filter(Boolean);if(srcs.length)S.smartSrc=srcs[0];
+    S.smartDetail=j.smart.map(x=>[x.name,x.wear!=null?'استهلاك '+x.wear+'%':'',x.powerOnHours!=null?x.powerOnHours+' ساعة':'',x.temperature!=null?x.temperature+'°':'',x.writtenGB!=null?x.writtenGB+' GB مكتوب':''].filter(Boolean).join(' - ')).join(' ; ');
   }
   setSpec('os',j.os);setSpec('batteryHealth',j.batteryHealthPercent);setSpec('biosVersion',j.biosVersion);
 }
@@ -980,7 +905,7 @@ function drawAna(){
 }
 
 /* ---------- report ---------- */
-const EN_K={'العميل / رقم الفحص':'Client / job no.','الموديل (مكتوب)':'Model (typed)','السعر المطلوب':'Asking price','الشركة':'Brand','الموديل':'Model','السيريال':'Serial','المعالج':'CPU','الرام (GB)':'RAM (GB)','كارت الشاشة':'GPU','الهارد':'Storage','استهلاك الهارد SSD %':'SSD wear %','ساعات تشغيل الهارد':'Disk power-on hours','النظام':'OS','صحة البطارية %':'Battery health %','شرائح الرام':'RAM sticks','كارت الشاشة (متصفح)':'GPU (browser)','أزرار الكيبورد اللي اشتغلت':'Keyboard keys working','شاشة':'Screen','كيبورد':'Keyboard','كاميرا':'Camera','ميكروفون':'Microphone','سماعة شمال':'Speaker left','سماعة يمين':'Speaker right','تاتش باد':'Touchpad','بطارية':'Battery','التقييم':'Verdict','ملاحظات':'Notes','فلاشة ويندوز':'Windows USB','توقيع العميل':'Client signature'};
+const EN_K={'صاحب الجهاز / رقم الفحص':'Client / job no.','الموديل (مكتوب)':'Model (typed)','السعر المطلوب':'Asking price','الشركة':'Brand','الموديل':'Model','السيريال':'Serial','المعالج':'CPU','الرام (GB)':'RAM (GB)','كارت الشاشة':'GPU','الهارد':'Storage','استهلاك الهارد SSD %':'SSD wear %','ساعات تشغيل الهارد':'Disk power-on hours','النظام':'OS','صحة البطارية %':'Battery health %','شرائح الرام':'RAM sticks','كارت الشاشة (متصفح)':'GPU (browser)','أزرار الكيبورد اللي اشتغلت':'Keyboard keys working','شاشة':'Screen','كيبورد':'Keyboard','كاميرا':'Camera','ميكروفون':'Microphone','سماعة شمال':'Speaker left','سماعة يمين':'Speaker right','تاتش باد':'Touchpad','بطارية':'Battery','التقييم':'Verdict','ملاحظات':'Notes','فلاشة ويندوز':'Windows USB','توقيع صاحب الجهاز':'Client signature'};
 const EN_V={'سليم':'OK','عيب':'Faulty','لم يُفحص':'Not tested','سليمة':'OK','عاطلة':'Faulty','مقبولة':'Fair','ضعيفة':'Weak','اتسطّب':'Installed'};
 function isEN(){const e=$('en');return !!(e&&e.checked)}
 function enKey(k){if(EN_K[k])return EN_K[k];if(k.indexOf('خارجي: ')===0)return 'Body: '+enKey(k.slice(7));if(k.indexOf('برنامج: ')===0)return 'App: '+k.slice(8);if(k.indexOf('صورة: ')===0)return 'Photo: '+k.slice(6);return k}
@@ -992,7 +917,7 @@ function enVal(v){if(v==null)return v;if(EN_V[v])return EN_V[v];
 function reportLines(){
   const L=[];
   const who=$('who').value.trim(),mdl=$('mdl').value.trim(),pr=$('price').value.trim();
-  if(who)L.push(['العميل / رقم الفحص',who]);if(mdl)L.push(['الموديل (مكتوب)',mdl]);if(pr)L.push(['السعر المطلوب',pr]);
+  if(who)L.push(['صاحب الجهاز / رقم الفحص',who]);if(mdl)L.push(['الموديل (مكتوب)',mdl]);if(pr)L.push(['السعر المطلوب',pr]);
   FIELDS.forEach(([k,l])=>{if(S[k]){let v=S[k];if(k==='cpu'){const g=gen(v);if(g)v+=' ('+g+')'}L.push([l,v])}});
   if(S.ramDetail)L.push(['شرائح الرام',S.ramDetail]);
   L.push(['كارت الشاشة (متصفح)',auto['كارت الشاشة (من المتصفح)']||'']);
@@ -1038,7 +963,7 @@ function drawRep(){
     const kk=en?enKey(k):k,vv=en?enVal(v):v;
     return `<tr${k==='السعر المطلوب'?' class="noprint"':''}><td>${esc(kk)}</td><td>${c?`<span class="pill ${c}">${esc(vv)}</span>`:esc(vv)}</td></tr>`}).join('')+
     Object.keys(XP).map(k=>`<tr><td>صورة: ${esc(k)}</td><td><img src="${XP[k]}" style="max-width:220px;border-radius:6px;border:2px solid #15171a"></td></tr>`).join('')+
-    (SIG?`<tr><td>${en?'Client signature':'توقيع العميل'}</td><td><img src="${SIG}" style="max-width:220px;border:1px solid #bbb;border-radius:4px"></td></tr>`:'')+qrRow();
+    (SIG?`<tr><td>${en?'Client signature':'توقيع صاحب الجهاز'}</td><td><img src="${SIG}" style="max-width:220px;border:1px solid #bbb;border-radius:4px"></td></tr>`:'')+qrRow();
   progress();
 }
 ['who','price','notes'].forEach(i=>$(i).addEventListener('input',drawRep));
@@ -1080,7 +1005,7 @@ const maskSerial=s=>{s=String(s).trim();return s.length>4?'آخر 4: '+s.slice(-
 function shareText(){
   const inc=$('incname').checked;
   const en=isEN();
-  return reportLines().filter(([k])=>k!=='السعر المطلوب'&&(inc||k!=='العميل / رقم الفحص')).map(([k,v])=>{const vv=(k==='السيريال'?maskSerial(v):v);return (en?enKey(k):k)+': '+(en?enVal(vv):vv)}).join('\n');
+  return reportLines().filter(([k])=>k!=='السعر المطلوب'&&(inc||k!=='صاحب الجهاز / رقم الفحص')).map(([k,v])=>{const vv=(k==='السيريال'?maskSerial(v):v);return (en?enKey(k):k)+': '+(en?enVal(vv):vv)}).join('\n');
 }
 $('pdate').textContent=' — '+new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
 function repEmpty(){
@@ -1094,6 +1019,14 @@ $('pr').onclick=()=>{if(repEmpty()){emptyMsg();return}const c=completionPct();if
 const RK='laptop-check-reports-v1';
 function recs(){try{const a=JSON.parse(localStorage.getItem(RK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function saveRec(r){try{const a=recs().filter(x=>x.id!==r.id);a.unshift(r);localStorage.setItem(RK,JSON.stringify(a.slice(0,50)))}catch(e){}drawRecs()}
+function ssdLine(r){
+  const out=[];
+  const h=(r.sh==null||r.sh==='')?null:numOf(r.sh);
+  if(h)out.push(h.toLocaleString('en-US')+' ساعة');
+  if(r.sw!=null&&r.sw!=='')out.push('استهلاك '+numOf(r.sw)+'%');
+  if(r.st)out.push(r.st+'°');
+  return out.join(' · ');
+}
 function drawRecs(){
   const w=$('recwrap');if(!w)return;
   let a=recs().sort((x,y)=>(y.at||0)-(x.at||0));
@@ -1101,121 +1034,31 @@ function drawRecs(){
   if(!a.length&&!getUndo()){w.style.display='none';return}
   w.style.display='';
   const q=(($('recq')||{}).value||'').trim().toLowerCase();
-  {const ff=(($('recfilt')||{}).value)||'';if(ff==='__bad')a=a.filter(r=>(r.bad||[]).length>0);else if(ff)a=a.filter(r=>(r.status||'اتفحص')===ff)}
+  {const ff=(($('recfilt')||{}).value)||'';if(ff==='__bad')a=a.filter(r=>(r.bad||[]).length>0)}
   {const pv=(($('recper')||{}).value)||'';if(pv){const nd=new Date();if(pv==='7'){const lim=Date.now()-7*864e5;a=a.filter(r=>(r.at||0)>=lim)}else if(pv==='m'){a=a.filter(r=>{const d=new Date(r.at||0);return d.getMonth()===nd.getMonth()&&d.getFullYear()===nd.getFullYear()})}}}
-  if(q)a=a.filter(r=>((r.model||'')+' '+(r.sn||'')+' '+(r.verdict||'')+' '+(r.inote||'')+' '+(r.buyer||'')+' '+((r.bad||[]).join(' '))).toLowerCase().indexOf(q)>=0);
-  if(!a.length){$('rec').innerHTML='<tr><td>مفيش نتايج مطابقة.</td></tr>';return}
-  const all=recs();const sc=all.filter(r=>r.score!=null).map(r=>r.score);const avg=sc.length?Math.round(sc.reduce((x,y)=>x+y,0)/sc.length):0;const cnt={};all.forEach(r=>{const k=r.status||'اتفحص';cnt[k]=(cnt[k]||0)+1});
-    const sm=$('recstats');const td=new Date().toDateString();const today=all.filter(r=>new Date(r.at).toDateString()===td).length;let bk='';try{const lb=+localStorage.getItem('laptop-check-lastbak')||0;if(all.length>=5&&Date.now()-lb>14*864e5)bk='\nتنبيه: مفيش نسخة احتياطية من آخر 14 يوم. اضغط "نزّل نسخة احتياطية" تحت.'}catch(e){}
-    const nw=new Date();const unsold=all.filter(r=>r.buy>0&&(r.status||'اتفحص')!=='اتباع');const capT=unsold.reduce((s2,r)=>s2+r.buy,0);const mp=all.filter(r=>r.sell>0&&r.buy>0&&new Date(r.at).getMonth()===nw.getMonth()&&new Date(r.at).getFullYear()===nw.getFullYear()).reduce((s2,r)=>s2+(r.sell-r.buy-numOf(r.rep)),0);const mpc=all.filter(r=>r.sell>0&&r.buy>0&&new Date(r.at).getMonth()===nw.getMonth()&&new Date(r.at).getFullYear()===nw.getFullYear()).length;if(sm){sm.style.whiteSpace='pre-wrap';sm.textContent='إجمالي: '+all.length+' جهاز | النهارده: '+today+' | متوسط التقييم: '+avg+'/100 | '+Object.keys(cnt).map(k=>k+': '+cnt[k]).join(' | ')+(mpc?' | ربح الشهر: '+mp.toLocaleString('en-US')+' جنيه من '+mpc+' جهاز':'')+(capT>0?' | رأس مال في أجهزة لسه معاك: '+capT.toLocaleString('en-US')+' جنيه ('+unsold.length+' جهاز)':'')+((function(){const ag=unsold.filter(r=>(Date.now()-(r.at||0))>30*864e5);return ag.length?' | قاعد من أكتر من شهر: '+ag.length+' جهاز ('+ag.reduce((s2,r)=>s2+r.buy,0).toLocaleString('en-US')+' جنيه) — اقترح خصم 5% لتحريكه':''})())+((function(){const bc={};all.forEach(r=>(r.bad||[]).forEach(b=>{bc[b]=(bc[b]||0)+1}));const top=Object.keys(bc).sort((x,y)=>bc[y]-bc[x]).slice(0,3);return top.length?' | أكتر عيوب متكررة: '+top.map(k=>k+' ('+bc[k]+')').join('، '):''})())+((function(){const wk=all.filter(r=>(r.at||0)>Date.now()-7*864e5);const wsc=wk.filter(r=>r.score!=null);const wavg=wsc.length?Math.round(wsc.reduce((s4,r)=>s4+r.score,0)/wsc.length):0;const last=all.length?Math.max.apply(null,all.map(r=>r.at||0)):0;const dys=last?Math.floor((Date.now()-last)/864e5):0;return ' | آخر 7 أيام: '+wk.length+' جهاز'+(wsc.length?' (متوسط '+wavg+'/100)':'')+(last?' | آخر فحص: '+(dys===0?'النهارده':'من '+dys+' يوم'):'')})())+((function(){const pp=all.filter(r=>r.sell>0&&r.buy>0);if(!pp.length)return '';const net=r=>r.sell-r.buy-numOf(r.rep);const bst=pp.reduce((x,y)=>net(y)>net(x)?y:x);return ' | أعلى ربح: '+(bst.model||'جهاز')+' ('+net(bst).toLocaleString('en-US')+' جنيه)'})())+((function(){const ex=getExp()+miscMonth();if(!ex)return '';return ' | مصاريف الشهر: '+ex.toLocaleString('en-US')+' جنيه | صافي الشهر: '+(mp-ex).toLocaleString('en-US')+' جنيه'})())+((function(){const wa=all.filter(r=>numOf(r.warr)>0&&(r.at||0)+numOf(r.warr)*864e5>=Date.now()).length;return wa?' | ضمانات سارية: '+wa:''})())+((function(){const rp=all.filter(r=>r.sell>0&&r.buy>0&&new Date(r.at).getMonth()===nw.getMonth()&&new Date(r.at).getFullYear()===nw.getFullYear()).reduce((s5,r)=>s5+numOf(r.rep),0);return rp?' | صيانة الشهر: '+rp.toLocaleString('en-US')+' جنيه':''})())+((function(){const nb=all.filter(r=>!numOf(r.buy)).length;return nb?' | '+nb+' جهاز من غير سعر شراء مسجل':''})())+((function(){const m={};all.forEach(r=>{const k=(r.model||'').trim().toLowerCase()+'|'+(r.sn||'');if((r.sn||'').length>=3&&(r.model||'').trim())m[k]=(m[k]||0)+1});let ds=0;Object.keys(m).forEach(k=>{if(m[k]>1)ds+=m[k]});return ds?' | تنبيه: '+ds+' جهاز فيهم نفس الموديل وآخر 4 من السيريال (ممكن يكونوا متسجلين مرتين)':''})())+bk}
-  {const so=(($('recsort')||{}).value)||'new';if(so==='hi')a.sort((x,y)=>(y.score||0)-(x.score||0));else if(so==='lo')a.sort((x,y)=>(x.score==null?999:x.score)-(y.score==null?999:y.score));else if(so==='old')a.sort((x,y)=>(x.at||0)-(y.at||0));else if(so==='held'){const hh=r=>((r.status||'اتفحص')==='اتباع'?-1:(Date.now()-(r.at||0)));a.sort((x,y)=>hh(y)-hh(x))}else if(so==='prof'){const nt=r=>((r.sell>0&&r.buy>0)?(r.sell-r.buy-numOf(r.rep)):-1e9);a.sort((x,y)=>nt(y)-nt(x))}}
-  const head='<tr><th>التاريخ</th><th>الجهاز</th><th>التقييم</th><th>الحالة</th><th>ربح</th><th></th></tr>';
+  if(q)a=a.filter(r=>((r.model||'')+' '+(r.sn||'')+' '+(r.verdict||'')+' '+(r.inote||'')+' '+((r.bad||[]).join(' '))).toLowerCase().indexOf(q)>=0);
+  const all=recs();
+  {const sm=$('recstats');if(sm){
+    const sc=all.filter(r=>r.score!=null).map(r=>r.score);const avg=sc.length?Math.round(sc.reduce((x,y)=>x+y,0)/sc.length):0;
+    const td=new Date().toDateString();const tdN=all.filter(r=>new Date(r.at).toDateString()===td).length;const badN=all.filter(r=>(r.bad||[]).length>0).length;
+    let bk='';try{const lb=+localStorage.getItem('laptop-check-lastbak')||0;if(all.length>=5&&Date.now()-lb>14*864e5)bk='\nتنبيه: مفيش نسخة احتياطية من آخر 14 يوم. اضغط "نزّل نسخة احتياطية".'}catch(e){}
+    sm.style.whiteSpace='pre-line';
+    sm.textContent='محفوظ عندك '+all.length+' تقرير'+(avg?' · متوسط الدرجة '+avg+'/100':'')+(tdN?' · النهارده: '+tdN:'')+(badN?' · فيها عيوب: '+badN:'')+bk}}
+  if(!a.length){$('rec').innerHTML='<tr><td>مفيش تقارير مطابقة.</td></tr>';return}
+  {const so=(($('recsort')||{}).value)||'new';if(so==='hi')a.sort((x,y)=>(y.score||0)-(x.score||0));else if(so==='lo')a.sort((x,y)=>(x.score==null?999:x.score)-(y.score==null?999:y.score));else if(so==='old')a.sort((x,y)=>(x.at||0)-(y.at||0));}
+  const head='<tr><th>التاريخ</th><th>الجهاز</th><th>الدرجة</th><th>الهارد (ساعات · استهلاك)</th><th></th></tr>';
   $('rec').innerHTML=head+a.map(r=>{
     const d=new Date(r.at).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
-    const sc=r.score!=null?r.score+'/100':'—';
-    const cls=r.score==null?'':(r.score>=80?'ok':(r.score>=60?'':'bad'));
-    const st=r.status||'اتفحص';
-    const opts=['اتفحص','اتصلح','اتباع','مرتجع'].map(o=>`<option${o===st?' selected':''}>${o}</option>`).join('');
-    const held=(numOf(r.buy)>0&&st!=='اتباع')?Math.max(0,Math.round((Date.now()-(r.at||0))/864e5)):0;
-    const prof=(r.sell>0&&r.buy>0)?(r.sell-r.buy-numOf(r.rep)):null;
-    const pv=prof!=null?('<span'+(prof<0?' style="color:#b33;font-weight:700"':'')+'>'+prof.toLocaleString('en-US')+'</span>'+(numOf(r.rep)>0?'<br><span class="note">صيانة: '+numOf(r.rep).toLocaleString('en-US')+'</span>':'')):(held?('قاعد '+held+' يوم'):'—');
+    const scTxt=r.score!=null?r.score+'/100':'—';
     const badl=(r.bad||[]).length?'<br><span class="note">عيوب: '+esc((r.bad||[]).slice(0,3).join('، '))+'</span>':'';
-    const selin='<br><input class="spin" data-id="'+esc(r.id)+'" type="number" inputmode="numeric" value="'+(numOf(r.sell)>0?numOf(r.sell):'')+'" placeholder="سعر البيع" style="font-family:inherit;font-size:12px;padding:3px 6px;margin-top:3px;width:110px;border:1px solid var(--line);border-radius:5px">';
-    const wd=numOf(r.warr);const wexp=wd>0?((r.at||0)+wd*864e5):0;
-    const wtxt=wexp?(wexp>=Date.now()?'<br><span class="note">ضمان لحد '+new Date(wexp).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+'</span>':'<br><span class="note" style="color:#b33">الضمان خلص '+new Date(wexp).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+'</span>'):'';
-    const warin=(st==='اتباع')?'<br><input class="warin" data-id="'+esc(r.id)+'" type="number" inputmode="numeric" value="'+(wd>0?wd:'')+'" placeholder="ضمان (أيام)" style="font-family:inherit;font-size:12px;padding:3px 6px;margin-top:3px;width:110px;border:1px solid var(--line);border-radius:5px">':'';
-    const paidin=(st==='اتباع')?' <input class="paidin" data-id="'+esc(r.id)+'" value="'+(r.paid==null?'':esc(r.paid))+'" inputmode="numeric" placeholder="المدفوع" style="font-family:inherit;font-size:12px;padding:3px 6px;margin-top:3px;width:90px;border:1px solid var(--line);border-radius:5px">':'';
-    const byin=(st==='اتباع')?'<br><input class="byin" data-id="'+esc(r.id)+'" value="'+esc(r.buyer||'')+'" placeholder="اسم/تليفون المشتري" style="font-family:inherit;font-size:12px;padding:3px 6px;margin-top:3px;width:150px;border:1px solid var(--line);border-radius:5px">'+paidin:'';
-    return `<tr><td>${d}</td><td>${esc(r.model||'بدون موديل')}${r.sn?'<br><span class="note">سيريال: '+esc(r.sn)+'</span>':''}${r.inote?'<br><span class="note">ملاحظة: '+esc(r.inote)+'</span>':''}${badl}${wtxt}${selin}${byin}${warin}</td><td>${sc}</td><td><select class="stsel" data-id="${esc(r.id)}" style="font-family:inherit;font-size:12px;padding:2px 4px">${opts}</select></td><td>${pv}</td><td><a href="?r=${encodeURIComponent(r.id)}">فتح</a> <a href="#" data-del="${esc(r.id)}" style="color:#b33">حذف</a></td></tr>`;
+    return '<tr><td>'+d+'</td><td>'+esc(r.model||'بدون موديل')+(r.sn?'<br><span class="note">سيريال: '+esc(r.sn)+'</span>':'')+(r.inote?'<br><span class="note">ملاحظة: '+esc(r.inote)+'</span>':'')+badl+'</td><td>'+scTxt+'</td><td class="ltr" style="font-size:12px">'+esc(ssdLine(r)||'—')+'</td><td><a href="?r='+encodeURIComponent(r.id)+'">فتح</a> <a href="#" data-del="'+esc(r.id)+'" style="color:#b33">حذف</a></td></tr>';
   }).join('');
-  $('rec').querySelectorAll('.stsel').forEach(sel=>{sel.onchange=()=>setRecStatus(sel.getAttribute('data-id'),sel.value)});
-  $('rec').querySelectorAll('.byin').forEach(function(inp){inp.onchange=function(){setRecBuyer(inp.getAttribute('data-id'),inp.value)}});
-  $('rec').querySelectorAll('.paidin').forEach(function(inp){inp.onchange=function(){setRecPaid(inp.getAttribute('data-id'),inp.value)}});
-  $('rec').querySelectorAll('.spin').forEach(function(inp){inp.onchange=function(){setRecSell(inp.getAttribute('data-id'),inp.value)}});
-  $('rec').querySelectorAll('.warin').forEach(function(inp){inp.onchange=function(){setRecWarr(inp.getAttribute('data-id'),inp.value)}});
-  $('rec').querySelectorAll('[data-del]').forEach(function(a){a.onclick=function(ev){ev.preventDefault();const id=a.getAttribute('data-del');if(confirm('تحذف الجهاز ده من السجل؟ التقرير نفسه مش هيتأثر.')){try{const rr=recs().filter(function(x){return x.id===id})[0];if(rr)localStorage.setItem(UK,JSON.stringify({rec:rr,at:Date.now()}));localStorage.setItem(RK,JSON.stringify(recs().filter(function(x){return x.id!==id})))}catch(e2){}drawRecs()}}});
+  $('rec').querySelectorAll('[data-del]').forEach(function(a2){a2.onclick=function(ev){ev.preventDefault();const id=a2.getAttribute('data-del');if(confirm('تحذف التقرير ده من السجل؟ التقرير نفسه مش هيتأثر.')){try{const rr=recs().filter(function(x){return x.id===id})[0];if(rr)localStorage.setItem(UK,JSON.stringify({rec:rr,at:Date.now()}));localStorage.setItem(RK,JSON.stringify(recs().filter(function(x){return x.id!==id})))}catch(e2){}drawRecs()}}});
 }
 const UK='laptop-check-undo-v1';
 function getUndo(){try{const o=JSON.parse(localStorage.getItem(UK)||'null');if(!o||!o.rec)return null;if(Date.now()-(o.at||0)>864e5)return null;return o}catch(e){return null}}
-function drawUndo(){const b=$('undodel');if(!b)return;const o=getUndo();if(o){b.style.display='';b.textContent='تراجع عن حذف '+(o.rec.model||'جهاز');if($('undomsg'))$('undomsg').textContent='الجهاز ده اتمسح من السجل لسه. تقدر ترجّعه.'}else{b.style.display='none';if($('undomsg'))$('undomsg').textContent=''}}
+function drawUndo(){const b=$('undodel');if(!b)return;const o=getUndo();if(o){b.style.display='';b.textContent='تراجع عن حذف '+(o.rec.model||'جهاز');if($('undomsg'))$('undomsg').textContent='التقرير ده اتمسح من السجل لسه. تقدر ترجّعه.'}else{b.style.display='none';if($('undomsg'))$('undomsg').textContent=''}}
 if($('undodel'))$('undodel').onclick=function(){const o=getUndo();if(!o){drawRecs();return}try{const a=recs();if(!a.some(x=>x.id===o.rec.id))a.unshift(o.rec);localStorage.setItem(RK,JSON.stringify(a.slice(0,50)));localStorage.removeItem(UK)}catch(e){}drawRecs()};
-function setRecWarr(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){a[i].warr=Math.max(0,Math.round(numOf(val)));localStorage.setItem(RK,JSON.stringify(a));drawRecs()}}catch(e){}}
-function setRecSell(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){a[i].sell=Math.max(0,numOf(val));localStorage.setItem(RK,JSON.stringify(a));drawRecs()}}catch(e){}}
-function addPay(id,amt){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i<0)return;const r=a[i];const cur=(Array.isArray(r.pays)&&r.pays.length?r.pays.slice():(numOf(r.paid)>0?[{at:r.at||Date.now(),amt:numOf(r.paid)}]:[]));cur.push({at:Date.now(),amt:numOf(amt)});r.pays=cur;r.paid=cur.reduce(function(s2,p2){return s2+numOf(p2.amt)},0);localStorage.setItem(RK,JSON.stringify(a))}catch(e){}}
-function setRecPaid(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){const v=String(val||'').replace(/[^\d.]/g,'');if(v===''){delete a[i].paid;delete a[i].pays}else{a[i].paid=Math.max(0,+v||0);a[i].pays=[{at:Date.now(),amt:a[i].paid}]}localStorage.setItem(RK,JSON.stringify(a))}}catch(e){}}
-function setRecBuyer(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){a[i].buyer=String(val||'').trim().slice(0,40);localStorage.setItem(RK,JSON.stringify(a))}}catch(e){}}
-function setRecStatus(id,val){try{const a=recs();const i=a.findIndex(x=>x.id===id);if(i>-1){a[i].status=val;localStorage.setItem(RK,JSON.stringify(a))}}catch(e){}}
-function expKey(){const d=new Date();return 'laptop-check-exp-'+d.getFullYear()+'-'+(d.getMonth()+1)}
-function getExp(){try{return +localStorage.getItem(expKey())||0}catch(e){return 0}}
-const EK='laptop-check-expenses-v1';
-function exps(){try{const a=JSON.parse(localStorage.getItem(EK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
-function saveExps(a){try{localStorage.setItem(EK,JSON.stringify(a.slice(0,300)))}catch(e){}}
-function miscMonth(){const nd=new Date();return exps().filter(function(x){const d=new Date(x.at||0);return d.getMonth()===nd.getMonth()&&d.getFullYear()===nd.getFullYear()}).reduce((s2,x)=>s2+numOf(x.amt),0)}
-function drawExps(){const t=$('expT');if(!t)return;
-  const nd=new Date();const a=exps().filter(function(x){const d=new Date(x.at||0);return d.getMonth()===nd.getMonth()&&d.getFullYear()===nd.getFullYear()}).sort((x,y)=>(y.at||0)-(x.at||0));
-  if(!a.length){t.innerHTML='<tr><td class="note">مفيش مصاريف متفرقة الشهر ده.</td></tr>';if($('expTot'))$('expTot').textContent='';return}
-  t.innerHTML='<tr><th>الوصف</th><th>النوع</th><th>المبلغ</th><th></th></tr>'+a.map(function(x){return '<tr><td>'+esc(x.d||'')+'</td><td>'+esc(x.cat||'')+'</td><td>'+numOf(x.amt).toLocaleString('en-US')+'</td><td><a href="#" data-exdel="'+esc(x.id)+'" style="color:#b33">حذف</a></td></tr>'}).join('');
-  t.querySelectorAll('[data-exdel]').forEach(function(link){link.onclick=function(ev){ev.preventDefault();const id=link.getAttribute('data-exdel');saveExps(exps().filter(function(y){return y.id!==id}));drawExps();drawRecs()}});
-  if($('expTot'))$('expTot').textContent='إجمالي مصاريف الشهر المتفرقة: '+miscMonth().toLocaleString('en-US')+' جنيه';
-}
-if($('expAdd'))$('expAdd').onclick=function(){
-  const d=($('expD').value||'').trim(),amt=numOf($('expA').value),cat=$('expC').value||'أخرى';
-  if(!d){$('expD').focus();return}
-  if(!amt||amt<=0){$('expA').focus();return}
-  saveExps(exps().concat([{id:'e'+Date.now(),at:Date.now(),d:d.slice(0,60),amt:amt,cat:cat}]));
-  $('expD').value='';$('expA').value='';drawExps();drawRecs();
-};
-if($('expM')){$('expM').value=getExp()||'';$('expM').addEventListener('input',function(){try{const v=Math.max(0,+this.value||0);if(v)localStorage.setItem(expKey(),v);else localStorage.removeItem(expKey())}catch(e){}drawRecs()})}
-drawExps();
-function custPhone(s){const m=String(s||'').replace(/[^\d+]/g,'').match(/\+?\d{7,15}/);return m?m[0]:''}
-function custName(s){const t=String(s||'').trim();const ph=custPhone(t);let n=t;if(ph){n=t.replace(ph,'').replace(/[\s\-–—_/|,]+/g,' ').trim()}return n||(ph?'عميل '+ph.slice(-4):'')}
-function custList(){const map={};recs().filter(r=>r.status==='اتباع').forEach(function(r){const raw=(r.buyer||'').trim();if(!raw)return;const ph=custPhone(raw);const nm=custName(raw);const k=(nm+'|'+ph).toLowerCase();const c=map[k]||(map[k]={name:nm,phone:ph,count:0,total:0,last:0,models:[]});c.count++;c.total+=numOf(r.sell);if((r.at||0)>c.last)c.last=r.at||0;if(r.model)c.models.push(r.model)});return Object.keys(map).map(k=>map[k]).sort((a,b)=>b.total-a.total||b.last-a.last)}
-function custWa(p){let d=String(p||'').replace(/\D/g,'');if(!d)return'';if(d.indexOf('00')===0)d=d.slice(2);if(d.charAt(0)==='0'&&d.length===11)d='20'+d.slice(1);return d}
-function drawCust(){const t=$('custT');if(!t)return;const a=custList();
-  if(!a.length){t.innerHTML='<tr><td class="note">لسه مفيش عملاء مسجلين. سجّل جهاز كـ"اتباع" واكتب اسم أو تليفون المشتري في السجل.</td></tr>';if($('custTot'))$('custTot').textContent='';return}
-  t.innerHTML='<tr><th>العميل</th><th>التليفون</th><th>أجهزة</th><th>إجمالي الشراء</th><th>آخر عملية</th><th></th></tr>'+a.map(function(c){const wa=custWa(c.phone);const dd=c.last?new Date(c.last).toLocaleDateString('ar-EG'):'—';return '<tr><td>'+esc(c.name)+'</td><td dir="ltr" style="text-align:right">'+esc(c.phone||'—')+'</td><td>'+c.count+'</td><td>'+c.total.toLocaleString('en-US')+'</td><td style="font-size:12px;color:#666">'+dd+'</td><td style="white-space:nowrap">'+(c.phone?'<a href="tel:'+esc(c.phone)+'" style="color:#0a6">اتصال</a> ':'')+(wa?'<a href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="color:#0a6">واتساب</a>':'')+'</td></tr>'}).join('');
-  if($('custTot'))$('custTot').textContent='إجمالي العملاء: '+a.length+' | إجمالي مبيعاتهم: '+a.reduce((s2,c)=>s2+c.total,0).toLocaleString('en-US')+' جنيه';
-}
-if($('custtxt'))$('custtxt').onclick=async function(){const a=custList();const b=this;
-  if(!a.length){if($('custTot'))$('custTot').textContent='مفيش عملاء لسه.';return}
-  const txt='العملاء:\n'+a.map(function(c,i){return (i+1)+'. '+c.name+(c.phone?' - '+c.phone:'')+' - أجهزة: '+c.count+' - إجمالي: '+c.total.toLocaleString('en-US')+' جنيه'}).join('\n');
-  window.__lastCust=txt;
-  try{await Promise.race([navigator.clipboard.writeText(txt),new Promise((_,rj)=>setTimeout(rj,1500))])}catch(e){try{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e2){}}
-  b.textContent='اتنسخت ✔';setTimeout(function(){b.textContent='انسخ قايمة العملاء'},2500)};
-if($('custcsv'))$('custcsv').onclick=function(){const a=custList();
-  if(!a.length){if($('custTot'))$('custTot').textContent='مفيش عملاء لسه.';return}
-  const rows=[['العميل','التليفون','عدد الأجهزة','إجمالي الشراء','آخر عملية']].concat(a.map(c=>[c.name,c.phone,c.count,c.total,c.last?new Date(c.last).toISOString().slice(0,10):'']));
-  const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
-  const bl=new Blob([csv],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(bl);const a2=document.createElement('a');a2.href=u;a2.download='customers.csv';document.body.appendChild(a2);a2.click();a2.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
-  window.__lastCustCsv=csv;
-  if($('custTot'))$('custTot').textContent='تم تنزيل قايمة العملاء: '+a.length+' عميل.'};
-drawCust();
-const __rc=$('rec');if(__rc){__rc.addEventListener('input',function(){drawCust()});__rc.addEventListener('change',function(){drawCust()});__rc.addEventListener('click',function(){setTimeout(drawCust,300)})}
-function paidOf(r){return (r.paid==null||r.paid==='')?numOf(r.sell):numOf(r.paid)}
-function dueList(){return recs().filter(function(r){return r.status==='اتباع'&&numOf(r.sell)>0&&r.paid!=null&&r.paid!==''&&paidOf(r)<numOf(r.sell)}).map(function(r){const raw=(r.buyer||'').trim();const pays=Array.isArray(r.pays)?r.pays:[];const lastP=pays.length?Math.max.apply(null,pays.map(function(x){return numOf(x.at)})):0;return {id:r.id,name:custName(raw)||'عميل',phone:custPhone(raw),sell:numOf(r.sell),paid:paidOf(r),due:numOf(r.sell)-paidOf(r),at:r.at||0,model:r.model||'',last:lastP||(r.at||0),npays:pays.length}}).sort(function(a,b){return b.due-a.due})}
-function drawDue(){const t=$('dueT');if(!t)return;const a=dueList();
-  if(!a.length){t.innerHTML='<tr><td class="note">مفيش فلوس متبقية على حد. لو بعت بتقسيط اكتب المدفوع جنب الجهاز في السجل.</td></tr>';if($('dueTot'))$('dueTot').textContent='';return}
-  t.innerHTML='<tr><th>العميل</th><th>التليفون</th><th>إجمالي البيع</th><th>المدفوع</th><th>الباقي</th><th>آخر دفعة</th><th>دفعة جديدة</th><th></th></tr>'+a.map(function(c){const wa=custWa(c.phone);return '<tr><td>'+esc(c.name)+(c.model?'<br><span class="note">'+esc(c.model)+'</span>':'')+'</td><td dir="ltr" style="text-align:right">'+esc(c.phone||'—')+'</td><td>'+c.sell.toLocaleString('en-US')+'</td><td>'+c.paid.toLocaleString('en-US')+'</td><td style="color:#b33;font-weight:600">'+c.due.toLocaleString('en-US')+'</td><td style="font-size:12px;color:#666">'+(c.last?new Date(c.last).toLocaleDateString('ar-EG')+(c.npays?' ('+c.npays+')':''):'—')+'</td><td style="white-space:nowrap"><input class="payin" data-id="'+esc(c.id)+'" inputmode="numeric" placeholder="مبلغ" style="width:76px;font-family:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--line);border-radius:5px"><button class="sec payadd" data-id="'+esc(c.id)+'" style="font-size:12px;padding:3px 8px;margin-inline-start:4px">أضف</button></td><td style="white-space:nowrap">'+(c.phone?'<a href="tel:'+esc(c.phone)+'" style="color:#0a6">اتصال</a> ':'')+(wa?'<a href="https://wa.me/'+wa+'?text='+encodeURIComponent('أهلاً '+c.name+'، فاضل '+c.due.toLocaleString('en-US')+' جنيه من جهاز '+(c.model||'')+'. لو تحب نراجع الحساب أنا موجود.')+'" target="_blank" rel="noopener" style="color:#0a6">واتساب</a>':'')+'</td></tr>'}).join('');
-  t.querySelectorAll('.payadd').forEach(function(b){b.onclick=function(){const id=b.getAttribute('data-id');const inp=t.querySelector('.payin[data-id="'+id+'"]');const v=numOf(inp?inp.value:0);if(!v||v<=0){if(inp)inp.focus();return}addPay(id,v);drawDue();drawRecs()}});
-  if($('dueTot'))$('dueTot').textContent='إجمالي المتبقي عند العملاء: '+a.reduce((s2,c)=>s2+c.due,0).toLocaleString('en-US')+' جنيه ('+a.length+' عميل)';
-}
-if($('duetxt'))$('duetxt').onclick=async function(){const a=dueList();const b=this;
-  if(!a.length){if($('dueTot'))$('dueTot').textContent='مفيش فلوس متبقية على حد.';return}
-  const txt='المتبقي عند العملاء:\n'+a.map(function(c,i){return (i+1)+'. '+c.name+(c.phone?' - '+c.phone:'')+(c.model?' ('+c.model+')':'')+' - الباقي: '+c.due.toLocaleString('en-US')+' جنيه من '+c.sell.toLocaleString('en-US')+(c.last?' - آخر دفعة: '+new Date(c.last).toLocaleDateString('ar-EG'):'')}).join('\n')+'\nإجمالي المتبقي: '+a.reduce((s2,c)=>s2+c.due,0).toLocaleString('en-US')+' جنيه';
-  window.__lastDue=txt;
-  try{await Promise.race([navigator.clipboard.writeText(txt),new Promise((_,rj)=>setTimeout(rj,1500))])}catch(e){try{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e2){}}
-  b.textContent='اتنسخت ✔';setTimeout(function(){b.textContent='انسخ قايمة المتبقي'},2500)};
-if($('duecsv'))$('duecsv').onclick=function(){const a=dueList();
-  if(!a.length){if($('dueTot'))$('dueTot').textContent='مفيش فلوس متبقية على حد.';return}
-  const rows=[['العميل','التليفون','الجهاز','إجمالي البيع','المدفوع','الباقي','آخر دفعة']].concat(a.map(function(c){return [c.name,c.phone,c.model,c.sell,c.paid,c.due,c.last?new Date(c.last).toISOString().slice(0,10):'']}));
-  rows.push(['الإجمالي','','','','',a.reduce(function(s2,c){return s2+c.due},0),'']);
-  const csv='\ufeff'+rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
-  const bl=new Blob([csv],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(bl);const a2=document.createElement('a');a2.href=u;a2.download='due-payments.csv';document.body.appendChild(a2);a2.click();a2.remove();setTimeout(function(){URL.revokeObjectURL(u)},3000);
-  window.__lastDueCsv=csv;
-  if($('dueTot'))$('dueTot').textContent='تم تنزيل قايمة المتبقي: '+a.length+' عميل.'};
-
-drawDue();
-if(__rc){__rc.addEventListener('input',function(){drawDue()});__rc.addEventListener('change',function(){drawDue()});__rc.addEventListener('click',function(){setTimeout(drawDue,300)})}
 if($('recq'))$('recq').addEventListener('input',drawRecs);
 if($('recsort'))$('recsort').addEventListener('change',drawRecs);
 if($('recfilt'))$('recfilt').addEventListener('change',drawRecs);
@@ -1239,7 +1082,7 @@ $('cp').onclick=async()=>{
 };
 $('rf').onclick=()=>{
   const en=isEN(), inc=$('incname').checked;
-  const rows=reportLines().filter(([k])=>k!=='السعر المطلوب'&&(inc||k!=='العميل / رقم الفحص')).map(([k,v])=>{
+  const rows=reportLines().filter(([k])=>k!=='السعر المطلوب'&&(inc||k!=='صاحب الجهاز / رقم الفحص')).map(([k,v])=>{
     const vv=(k==='السيريال'?maskSerial(v):v);
     const kk=en?enKey(k):k, vvv=en?enVal(vv):vv;
     let c='';if(vv==='سليم')c=' class="ok"';else if(vv==='عيب')c=' class="bad"';
@@ -1273,31 +1116,6 @@ $('rf').onclick=()=>{
 
 
 
-/* ---------- profit calculator ---------- */
-if($('calcbtn'))$('calcbtn').onclick=function(){
-  const b=parseFloat($('buyP').value), sl=parseFloat($('sellP').value);
-  const ex=parseFloat(($('extraP')||{}).value)||0;
-  const m=$('calcmsg');
-  if(isNaN(b)||isNaN(sl)||b<=0){m.textContent='اكتب سعر الشراء وسعر البيع الأول.';return}
-  const profit=sl-b-ex, pct=Math.round(profit/b*100);
-  let t='الربح: '+profit.toLocaleString('en-US')+' جنيه ('+pct+'%)'+(ex>0?' بعد ما حسبت مصاريف '+ex.toLocaleString('en-US')+' جنيه':'')+' — رأس المال الحقيقي '+(b+ex).toLocaleString('en-US')+' جنيه.';
-  if(profit<=0)t='مفيش ربح — البيع أقل من الشراء ('+profit.toLocaleString('en-US')+' جنيه).';
-  const e=priceEst();
-  if(e){ if(sl>e.hi)t+=' — البيع أعلى من تقدير السوق ('+e.hi.toLocaleString('en-US')+' جنيه)، توقع تفاوض.'; else if(sl<e.lo)t+=' — البيع أقل من تقدير السوق ('+e.lo.toLocaleString('en-US')+' جنيه)، فيه مجال ترفع.'; }
-  {const mg=parseFloat(($('margP')||{}).value);if(mg>0){const need=Math.round((b+ex)*(1+mg/100));t+='\nعشان تكسب '+mg+'%: تبيع بـ'+need.toLocaleString('en-US')+' جنيه.'}}
-  const mdlq=($('mdl').value||'').trim().toLowerCase();
-  if(mdlq){
-    const same=recs().filter(r=>(r.model||'').toLowerCase().indexOf(mdlq)>=0);
-    const buys=same.filter(r=>r.buy>0);
-    if(buys.length){const av=Math.round(buys.reduce((s3,r)=>s3+r.buy,0)/buys.length);
-      t+='\nمتوسط اللي دفعته في نفس الموديل: '+av.toLocaleString('en-US')+' جنيه من '+buys.length+' جهاز.';
-      if(b>0&&b>av*1.15)t+=' السعر اللي بتحسب عليه أعلى من متوسطك بـ'+Math.round((b/av-1)*100)+'% — خد بالك.';
-    }
-    const stk=same.filter(r=>(r.status||'اتفحص')!=='اتباع');
-    if(stk.length)t+='\nعندك '+stk.length+' جهاز من نفس الموديل لسه ما اتباعش — متشتريش غير لو السعر أحسن.';
-  }
-  m.textContent=t;
-};
 
 /* ---------- battery health from powercfg ---------- */
 if($('pcfgbtn'))$('pcfgbtn').onclick=function(){
@@ -1322,10 +1140,9 @@ function applyQuick(on){
   const p1=$('p1')?$('p1').querySelector('.nav .acc'):null;
   const p3=$('p3')?$('p3').querySelector('.nav .acc'):null;
   const p5=$('p5')?$('p5').querySelector('.nav .sec'):null;
-  if(p1){p1.setAttribute('data-go',on?'3':'2');p1.textContent=on?'التالي: الاختبارات':'التالي: المواصفات'}
   if(p3){p3.setAttribute('data-go',on?'5':'4');p3.textContent=on?'التالي: التقرير':'التالي: الفحص الخارجي'}
   if(p5){p5.setAttribute('data-go',on?'3':'4')}
-  const p3b=$('p3')?$('p3').querySelector('.nav .sec'):null;if(p3b)p3b.setAttribute('data-go',on?'1':'2');
+  const p3b=$('p3')?$('p3').querySelector('.nav .sec'):null;if(p3b)p3b.setAttribute('data-go','2');
   try{localStorage.setItem(QK,on?'1':'0')}catch(e){}
 }
 if($('quick')){
@@ -1375,34 +1192,6 @@ if($('png'))$('png').onclick=function(){
   cv.toBlob(function(b){dlFile('laptop-check-report-'+today()+'.png',b)},'image/png');
 };
 
-/* ---------- compare two devices ---------- */
-const CK='laptop-check-compare-v1';
-function cmpData(){try{return JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch(e){return {}}}
-function snapDevice(){
-  const a=analyze();
-  return {at:Date.now(),model:(($('mdl').value||'').trim()||S.model||''),cpu:S.cpu||'',ram:S.ramGB||'',disk:S.disk||'',batt:S.batteryHealth||'',score:a.score,verdict:a.verdict,bad:a.bad||[],warn:a.warn||[]};
-}
-function drawCmp(){
-  const t=$('cmp');if(!t)return;
-  const d=cmpData();
-  {const cc=$('cmpcard');if(cc){if(!d.A&&!d.B)cc.classList.add('noprint');else cc.classList.remove('noprint')}}
-  if(!d.A&&!d.B){t.innerHTML='<tr><td class="note">لسه مفيش أجهزة متخزنة للمقارنة.</td></tr>';return}
-  const rows=[['الموديل','model'],['المعالج','cpu'],['الرام (GB)','ram'],['الهارد','disk'],['صحة البطارية %','batt'],['التقييم','score']];
-  let h='<tr><th></th><th>أ</th><th>ب</th></tr>';
-  rows.forEach(function(r){
-    const a=d.A?(d.A[r[1]]||'—'):'—', b=d.B?(d.B[r[1]]||'—'):'—';
-    h+='<tr><td>'+r[0]+'</td><td>'+esc(String(a))+'</td><td>'+esc(String(b))+'</td></tr>';
-  });
-  const va=d.A?(d.A.verdict||''):'—', vb=d.B?(d.B.verdict||''):'—';
-  h+='<tr><td>الحكم</td><td>'+esc(va)+'</td><td>'+esc(vb)+'</td></tr>';
-  const ba=d.A?((d.A.bad||[]).join(' / ')||'مفيش'):'—', bb=d.B?((d.B.bad||[]).join(' / ')||'مفيش'):'—';
-  h+='<tr><td>مشاكل</td><td>'+esc(ba)+'</td><td>'+esc(bb)+'</td></tr>';
-  t.innerHTML=h;
-}
-if($('cmpa'))$('cmpa').onclick=function(){const d=cmpData();d.A=snapDevice();try{localStorage.setItem(CK,JSON.stringify(d))}catch(e){}drawCmp();$('cmpa').textContent='اتخزن كأ ✓'};
-if($('cmpb'))$('cmpb').onclick=function(){const d=cmpData();d.B=snapDevice();try{localStorage.setItem(CK,JSON.stringify(d))}catch(e){}drawCmp();$('cmpb').textContent='اتخزن كب ✓'};
-if($('cmpclear'))$('cmpclear').onclick=function(){try{localStorage.removeItem(CK)}catch(e){}drawCmp();$('cmpa').textContent='خزّن كأ';$('cmpb').textContent='خزّن كب'};
-drawCmp();
 
 /* ---------- receipt ---------- */
 if($('rcptbtn'))$('rcptbtn').onclick=function(){
@@ -1437,7 +1226,7 @@ if($('stkbtn'))$('stkbtn').onclick=function(){
   document.body.classList.add('sticker');
   setTimeout(function(){window.print()},250);
 };
-addEventListener('afterprint',function(){document.body.classList.remove('sticker');document.body.classList.remove('ptagp');document.body.classList.remove('blankck');document.body.classList.remove('monthp');document.body.classList.remove('stockp')});
+addEventListener('afterprint',function(){document.body.classList.remove('sticker');document.body.classList.remove('blankck')});
 
 /* ---------- log export + backup ---------- */
 function dlFile(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
@@ -1445,7 +1234,7 @@ function today(){return new Date().toISOString().slice(0,10)}
 if($('recexp'))$('recexp').onclick=function(){
   const a=recs().slice().sort(function(x,y){return (y.at||0)-(x.at||0)});
   if(!a.length){$('recmsg').textContent='مفيش تقارير محفوظة تتصدّر لسه.';return}
-  const rows=[['التاريخ','الموديل','آخر 4 من السيريال','التقييم','الحكم','الحالة','سعر الشراء','سعر البيع','الربح','لينك التقرير']];
+  const rows=[['التاريخ','الموديل','آخر 4 من السيريال','الدرجة','الحكم','ساعات الهارد','استهلاك الهارد %','حرارة الهارد','عيوب','لينك التقرير']];
   a.forEach(function(r){
     rows.push([new Date(r.at||Date.now()).toLocaleString('ar-EG'),r.model||'',r.sn||'',(r.score!=null?r.score:''),r.verdict||'',(r.status||'اتفحص'),(r.buy>0?r.buy:''),(r.sell>0?r.sell:''),((r.buy>0&&r.sell>0)?(r.sell-r.buy):''),location.origin+location.pathname+'?r='+r.id]);
   });
@@ -1563,21 +1352,6 @@ $('discb').onclick=()=>{
   o.textContent='السعر الأساسي: '+base.toLocaleString('en-US')+' جنيه'+(!isNaN(ask)&&ask>0?' (المطلوب)':' (تقدير السوق)')+'\nالخصم المقترح: '+pct+'% = حوالي '+amt.toLocaleString('en-US')+' جنيه\nالسعر بعد الخصم: '+(base-amt).toLocaleString('en-US')+' جنيه'+(rp>0?'\nتكلفة الإصلاح المتوقعة: '+rp.toLocaleString('en-US')+' جنيه\nالسعر النهائي المقترح بعد الإصلاح: '+(base-amt-rp).toLocaleString('en-US')+' جنيه':'')+'\nالسبب: التقييم '+a.score+'/100'+(a.bad.length?' ومشاكل: '+a.bad.slice(0,3).join('، '):'')+'.';
   o.style.whiteSpace='pre-wrap';
 };
-$('adb').onclick=()=>{
-  const a=analyze(),mdl=(($('mdl').value||'').trim()||[(S.maker||''),(S.model||'')].join(' ').trim()||'لابتوب');
-  const L=['للبيع: '+mdl+' (مستعمل - اتفحص بالكامل)'];
-  if(S.cpu)L.push('المعالج: '+S.cpu);
-  if(S.ramGB)L.push('الرام: '+S.ramGB+' GB');
-  if(S.disk)L.push('التخزين: '+S.disk);
-  if(S.gpu)L.push('كارت الشاشة: '+S.gpu);
-  if(S.batteryHealth)L.push('صحة البطارية: '+S.batteryHealth+'%');
-  L.push('تقييم الفحص: '+a.score+' / 100 (درجة '+gradeOf(a)+')');
-  if(a.good.length)L.push('سليم: '+a.good.join('، '));
-  {const bb=a.bad.filter(x=>!/^(المواصفة المعلنة|علامة تلاعب)/.test(x));if(bb.length)L.push('ملاحظات بصراحة: '+bb.join('، '))}
-  L.push('الجهاز متفحص بتقرير مفصل وممكن أبعتلك التقرير. التواصل واتساب.');
-  const t=$('adtx');t.value=L.join('\n');t.style.display='block';$('adcp').style.display='inline-block';
-};
-$('adcp').onclick=()=>{const t=$('adtx');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')};$('adcp').textContent='اتنسخ ✔'};
 function syncNX(){
   $('dcpu').value=NX.dv?NX.dv.c||'':'';$('dram').value=NX.dv?NX.dv.r||'':'';$('dsto').value=NX.dv?NX.dv.s||'':'';
   decl();
@@ -1619,12 +1393,6 @@ $('touchb').onclick=()=>{
   d.querySelector('#tcx').onclick=e=>{e.stopPropagation();d.remove();NX.touch={max:mx};$('touchst').textContent='أقصى لمس: '+mx+(mx>=5?' (ممتاز)':mx>=2?' (متعدد شغال)':' (مفيش لمس متعدد)');drawRep()};
 };
 
-$('onel').onclick=()=>{
-  const a=analyze();const mdl=(($('mdl').value||'').trim()||[(S.maker||''),(S.model||'')].join(' ').trim()||'لابتوب');
-  const parts=[mdl,S.cpu,S.ramGB?S.ramGB+'GB رام':'',S.disk,S.batteryHealth?'بطارية '+S.batteryHealth+'%':'','تقييم '+a.score+'/100 (درجة '+gradeOf(a)+')'].filter(Boolean);
-  const t=parts.join(' | ');try{navigator.clipboard.writeText(t)}catch(e){}
-  const o=$('adtx');o.value=t;o.style.display='block';$('onel').textContent='اتنسخ ✔';
-};
 /* english for batch2-4 labels */
 (function(){
   const pairs=[[TAM,['Serial differs between BIOS and device/box','Bottom screws stripped or missing','Case seams opened or tool marks','Stickers/seals removed or covered','Screen/bezel color differs (replaced screen)','Battery non-original or swollen','Charger non-original or hot','Keyboard replaced / layout mismatch','Burnt smell, liquid damage or corrosion']],
@@ -1652,14 +1420,6 @@ $('negb').onclick=()=>{
 };
 
 /* ---------- batch7: buyback offer, refresh rate, charging state ---------- */
-$('buyb').onclick=()=>{
-  const o=$('buyout'),e=priceEst(),a=analyze(),g=gradeOf(a);
-  if(!e){o.textContent='محتاج المعالج الأول (خطوة المواصفات) عشان أقدّر السعر.';return}
-  const mid=Math.round((e.lo+e.hi)/2);const f={A:0.85,B:0.75,C:0.65,D:0.5}[g]||0.6;
-  const rp=parseFloat(($('repair')||{}).value)||0;
-  const offer=Math.max(0,Math.round((mid*f-rp)/50)*50);
-  o.textContent='تقدير السوق: '+mid.toLocaleString('en-US')+' جنيه\nالدرجة: '+g+' (معامل '+Math.round(f*100)+'%)'+(rp>0?'\nخصم الإصلاح: '+rp.toLocaleString('en-US')+' جنيه':'')+'\nعرض الشراء المقترح: '+offer.toLocaleString('en-US')+' جنيه'+(g.charAt(0)==='?'?'\nتنبيه: الفحص ناقص، النتيجة تقريبية.':'')+'\n(تقدير تقريبي، راجع أسعار السوق الحالية.)';
-};
 NX.hz=null;NX.chg=null;
 (function(){let n=0,t0=0;function f(t){if(!t0)t0=t;n++;if(t-t0<1000)requestAnimationFrame(f);else{const hz=Math.round(n/((t-t0)/1000));NX.hz=hz;try{drawRep()}catch(e){}}}try{requestAnimationFrame(f)}catch(e){}})();
 try{if(navigator.getBattery)navigator.getBattery().then(b=>{NX.chg={level:Math.round(b.level*100),charging:b.charging};try{drawRep()}catch(e){}})}catch(e){}
@@ -1670,17 +1430,6 @@ function cpuGenNum(){const m=(S.cpu||'').match(/i[3579]-(\d{4,5})/i);if(!m)retur
 const GEN_YEAR={2:2011,3:2012,4:2013,5:2014,6:2015,7:2016,8:2017,9:2018,10:2019,11:2020,12:2021,13:2022,14:2023};
 
 /* ---------- batch9: price tag, backup stamp ---------- */
-$('tagbtn').onclick=()=>{
-  const pr=parseFloat($('tagp').value);
-  if(!(pr>0)){alert('اكتب سعر العرض الأول.');return}
-  const a=analyze();
-  $('ptmodel').textContent=($('mdl').value||'').trim()||[(S.maker||''),(S.model||'')].join(' ').trim()||'لابتوب مستعمل';
-  const sp=[S.cpu,S.ramGB?S.ramGB+' GB رام':'',S.disk,S.batteryHealth?'البطارية '+S.batteryHealth+'%':''].filter(Boolean);
-  $('ptspecs').innerHTML=sp.map(x=>'<li>'+esc(x)+'</li>').join('');
-  $('ptgrade').textContent='تقييم الفحص: '+a.score+'/100 (درجة '+gradeOf(a)+') — '+inspNo();
-  $('ptprice').textContent=pr.toLocaleString('en-US')+' جنيه';
-  document.body.classList.add('ptagp');setTimeout(()=>window.print(),250);
-};
 if($('recbak')){const ob=$('recbak').onclick;$('recbak').onclick=function(){try{localStorage.setItem('laptop-check-lastbak',String(Date.now()))}catch(e){}try{drawRecs()}catch(e){}return ob&&ob.apply(this,arguments)}}
 /* ---------- batch10: fair price, fit, inspection no ---------- */
 function inspNo(){const sn=(S.serial||'').trim();const d=new Date();const p2=n=>String(n).padStart(2,'0');return 'INSP-'+String(d.getFullYear()).slice(2)+p2(d.getMonth()+1)+p2(d.getDate())+'-'+(sn.length>=4?sn.slice(-4):'0000')}
@@ -1712,96 +1461,18 @@ if($('fairbtn'))$('fairbtn').onclick=()=>{
   if(ask>0){const diff=ask-pr;extra=diff>0?' السعر المطلوب '+ask.toLocaleString('en-US')+' جنيه، أعلى من التقدير بـ '+diff.toLocaleString('en-US')+' جنيه — ده سلاحك في التفاوض.':diff<0?' السعر المطلوب '+ask.toLocaleString('en-US')+' جنيه، أقل من التقدير بـ '+Math.abs(diff).toLocaleString('en-US')+' جنيه — عرض كويس، راجع حالة الجهاز قبل ما توافق.':' السعر المطلوب مطابق للتقدير.'}
   const mdlNow=(($('mdl').value||'').trim()||S.model||'').toLowerCase();
   let hist='';
-  if(mdlNow){const same=recs().filter(r=>(r.model||'').toLowerCase()===mdlNow&&r.sell>0);if(same.length){const av=Math.round(same.reduce((s3,r)=>s3+r.sell,0)/same.length);hist=' شفت الموديل ده في سجلك قبل كده: اتباع بـ '+av.toLocaleString('en-US')+' جنيه في المتوسط ('+same.length+' مرة).'}}
   let scLine='';
   if(mdlNow){const sm2=recs().filter(r=>(r.model||'').toLowerCase()===mdlNow&&r.score!=null);if(sm2.length){const av2=Math.round(sm2.reduce((s3,r)=>s3+r.score,0)/sm2.length);const cur2=analyze().score;scLine=' نفس الموديل في سجلك متوسطه '+av2+'/100، والجهاز ده '+cur2+'/100'+(cur2>av2?' (أحسن من المتوسط).':cur2<av2?' (أقل من المتوسط).':'.');}}
   out.textContent='تقدير محلي: '+pr.toLocaleString('en-US')+' جنيه. تقريبي، ومبني على المعالج والرام والهارد وصحة البطارية ومصروف الإصلاح. مش سعر السوق النهائي.'+extra+hist+scLine;
 };
-if($('monthbtn'))$('monthbtn').onclick=function(){
-  const all=recs();const nd=new Date();
-  const cur=all.filter(r=>{const d=new Date(r.at||0);return d.getMonth()===nd.getMonth()&&d.getFullYear()===nd.getFullYear()});
-  const sold=cur.filter(r=>numOf(r.sell)>0&&numOf(r.buy)>0);
-  const totB=sold.reduce((s2,r)=>s2+numOf(r.buy),0),totS=sold.reduce((s2,r)=>s2+numOf(r.sell),0),totR=sold.reduce((s2,r)=>s2+numOf(r.rep),0);
-  const best=sold.slice().sort((x,y)=>(numOf(y.sell)-numOf(y.buy)-numOf(y.rep))-(numOf(x.sell)-numOf(x.buy)-numOf(x.rep)))[0];
-  const sc=cur.filter(r=>r.score!=null);const avg=sc.length?Math.round(sc.reduce((s2,r)=>s2+r.score,0)/sc.length):0;
-  const F=n=>n?n.toLocaleString('en-US')+' جنيه':'—';
-  $('mmonth').textContent=nd.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
-  $('mrows').innerHTML=[['أجهزة اتفحصت',String(cur.length)],['أجهزة اتباعت',String(sold.length)],['إجمالي الشراء',F(totB)],['إجمالي البيع',F(totS)],['إجمالي الربح',F(totS-totB-totR)],['أعلى ربح جهاز',best?((numOf(best.sell)-numOf(best.buy)-numOf(best.rep)).toLocaleString('en-US')+' جنيه — '+(best.model||'')):'—'],['متوسط التقييم',avg?avg+'/100':'—']].concat(totR?[['إجمالي الصيانة',F(totR)]]:[]).concat((getExp()+miscMonth())?[['مصاريف الشهر',F(getExp()+miscMonth())],['صافي الشهر',F(totS-totB-totR-getExp()-miscMonth())]]:[]).map(r=>'<tr><td style="padding:1.5mm 0;color:#555;width:45mm">'+r[0]+'</td><td>'+esc(r[1])+'</td></tr>').join('');
-  $('mlist').innerHTML=sold.length?sold.map(r=>'<tr><td style="padding:1.5mm 0">'+esc(r.model||'')+'</td><td class="ltr">'+esc(r.sn||'')+'</td><td>'+numOf(r.buy).toLocaleString('en-US')+'</td><td>'+numOf(r.sell).toLocaleString('en-US')+'</td><td>'+(numOf(r.sell)-numOf(r.buy)-numOf(r.rep)).toLocaleString('en-US')+'</td></tr>').join(''):'<tr><td colspan="5" style="padding:2mm 0">مفيش أجهزة اتباعت الشهر ده.</td></tr>';
-  const stock=all.filter(r=>numOf(r.buy)>0&&(r.status||'اتفحص')!=='اتباع').sort((x,y)=>(x.at||0)-(y.at||0)).slice(0,12);
-  $('mstock').innerHTML=stock.length?stock.map(r=>{const days=Math.max(0,Math.round((Date.now()-(r.at||0))/864e5));return '<tr><td style="padding:1.5mm 0">'+esc(r.model||'')+'</td><td class="ltr">'+esc(r.sn||'')+'</td><td>'+numOf(r.buy).toLocaleString('en-US')+'</td><td'+(days>30?' style="font-weight:700"':'')+'>'+days+'</td></tr>'}).join(''):'<tr><td colspan="4" style="padding:2mm 0">مفيش أجهزة في المخزون.</td></tr>';
-  document.body.classList.add('monthp');setTimeout(()=>window.print(),250);
-};
-if($('monthcsv'))$('monthcsv').onclick=function(){
-  const all=recs();const nd=new Date();
-  const cur=all.filter(r=>{const d=new Date(r.at||0);return d.getMonth()===nd.getMonth()&&d.getFullYear()===nd.getFullYear()});
-  const sold=cur.filter(r=>numOf(r.sell)>0&&numOf(r.buy)>0);
-  const totB=sold.reduce((s2,r)=>s2+numOf(r.buy),0),totS=sold.reduce((s2,r)=>s2+numOf(r.sell),0),totR=sold.reduce((s2,r)=>s2+numOf(r.rep),0);
-  const ex=getExp()+miscMonth();
-  const rows=[['الشهر',nd.toLocaleDateString('ar-EG',{month:'long',year:'numeric'})],
-    ['أجهزة اتفحصت',cur.length],['أجهزة اتباعت',sold.length],
-    ['إجمالي الشراء',totB],['إجمالي البيع',totS],['إجمالي الربح',totS-totB-totR],
-    ['مصاريف الشهر',ex],['صافي الشهر',totS-totB-totR-ex],[],
-    ['الجهاز','آخر 4 من السيريال','شراء','بيع','ربح']]
-    .concat(sold.map(r=>[r.model||'',r.sn||'',numOf(r.buy),numOf(r.sell),numOf(r.sell)-numOf(r.buy)-numOf(r.rep)]));
-  const csv='\ufeff'+rows.map(r=>r.map(c=>{const v=String(c==null?'':c);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
-  const b=new Blob([csv],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(b);const a=document.createElement('a');
-  a.href=u;a.download='ملخص-الشهر-'+nd.getFullYear()+'-'+(nd.getMonth()+1)+'.csv';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(u),4000);
-};
-if($('monthtxt'))$('monthtxt').onclick=async function(){
-  const all=recs();const nd=new Date();
-  const cur=all.filter(r=>{const d=new Date(r.at||0);return d.getMonth()===nd.getMonth()&&d.getFullYear()===nd.getFullYear()});
-  const sold=cur.filter(r=>numOf(r.sell)>0&&numOf(r.buy)>0);
-  const totB=sold.reduce((s2,r)=>s2+numOf(r.buy),0),totS=sold.reduce((s2,r)=>s2+numOf(r.sell),0),totR=sold.reduce((s2,r)=>s2+numOf(r.rep),0);
-  const ex=getExp()+miscMonth();const net=totS-totB-totR-ex;
-  const txt='ملخص '+nd.toLocaleDateString('ar-EG',{month:'long',year:'numeric'})+':\nأجهزة اتفحصت: '+cur.length+'\nأجهزة اتباعت: '+sold.length+'\nإجمالي البيع: '+totS.toLocaleString('en-US')+' جنيه\nإجمالي الشراء: '+totB.toLocaleString('en-US')+' جنيه'+(totR?'\nصيانة: '+totR.toLocaleString('en-US')+' جنيه':'')+(ex?'\nمصاريف: '+ex.toLocaleString('en-US')+' جنيه':'')+'\nصافي الربح: '+net.toLocaleString('en-US')+' جنيه';
-  window.__lastMonthTxt=txt;const b=this;
-  try{await Promise.race([navigator.clipboard.writeText(txt),new Promise((_,rj)=>setTimeout(rj,1500))])}catch(e){try{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e2){}}
-  b.textContent='اتنسخ ✔';setTimeout(function(){b.textContent='انسخ ملخص الشهر'},2500);
-};
-if($('stocktxt'))$('stocktxt').onclick=async function(){
-  const st=recs().filter(r=>(r.status||'اتفحص')!=='اتباع'&&(r.status||'')!=='مرتجع');
-  const m=$('recstats');
-  if(!st.length){if(m)m.textContent=(m.textContent||'')+'\nمفيش أجهزة معروضة للبيع.';return}
-  const txt='أجهزة متاحة:\n'+st.map((r,i)=>(i+1)+'. '+(r.model||'جهاز')+(r.score!=null?' - تقييم الفحص '+r.score+'/100':'')+(r.sell>0?' - '+Number(r.sell).toLocaleString('en-US')+' جنيه':'')).join('\n')+'\nكل الأجهزة متفحصة وعليها تقرير.';
-  window.__lastStock=txt;const b=this;
-  try{await Promise.race([navigator.clipboard.writeText(txt),new Promise((_,rj)=>setTimeout(rj,1500))])}catch(e){try{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e2){}}
-  b.textContent='اتنسخت ✔';setTimeout(()=>{b.textContent='انسخ قايمة المعروض للبيع'},2500);
-};
-if($('instb'))$('instb').onclick=function(){
-  const out=$('instout');const p=numOf($('instP').value),r=numOf($('instR').value),d=numOf($('instD').value),n=Math.round(numOf($('instN').value));
-  if(!p||p<=0){out.textContent='اكتب السعر الكاش الأول.';return}
-  if(!n||n<1||n>60){out.textContent='عدد الشهور لازم يكون من 1 لـ 60.';return}
-  if(d>=p){out.textContent='المقدم أكبر من السعر الكاش.';return}
-  if(r<0||r>100){out.textContent='نسبة الزيادة لازم تكون من 0 لـ 100.';return}
-  const rest=p-d;const tot=Math.round(rest*(1+r/100));const m=Math.ceil(tot/n);
-  out.textContent='القسط الشهري: '+m.toLocaleString('en-US')+' جنيه لمدة '+n+' شهر.\nإجمالي اللي هتاخده: '+(tot+d).toLocaleString('en-US')+' جنيه (منهم مقدم '+d.toLocaleString('en-US')+').\nالزيادة عن الكاش: '+(tot-rest).toLocaleString('en-US')+' جنيه.\nتقريبي — راجع شروط الشركة اللي بتقسّط من خلالها قبل ما توعد العميل.';
-  window.__lastInst=out.textContent;
-};
 if($('repairstxt'))$('repairstxt').onclick=async function(){
-  const all=recs().filter(r=>(r.bad||[]).length>0&&(r.status||'اتفحص')!=='اتباع');
+  const all=recs().filter(r=>(r.bad||[]).length>0);
   const m=$('recstats');
   if(!all.length){if(m)m.textContent=(m.textContent||'')+'\nمفيش أجهزة عليها عيوب مسجلة.';return}
-  const txt='أجهزة محتاجة صيانة:\n'+all.map(function(r,i){return (i+1)+'. '+(r.model||'جهاز')+(r.score!=null?' - تقييم '+r.score+'/100':'')+' - عيوب: '+(r.bad||[]).join('، ')}).join('\n')+'\nكل جهاز فيه عيوب مسجلة في الفحص.';
+  const txt='تقارير فيها عيوب:\n'+all.map(function(r,i){return (i+1)+'. '+(r.model||'جهاز')+(r.score!=null?' - تقييم '+r.score+'/100':'')+' - عيوب: '+(r.bad||[]).join('، ')}).join('\n')+'\nكل جهاز فيه عيوب مسجلة في الفحص.';
   window.__lastRepair=txt;const b=this;
   try{await Promise.race([navigator.clipboard.writeText(txt),new Promise((_,rj)=>setTimeout(rj,1500))])}catch(e){try{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e2){}}
   b.textContent='اتنسخت ✔';setTimeout(()=>{b.textContent='انسخ قايمة الصيانة'},2500);
-};
-if($('trb'))$('trb').onclick=function(){
-  const out=$('trout');const v=numOf($('trV').value),p=numOf($('trP').value);
-  if(!p||p<=0){out.textContent='اكتب سعر الجهاز الجديد الأول.';return}
-  if(v===0){out.textContent='تقدير جهاز العميل صفر — يعني بيع كاش: العميل هيدفع '+p.toLocaleString('en-US')+' جنيه.';return}
-  const diff=p-v;
-  out.textContent=(diff>0?'العميل هيدفع: '+diff.toLocaleString('en-US')+' جنيه فرق.':'الفرق في صالح العميل: '+Math.abs(diff).toLocaleString('en-US')+' جنيه — يعني انت اللي هتدفع له الفرق، راجع التقدير.')+'\nتقدير جهازه: '+v.toLocaleString('en-US')+' جنيه | سعر الجديد: '+p.toLocaleString('en-US')+' جنيه.\nحساب تقديري، ومش بيتحفظ في التقرير.';
-  window.__lastTrade=out.textContent;
-};
-if($('stockprint'))$('stockprint').onclick=function(){
-  const st=recs().filter(r=>(r.status||'اتفحص')!=='اتباع'&&(r.status||'')!=='مرتجع');
-  $('srows').innerHTML=st.length?st.map(function(r){const d=Math.max(0,Math.round((Date.now()-(r.at||0))/864e5));return '<tr><td style="padding:1.5mm 0">'+esc(r.model||'')+'</td><td class="ltr">'+esc(r.sn||'')+'</td><td>'+(numOf(r.sell)>0?numOf(r.sell).toLocaleString('en-US'):'—')+'</td><td>'+(r.score!=null?r.score+'/100':'—')+'</td><td>'+d+'</td></tr>'}).join(''):'<tr><td colspan="5" style="padding:2mm 0">مفيش أجهزة في المخزون.</td></tr>';
-  $('sdate').textContent=new Date().toLocaleDateString('ar-EG');
-  window.__stockRows=st.length;
-  document.body.classList.add('stockp');setTimeout(()=>window.print(),250);
 };
 if($('blankbtn'))$('blankbtn').onclick=()=>{document.body.classList.add('blankck');setTimeout(()=>window.print(),250)};
 if($('fitbtn'))$('fitbtn').onclick=()=>{
@@ -1827,7 +1498,7 @@ $('aib').onclick=async()=>{
     $('aiout').className='ai';
     $('aiout').textContent=d.analysis||('التحليل مش متاح دلوقتي ('+(d.aiError?'الخدمة مشغولة':'')+'). التقرير اتحفظ، جرب تاني بعد شوية.');
     priceAI();
-    if(d.id){const u=location.origin+location.pathname+'?r='+d.id;$('lnk').innerHTML='<a href="'+u+'">لينك التقرير المحفوظ</a>';drawQR(u);drawRep();try{localStorage.setItem('laptop-check-lastrep',u)}catch(e){}saveRec({id:d.id,at:Date.now(),model:($('mdl').value||'').trim(),score:analyze().score,buy:numOf($('buyP')?$('buyP').value:0),sell:numOf($('sellP')?$('sellP').value:0),sn:(function(){const s2=(S.serial||'').trim();return s2.length>4?s2.slice(-4):s2})(),verdict:analyze().verdict,inote:($('inotes')?$('inotes').value:''),bad:(analyze().bad||[]).slice(0,6),rep:numOf($('repair')?$('repair').value:0)})}
+    if(d.id){const u=location.origin+location.pathname+'?r='+d.id;$('lnk').innerHTML='<a href="'+u+'">لينك التقرير المحفوظ</a>';drawQR(u);drawRep();try{localStorage.setItem('laptop-check-lastrep',u)}catch(e){}saveRec({id:d.id,at:Date.now(),model:($('mdl').value||'').trim(),score:analyze().score,sh:S.smartHours,sw:S.smartWear,st:S.smartTemp,swr:S.smartWritten,sn:(function(){const s2=(S.serial||'').trim();return s2.length>4?s2.slice(-4):s2})(),verdict:analyze().verdict,inote:($('inotes')?$('inotes').value:''),bad:(analyze().bad||[]).slice(0,6)})}
   }catch(e){$('aiout').className='ai note';$('aiout').textContent='حصل خطأ في الاتصال. اتأكد من النت وجرب تاني.'}
   b.disabled=false;b.textContent='حلل واحفظ تاني';
 };
