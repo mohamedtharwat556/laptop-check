@@ -377,7 +377,7 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <div class="fld noprint" style="grid-template-columns:1fr;margin-top:8px"><textarea id="inotes" style="direction:rtl;text-align:right;font-family:inherit;font-size:13px;min-height:56px" placeholder="ملاحظات ليك انت بس (مش بتظهر في التقرير ولا في الطباعة)"></textarea></div><div class="noprint" id="notechips" style="margin-top:6px"></div>
 <div class="row noprint" id="voicebox"><button class="sec" id="voicemic">🎤 سجّل ملاحظة صوتية</button><span class="note" id="voicest"></span></div>
 <div id="voiceout" class="noprint" style="display:none;margin-top:8px"><audio id="voiceaud" controls style="width:100%;max-width:420px"></audio><div class="row"><a class="sec" id="voicedl" download="ملاحظة-صوتية.webm">نزّل التسجيل</a></div><p class="note" style="margin:6px 0 0">التسجيل ده ليك وانت بتفحص — مش بيتحفظ في التقرير ولا اللينك المشترك. نزّله لو عايز تبعته للعميل.</p></div>
-<div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" id="pr">طباعة / PDF</button><button class="sec" id="png">التقرير كصورة</button><button class="sec" id="rf">التقرير كملف</button><label class="ck" style="padding:0;margin-inline-start:6px"><input type="checkbox" id="en"><span>التقرير بالإنجليزي</span></label></div>
+<div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" id="pr">طباعة / PDF</button><button class="sec" id="png">التقرير كصورة</button><button class="sec" id="rf">التقرير كملف</button><button class="sec" id="lastrep">آخر تقرير محفوظ</button><label class="ck" style="padding:0;margin-inline-start:6px"><input type="checkbox" id="en"><span>التقرير بالإنجليزي</span></label></div>
 <div class="note" id="cpn"></div></div>
 <div class="card" id="pricecard"><h3>السعر السوقي التقريبي</h3>
 <p class="note">تقدير من مواصفات الجهاز وحالته، للتفاوض بس — مش سعر عرض حقيقي. السعر مش بيتحفظ في التقرير ولا في اللينك المشترك. اتأكد من عروض السوق في اللينكات قبل ما تحدد سعر.</p>
@@ -390,7 +390,7 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <div class="row noprint"><label class="ck" style="padding:0"><span>سعر الشراء:</span><input type="number" id="buyP" inputmode="numeric" style="width:110px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
 <label class="ck" style="padding:0;margin-inline-start:10px"><span>سعر البيع:</span><input type="number" id="sellP" inputmode="numeric" style="width:110px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
 <label class="ck" style="padding:0;margin-inline-start:10px"><span>مصاريف إضافية (شاحن/شنطة/تركيب):</span><input type="number" id="extraP" inputmode="numeric" style="width:110px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label>
-<button class="sec" id="calcbtn">احسب</button></div>
+<label class="ck" style="padding:0;margin-inline-start:10px"><span>الهامش اللي عايزه %:</span><input type="number" id="margP" inputmode="numeric" style="width:80px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label><button class="sec" id="calcbtn">احسب</button></div>
 <div class="note" id="calcmsg" style="margin-top:6px"></div></div>
 <div class="card" id="disccard"><h3>الخصم المقترح للتفاوض</h3>
 <p class="note">لك انت وقت التفاوض، مش بيظهر في التقرير ولا في اللينك.</p>
@@ -1098,6 +1098,9 @@ $('wa').onclick=()=>{
   if(window.__lastQR)t+='\n\n'+(en?'Full report: ':'التقرير كامل: ')+window.__lastQR;
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 };
+$('lastrep').onclick=function(){let u='';try{u=localStorage.getItem('laptop-check-lastrep')||''}catch(e){}
+  if(!u){$('cpn').textContent='مفيش تقرير محفوظ لسه — اضغط "حلل واحفظ التقرير" الأول.';return}
+  $('cpn').textContent='فتحت آخر تقرير محفوظ.';window.open(u,'_blank');};
 $('cp').onclick=async()=>{
   try{await navigator.clipboard.writeText(plain());$('cpn').textContent='اتنسخ.'}catch(e){
     const ta=document.createElement('textarea');ta.value=plain();document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();$('cpn').textContent='اتنسخ.'}
@@ -1149,6 +1152,7 @@ if($('calcbtn'))$('calcbtn').onclick=function(){
   if(profit<=0)t='مفيش ربح — البيع أقل من الشراء ('+profit.toLocaleString('en-US')+' جنيه).';
   const e=priceEst();
   if(e){ if(sl>e.hi)t+=' — البيع أعلى من تقدير السوق ('+e.hi.toLocaleString('en-US')+' جنيه)، توقع تفاوض.'; else if(sl<e.lo)t+=' — البيع أقل من تقدير السوق ('+e.lo.toLocaleString('en-US')+' جنيه)، فيه مجال ترفع.'; }
+  {const mg=parseFloat(($('margP')||{}).value);if(mg>0){const need=Math.round((b+ex)*(1+mg/100));t+='\nعشان تكسب '+mg+'%: تبيع بـ'+need.toLocaleString('en-US')+' جنيه.'}}
   const mdlq=($('mdl').value||'').trim().toLowerCase();
   if(mdlq){
     const same=recs().filter(r=>(r.model||'').toLowerCase().indexOf(mdlq)>=0);
@@ -1619,7 +1623,7 @@ $('aib').onclick=async()=>{
     $('aiout').className='ai';
     $('aiout').textContent=d.analysis||('التحليل مش متاح دلوقتي ('+(d.aiError?'الخدمة مشغولة':'')+'). التقرير اتحفظ، جرب تاني بعد شوية.');
     priceAI();
-    if(d.id){const u=location.origin+location.pathname+'?r='+d.id;$('lnk').innerHTML='<a href="'+u+'">لينك التقرير المحفوظ</a>';drawQR(u);drawRep();saveRec({id:d.id,at:Date.now(),model:($('mdl').value||'').trim(),score:analyze().score,buy:numOf($('buyP')?$('buyP').value:0),sell:numOf($('sellP')?$('sellP').value:0),sn:(function(){const s2=(S.serial||'').trim();return s2.length>4?s2.slice(-4):s2})(),verdict:analyze().verdict,inote:($('inotes')?$('inotes').value:'')})}
+    if(d.id){const u=location.origin+location.pathname+'?r='+d.id;$('lnk').innerHTML='<a href="'+u+'">لينك التقرير المحفوظ</a>';drawQR(u);drawRep();try{localStorage.setItem('laptop-check-lastrep',u)}catch(e){}saveRec({id:d.id,at:Date.now(),model:($('mdl').value||'').trim(),score:analyze().score,buy:numOf($('buyP')?$('buyP').value:0),sell:numOf($('sellP')?$('sellP').value:0),sn:(function(){const s2=(S.serial||'').trim();return s2.length>4?s2.slice(-4):s2})(),verdict:analyze().verdict,inote:($('inotes')?$('inotes').value:'')})}
   }catch(e){$('aiout').className='ai note';$('aiout').textContent='حصل خطأ في الاتصال. اتأكد من النت وجرب تاني.'}
   b.disabled=false;b.textContent='حلل واحفظ تاني';
 };
