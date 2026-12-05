@@ -250,7 +250,7 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <select id="recsort" class="noprint" style="font-family:inherit;margin-bottom:6px"><option value="new">الأحدث أولاً</option><option value="hi">الأعلى تقييماً</option><option value="lo">الأقل تقييماً</option></select>
 <div class="row noprint" style="margin-bottom:6px"><label class="ck" style="padding:0"><span>مصاريف الشهر (إيجار/مواصلات):</span><input type="number" id="expM" inputmode="numeric" style="width:120px;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px"></label></div><table id="rec"></table>
 <p class="note" style="margin-bottom:0">السجل محفوظ على الجهاز ده بس (مش على السيرفر)، عشان ترجع لأي تقرير حفظته من غير ما تدور على اللينك.</p>
-<div class="row noprint" style="margin-top:8px"><button class="sec" id="monthbtn">اطبع ملخص الشهر</button><button class="sec" id="recexp">تصدير السجل Excel/CSV</button><button class="sec" id="monthcsv">ملخص الشهر Excel/CSV</button><button class="sec" id="recclear" style="font-size:12px;padding:3px 10px">مسح السجل</button></div></div>
+<div class="row noprint" style="margin-top:8px"><button class="sec" id="monthbtn">اطبع ملخص الشهر</button><button class="sec" id="recexp">تصدير السجل Excel/CSV</button><button class="sec" id="monthcsv">ملخص الشهر Excel/CSV</button><button class="sec" id="stocktxt">انسخ قايمة المعروض للبيع</button><button class="sec" id="recclear" style="font-size:12px;padding:3px 10px">مسح السجل</button></div></div>
 <div class="card" id="backupcard"><h3>نسخة احتياطية من سجلك</h3>
 <p class="note">السجل ومسودة الفحص محفوظين في المتصفح ده بس. لو غيّرت المتصفح أو الجهاز أو اتمسحت بيانات المتصفح، نزّل نسخة من هنا واسترجعها بعدين.</p>
 <div class="row noprint"><button class="sec" id="recbak">نزّل نسخة احتياطية</button><button class="sec" id="recres">استرجع من نسخة</button><input type="file" id="recfile" accept=".json,application/json" style="display:none"></div>
@@ -1615,6 +1615,14 @@ if($('monthcsv'))$('monthcsv').onclick=function(){
   const b=new Blob([csv],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(b);const a=document.createElement('a');
   a.href=u;a.download='ملخص-الشهر-'+nd.getFullYear()+'-'+(nd.getMonth()+1)+'.csv';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(u),4000);
+};
+if($('stocktxt'))$('stocktxt').onclick=async function(){
+  const st=recs().filter(r=>(r.status||'اتفحص')!=='اتباع'&&(r.status||'')!=='مرتجع');
+  const m=$('recstats');
+  if(!st.length){if(m)m.textContent=(m.textContent||'')+'\nمفيش أجهزة معروضة للبيع.';return}
+  const txt='أجهزة متاحة:\n'+st.map((r,i)=>(i+1)+'. '+(r.model||'جهاز')+(r.score!=null?' - تقييم الفحص '+r.score+'/100':'')+(r.sell>0?' - '+Number(r.sell).toLocaleString('en-US')+' جنيه':'')).join('\n')+'\nكل الأجهزة متفحصة وعليها تقرير.';
+  try{await navigator.clipboard.writeText(txt)}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+  window.__lastStock=txt;this.textContent='اتنسخت ✔';const b=this;setTimeout(()=>{b.textContent='انسخ قايمة المعروض للبيع'},2500);
 };
 if($('blankbtn'))$('blankbtn').onclick=()=>{document.body.classList.add('blankck');setTimeout(()=>window.print(),250)};
 if($('fitbtn'))$('fitbtn').onclick=()=>{
