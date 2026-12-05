@@ -267,6 +267,11 @@ body.quickmode #steps [data-go="2"],body.quickmode #steps [data-go="4"],body.qui
 <button class="sec" id="expAdd" style="margin-inline-start:8px">أضف مصروف</button></div>
 <table id="expT" style="margin-top:8px"></table>
 <div class="note" id="expTot"></div></div>
+<div class="card noprint" id="custcard"><h3>دفتر العملاء</h3>
+<p class="note">كل اللي اشتروا منك، وأرقامهم، وإجمالي كل عميل. بيتجمع أوتوماتيك من الأجهزة اللي حالتها "اتباع" والاسم أو التليفون مكتوب في خانة المشتري.</p>
+<div class="row noprint"><button class="sec" id="custtxt">انسخ قايمة العملاء</button><button class="sec" id="custcsv">قايمة العملاء Excel/CSV</button></div>
+<table id="custT" style="margin-top:8px"></table>
+<div class="note" id="custTot"></div></div>
 <div class="nav"><span></span><button class="acc" data-go="2">التالي: المواصفات</button></div>
 </section>
 
@@ -1153,6 +1158,30 @@ if($('expAdd'))$('expAdd').onclick=function(){
 };
 if($('expM')){$('expM').value=getExp()||'';$('expM').addEventListener('input',function(){try{const v=Math.max(0,+this.value||0);if(v)localStorage.setItem(expKey(),v);else localStorage.removeItem(expKey())}catch(e){}drawRecs()})}
 drawExps();
+function custPhone(s){const m=String(s||'').replace(/[^\d+]/g,'').match(/\+?\d{7,15}/);return m?m[0]:''}
+function custName(s){const t=String(s||'').trim();const ph=custPhone(t);let n=t;if(ph){n=t.replace(ph,'').replace(/[\s\-–—_/|,]+/g,' ').trim()}return n||(ph?'عميل '+ph.slice(-4):'')}
+function custList(){const map={};recs().filter(r=>r.status==='اتباع').forEach(function(r){const raw=(r.buyer||'').trim();if(!raw)return;const ph=custPhone(raw);const nm=custName(raw);const k=(nm+'|'+ph).toLowerCase();const c=map[k]||(map[k]={name:nm,phone:ph,count:0,total:0,last:0,models:[]});c.count++;c.total+=numOf(r.sell);if((r.at||0)>c.last)c.last=r.at||0;if(r.model)c.models.push(r.model)});return Object.keys(map).map(k=>map[k]).sort((a,b)=>b.total-a.total||b.last-a.last)}
+function custWa(p){let d=String(p||'').replace(/\D/g,'');if(!d)return'';if(d.indexOf('00')===0)d=d.slice(2);if(d.charAt(0)==='0'&&d.length===11)d='20'+d.slice(1);return d}
+function drawCust(){const t=$('custT');if(!t)return;const a=custList();
+  if(!a.length){t.innerHTML='<tr><td class="note">لسه مفيش عملاء مسجلين. سجّل جهاز كـ"اتباع" واكتب اسم أو تليفون المشتري في السجل.</td></tr>';if($('custTot'))$('custTot').textContent='';return}
+  t.innerHTML='<tr><th>العميل</th><th>التليفون</th><th>أجهزة</th><th>إجمالي الشراء</th><th>آخر عملية</th><th></th></tr>'+a.map(function(c){const wa=custWa(c.phone);const dd=c.last?new Date(c.last).toLocaleDateString('ar-EG'):'—';return '<tr><td>'+esc(c.name)+'</td><td dir="ltr" style="text-align:right">'+esc(c.phone||'—')+'</td><td>'+c.count+'</td><td>'+c.total.toLocaleString('en-US')+'</td><td style="font-size:12px;color:#666">'+dd+'</td><td style="white-space:nowrap">'+(c.phone?'<a href="tel:'+esc(c.phone)+'" style="color:#0a6">اتصال</a> ':'')+(wa?'<a href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="color:#0a6">واتساب</a>':'')+'</td></tr>'}).join('');
+  if($('custTot'))$('custTot').textContent='إجمالي العملاء: '+a.length+' | إجمالي مبيعاتهم: '+a.reduce((s2,c)=>s2+c.total,0).toLocaleString('en-US')+' جنيه';
+}
+if($('custtxt'))$('custtxt').onclick=async function(){const a=custList();const b=this;
+  if(!a.length){if($('custTot'))$('custTot').textContent='مفيش عملاء لسه.';return}
+  const txt='العملاء:\n'+a.map(function(c,i){return (i+1)+'. '+c.name+(c.phone?' - '+c.phone:'')+' - أجهزة: '+c.count+' - إجمالي: '+c.total.toLocaleString('en-US')+' جنيه'}).join('\n');
+  window.__lastCust=txt;
+  try{await Promise.race([navigator.clipboard.writeText(txt),new Promise((_,rj)=>setTimeout(rj,1500))])}catch(e){try{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e2){}}
+  b.textContent='اتنسخت ✔';setTimeout(function(){b.textContent='انسخ قايمة العملاء'},2500)};
+if($('custcsv'))$('custcsv').onclick=function(){const a=custList();
+  if(!a.length){if($('custTot'))$('custTot').textContent='مفيش عملاء لسه.';return}
+  const rows=[['العميل','التليفون','عدد الأجهزة','إجمالي الشراء','آخر عملية']].concat(a.map(c=>[c.name,c.phone,c.count,c.total,c.last?new Date(c.last).toISOString().slice(0,10):'']));
+  const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const bl=new Blob([csv],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(bl);const a2=document.createElement('a');a2.href=u;a2.download='customers.csv';document.body.appendChild(a2);a2.click();a2.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
+  window.__lastCustCsv=csv;
+  if($('custTot'))$('custTot').textContent='تم تنزيل قايمة العملاء: '+a.length+' عميل.'};
+drawCust();
+const __rc=$('rec');if(__rc){__rc.addEventListener('input',function(){drawCust()});__rc.addEventListener('change',function(){drawCust()});__rc.addEventListener('click',function(){setTimeout(drawCust,300)})}
 if($('recq'))$('recq').addEventListener('input',drawRecs);
 if($('recsort'))$('recsort').addEventListener('change',drawRecs);
 if($('recfilt'))$('recfilt').addEventListener('change',drawRecs);
