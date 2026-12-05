@@ -387,7 +387,7 @@ body.quickmode #steps [data-go="4"],body.quickmode #steps [data-go="6"],body.qui
 <p class="note" style="flex:1;min-width:200px;margin:0">الكود ده بيفتح التقرير المحفوظ على الموبايل بالكاميرا. ينفع تطبعه وتلزقه على الجهاز، أو تبعته للمشتري مع التقرير.</p></div>
 <div class="row noprint"><button class="sec" id="stkbtn">اطبع ملصق الجهاز</button><span class="note">ملصق صغير فيه الموديل وآخر 4 من السيريال والتقييم وكود التقرير.</span></div></div>
 <div class="card noprint" id="blankcard"><h3>شيك ليست فاضية للطباعة</h3>
-<p class="note">تطبع ورقة فاضية تاخدها معاك وانت بتفحص جهاز في محل أو عند بائع، وتعلّم فيها بالقلم.</p>
+<p class="note">تطبع ورقة فاضية تاخدها معاك وانت بتفحص جهاز عند بائع أو قبل ما تشتريه، وتعلّم فيها بالقلم.</p>
 <div class="row noprint"><button class="sec" id="blankbtn" type="button">اطبع الشيك ليست</button></div></div>
 <div class="card noprint" id="faircard"><h3>تقدير سعر عادل (من غير نت)</h3>
 <p class="note">حساب محلي تقريبي من المعالج والرام والهارد وصحة البطارية ومصروف الإصلاح. مش سعر السوق النهائي، بس نقطة بداية للتفاوض.</p>
@@ -1051,7 +1051,7 @@ function drawRecs(){
     const d=new Date(r.at).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
     const scTxt=r.score!=null?r.score+'/100':'—';
     const badl=(r.bad||[]).length?'<br><span class="note">عيوب: '+esc((r.bad||[]).slice(0,3).join('، '))+'</span>':'';
-    return '<tr><td>'+d+'</td><td>'+esc(r.model||'بدون موديل')+(r.sn?'<br><span class="note">سيريال: '+esc(r.sn)+'</span>':'')+(r.inote?'<br><span class="note">ملاحظة: '+esc(r.inote)+'</span>':'')+badl+'</td><td>'+scTxt+'</td><td class="ltr" style="font-size:12px">'+esc(ssdLine(r)||'—')+'</td><td><a href="?r='+encodeURIComponent(r.id)+'">فتح</a> <a href="#" data-del="'+esc(r.id)+'" style="color:#b33">حذف</a></td></tr>';
+    return '<tr><td>'+d+'</td><td>'+esc(r.model||'بدون موديل')+(r.sn?'<br><span class="note">سيريال: '+esc(r.sn)+'</span>':'')+(r.inote?'<br><span class="note">ملاحظة: '+esc(r.inote)+'</span>':'')+badl+'</td><td>'+scTxt+'</td><td style="font-size:12px;white-space:nowrap">'+esc(ssdLine(r)||'—')+'</td><td><a href="?r='+encodeURIComponent(r.id)+'">فتح</a> <a href="#" data-del="'+esc(r.id)+'" style="color:#b33">حذف</a></td></tr>';
   }).join('');
   $('rec').querySelectorAll('[data-del]').forEach(function(a2){a2.onclick=function(ev){ev.preventDefault();const id=a2.getAttribute('data-del');if(confirm('تحذف التقرير ده من السجل؟ التقرير نفسه مش هيتأثر.')){try{const rr=recs().filter(function(x){return x.id===id})[0];if(rr)localStorage.setItem(UK,JSON.stringify({rec:rr,at:Date.now()}));localStorage.setItem(RK,JSON.stringify(recs().filter(function(x){return x.id!==id})))}catch(e2){}drawRecs()}}});
 }
