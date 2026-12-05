@@ -266,7 +266,7 @@ body.quickmode #steps [data-go="4"],body.quickmode #steps [data-go="6"],body.qui
 <div class="row"><button class="acc" id="parse">حلّل</button><button class="sec" id="clr">مسح</button></div></div>
 <div class="card"><span class="tag">ج - يدوي</span><h3>اكتب من Settings &gt; System &gt; About</h3><div id="man"></div></div>
 <div class="card"><h3>المواصفات المجمعة</h3><table id="specs"></table><div id="specwarn"></div></div><div class="card"><h3>صحة البطارية من تقرير ويندوز</h3>
-<p class="note">في ويندوز: Win + R ثم <span class="ltr">cmd</span> ثم <span class="ltr">powercfg /batteryreport</span>. هيتفتح ملف في المتصفح، دوّر على <span class="ltr">DESIGN CAPACITY</span> و <span class="ltr">FULL CHARGE CAPACITY</span> و <span class="ltr">CYCLE COUNT</span>، وانسخ الجزء ده والصقه هنا.</p>
+<p class="note">بيتم أوتوماتيك لما تشغّل <span class="ltr">run-check.bat</span>. لو مش شغّلته: في ويندوز Win + R ثم <span class="ltr">cmd</span> ثم <span class="ltr">powercfg /batteryreport</span>. هيتفتح ملف في المتصفح، دوّر على <span class="ltr">DESIGN CAPACITY</span> و <span class="ltr">FULL CHARGE CAPACITY</span> و <span class="ltr">CYCLE COUNT</span>، وانسخ الجزء ده والصقه هنا.</p>
 <div class="fld" style="grid-template-columns:1fr"><textarea id="pcfg" style="direction:ltr;text-align:left;font-family:monospace;font-size:12px;min-height:60px" placeholder="DESIGN CAPACITY  42,000 mWh&#10;FULL CHARGE CAPACITY  33,000 mWh&#10;CYCLE COUNT  240"></textarea></div>
 <div class="row noprint"><button class="sec" id="pcfgbtn">استخرج صحة البطارية</button><span class="note" id="pcfgmsg"></span></div></div>
 
@@ -291,7 +291,7 @@ body.quickmode #steps [data-go="4"],body.quickmode #steps [data-go="6"],body.qui
 <div class="seg" data-k="شاشة"><label class="ok"><input type="radio" name="t1"><span>سليمة</span></label><label class="bad"><input type="radio" name="t1"><span>فيها عيب</span></label><label class="na"><input type="radio" name="t1"><span>لم تُفحص</span></label></div></div>
 
 <div class="test"><h3>الكاميرا</h3>
-<button class="acc" id="camb">تشغيل</button><video id="vid" autoplay playsinline muted></video>
+<button class="acc" id="camb">تشغيل</button><button class="sec" id="camoff" style="display:none">إيقاف الكاميرا</button><video id="vid" autoplay playsinline muted></video>
 <div class="note" id="camn"></div>
 <div class="seg" data-k="كاميرا"><label class="ok"><input type="radio" name="t3"><span>سليمة</span></label><label class="bad"><input type="radio" name="t3"><span>عاطلة</span></label><label class="na"><input type="radio" name="t3"><span>لم تُفحص</span></label></div></div>
 
@@ -338,6 +338,10 @@ body.quickmode #steps [data-go="4"],body.quickmode #steps [data-go="6"],body.qui
 <div class="card noprint" id="touchcard"><h3>اختبار اللمس المتعدد</h3><p class="note" style="margin-top:0">للشاشات اللمس: حط كذا صباع في نفس الوقت وهيتعدّوا. اقفل بزرار الخروج.</p>
 <button class="sec" id="touchb" type="button">ابدأ اختبار اللمس</button> <span class="note" id="touchst"></span></div>
 <div class="card" id="lockcard"><h3>الأقفال والتفعيل</h3><p class="note" style="margin-top:0">حاجات بتبوّظ الشراء لو اتأخرت. اسأل وجرّب.</p><div id="locklist"></div></div>
+<div class="test"><h3>سرعة النت (واي فاي)</h3>
+<p class="note">بيقيس التحميل والرفع والبنق من غير أي تثبيت. محتاج نت شغال وقت القياس.</p>
+<button class="acc" id="spdb">ابدأ القياس</button><span class="note" id="spdmsg"></span>
+<div class="note" id="spdout" style="white-space:pre-line;margin-top:6px"></div></div>
 <div class="nav"><button class="sec" data-go="2">السابق</button><button class="acc" data-go="4">التالي: الفحص الخارجي</button></div>
 </section>
 
@@ -538,6 +542,7 @@ const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[
 const STEPS=['البيانات','المواصفات','الاختبارات','الخارجي','التقرير','نصائح','فلاشة ويندوز','تسطيب البرامج'];
 $('steps').innerHTML=STEPS.map((s,i)=>`<button data-go="${i+1}"><span class="n">${i+1}</span>${s}</button>`).join('');
 function go(n){
+  try{if(typeof camStop==='function')camStop()}catch(e){}
   curStep=n;if(typeof saveDraft==='function')saveDraft();
   document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('on',i+1==n));
   document.querySelectorAll('#steps button').forEach((b,i)=>b.classList.toggle('on',i+1==n));
@@ -563,7 +568,7 @@ function initAuto(){
 function drawAuto(){$('auto').innerHTML=Object.entries(auto).map(([k,v])=>`<tr><td>${k}</td><td class="ltr">${esc(v)}</td></tr>`).join('')}
 
 /* ---------- specs ---------- */
-const FIELDS=[['maker','الشركة'],['model','الموديل'],['serial','السيريال'],['cpu','المعالج'],['ramGB','الرام (GB)'],['gpu','كارت الشاشة'],['disk','الهارد'],['smartWear','استهلاك الهارد SSD %'],['smartHours','ساعات تشغيل الهارد'],['smartTemp','حرارة الهارد °C'],['smartWritten','إجمالي المكتوب على الهارد (GB)'],['os','النظام'],['batteryHealth','صحة البطارية %']];
+const FIELDS=[['maker','الشركة'],['model','الموديل'],['serial','السيريال'],['cpu','المعالج'],['ramGB','الرام (GB)'],['gpu','كارت الشاشة'],['disk','الهارد'],['smartWear','استهلاك الهارد SSD %'],['smartHours','ساعات تشغيل الهارد'],['smartTemp','حرارة الهارد °C'],['smartWritten','إجمالي المكتوب على الهارد (GB)'],['os','النظام'],['batteryHealth','صحة البطارية %'],['batteryDesign','سعة البطارية من المصنع (mWh)'],['batteryFull','سعة البطارية الفعلية دلوقتي (mWh)']];
 function gen(cpu){
   if(!cpu)return '';
   const m=cpu.match(/i[3579]-(\d{4,5})/i);
@@ -593,6 +598,9 @@ function fromJSON(j){
     S.smartDetail=j.smart.map(x=>[x.name,x.wear!=null?'استهلاك '+x.wear+'%':'',x.powerOnHours!=null?x.powerOnHours+' ساعة':'',x.temperature!=null?x.temperature+'°':'',x.writtenGB!=null?x.writtenGB+' GB مكتوب':''].filter(Boolean).join(' - ')).join(' ; ');
   }
   setSpec('os',j.os);setSpec('batteryHealth',j.batteryHealthPercent);setSpec('biosVersion',j.biosVersion);
+  if(j.batteryDesign)setSpec('batteryDesign',Number(j.batteryDesign).toLocaleString('en-US'));
+  if(j.batteryFull)setSpec('batteryFull',Number(j.batteryFull).toLocaleString('en-US'));
+  if(j.batteryCycles)S.batteryCycles=j.batteryCycles;
 }
 function fromText(t){
   const g=re=>{const m=t.match(re);return m?m[1].trim():''};
@@ -730,14 +738,67 @@ px.onclick=()=>{ci++;if(ci>=cols.length)pxEnd();else pxShow()};
 function pxEnd(){px.style.display='none';if(document.fullscreenElement)document.exitFullscreen()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&px.style.display==='block')pxEnd()});
 /* camera / mic / speakers / pad */
+let camStream=null,micStream=null;
+function camStop(){
+  let had=false;
+  if(camStream){had=true;camStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});camStream=null}
+  const v=$('vid');if(v){try{v.pause()}catch(e){};v.srcObject=null}
+  if($('camoff'))$('camoff').style.display='none';
+  if($('camb'))$('camb').textContent='تشغيل';
+  if(had&&$('camn'))$('camn').textContent='الكاميرا اتقفلت والمؤشر طفي.';
+}
+function micStop(){
+  if(micStream){micStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});micStream=null;if($('mic'))$('mic').style.width='0%';if($('micn'))$('micn').textContent='الميكروفون اتقفل.'}
+}
 $('camb').onclick=async()=>{
-  try{const s=await navigator.mediaDevices.getUserMedia({video:true});$('vid').srcObject=s;
+  if(camStream){camStop();return}
+  try{const s=await navigator.mediaDevices.getUserMedia({video:true});camStream=s;$('vid').srcObject=s;
     const t=s.getVideoTracks()[0],st=t.getSettings();$('camn').textContent=t.label+' - '+st.width+'x'+st.height;
+    if($('camoff'))$('camoff').style.display='';
+    t.addEventListener('ended',()=>{if(camStream===s)camStop()});
   }catch(e){$('camn').textContent='مفيش كاميرا أو الإذن مرفوض ('+e.name+')'}
 };
+if($('camoff'))$('camoff').onclick=function(){camStop()};
+
+/* ---------- internet speed test ---------- */
+if($('spdb'))$('spdb').onclick=async function(){
+  const b=this,msg=$('spdmsg'),out=$('spdout');
+  b.disabled=true;out.textContent='';msg.textContent='بيقيس البنق...';
+  try{
+    const pings=[];
+    for(let i=0;i<3;i++){
+      const t0=performance.now();
+      await fetch('https://speed.cloudflare.com/__down?bytes=0&r='+Math.random(),{cache:'no-store'});
+      pings.push(performance.now()-t0);
+    }
+    const ping=Math.round(Math.min.apply(null,pings));
+    msg.textContent='بيقيس التحميل...';
+    const dlB=10000000;const t1=performance.now();
+    const r1=await fetch('https://speed.cloudflare.com/__down?bytes='+dlB+'&r='+Math.random(),{cache:'no-store'});
+    const buf=await r1.arrayBuffer();
+    const dlS=Math.max(0.05,(performance.now()-t1)/1000);
+    const down=(buf.byteLength*8/1e6)/dlS;
+    msg.textContent='بيقيس الرفع...';
+    const upB=2000000;const blob=new Blob([new Uint8Array(upB)]);
+    const t2=performance.now();
+    await fetch('https://speed.cloudflare.com/__up',{method:'POST',body:blob,headers:{'content-type':'application/octet-stream'}});
+    const upS=Math.max(0.05,(performance.now()-t2)/1000);
+    const up=(upB*8/1e6)/upS;
+    NX.spd={down:Math.round(down*10)/10,up:Math.round(up*10)/10,ping:ping};
+    out.textContent='تحميل: '+NX.spd.down+' ميجابت/ث\nرفع: '+NX.spd.up+' ميجابت/ث\nبنق: '+NX.spd.ping+' ms';
+    msg.textContent='اتقاس.';
+    try{drawRep()}catch(e){}
+  }catch(e){
+    msg.textContent='القياس مش متاح دلوقتي. اتأكد إن فيه نت وجرب تاني.';
+  }
+  b.disabled=false;
+};
+addEventListener('pagehide',function(){camStop();micStop()});
+addEventListener('beforeunload',function(){camStop();micStop()});
+document.addEventListener('visibilitychange',function(){if(document.hidden){camStop();micStop()}});
 let actx;
 $('micb').onclick=async()=>{
-  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});
+  try{const s=micStream=await navigator.mediaDevices.getUserMedia({audio:true});
     actx=actx||new (window.AudioContext||window.webkitAudioContext)();
     const a=actx.createAnalyser();a.fftSize=512;actx.createMediaStreamSource(s).connect(a);
     const d=new Uint8Array(a.fftSize);
@@ -940,6 +1001,9 @@ function reportLines(){
   if(NX.hz&&NX.hz>=50)L.push(['معدل تحديث الشاشة (تقريبي)',(NX.hz>=130?'144':NX.hz>=100?'120':'60')+' Hz']);
   if(NX.chg)L.push(['حالة الشحن وقت الفحص',NX.chg.level+'% '+(NX.chg.charging?'(الشاحن متوصل)':'(على البطارية)')]);
   {const h=Object.keys(NX.hand).filter(k=>NX.hand[k]).length;if(h)L.push(['جاهزية التسليم',h+' / '+HANDS.length])}
+  if(S.batteryCycles)L.push(['دورات شحن البطارية',String(S.batteryCycles)]);
+  {const bf=parseFloat(S.batteryFull),bd=parseFloat(S.batteryDesign);if(bf&&bd)L.push(['البطارية: الفعلي مقابل المصنع',bf.toLocaleString('en-US')+' من '+bd.toLocaleString('en-US')+' mWh ('+Math.round(100*bf/bd)+'%)'])}
+  if(NX.spd)L.push(['سرعة النت (واي فاي)',NX.spd.down+' ميجابت تحميل · '+NX.spd.up+' ميجابت رفع · بنق '+NX.spd.ping+' ms']);
   {const a=analyze();L.push(['الدرجة',gradeOf(a)])}
   {const a=analyze();L.push(['التقييم',a.score+' / 100 - '+a.verdict])}
   if($('notes').value.trim())L.push(['ملاحظات',$('notes').value.trim()]);

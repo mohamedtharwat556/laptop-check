@@ -87,10 +87,27 @@ $cpu  = Get-CimInstance Win32_Processor | Select-Object -First 1
 $ram  = Get-CimInstance Win32_PhysicalMemory
 $gpu  = Get-CimInstance Win32_VideoController
 $bat  = Get-CimInstance Win32_Battery
-$full = (Get-CimInstance -Namespace root\wmi -ClassName BatteryFullChargedCapacity).FullChargedCapacity
-$des  = (Get-CimInstance -Namespace root\wmi -ClassName BatteryStaticData).DesignedCapacity
+$full = $null; $des = $null; $cycles = $null
+try { $full = (Get-CimInstance -Namespace root\wmi -ClassName BatteryFullChargedCapacity -ErrorAction Stop).FullChargedCapacity | Select-Object -First 1 } catch {}
+try { $des  = (Get-CimInstance -Namespace root\wmi -ClassName BatteryStaticData -ErrorAction Stop).DesignedCapacity | Select-Object -First 1 } catch {}
+if ((-not $full) -or (-not $des)) {
+  try {
+    $bx = Join-Path $env:TEMP 'laptop-check-battery.xml'
+    & powercfg.exe /batteryreport /xml /output $bx | Out-Null
+    if (Test-Path $bx) {
+      [xml]$bxml = Get-Content -Path $bx -Encoding UTF8
+      $b0 = @($bxml.BatteryReport.Batteries.Battery) | Select-Object -First 1
+      if ($b0) {
+        if (-not $des  -and $b0.DesignCapacity)     { $des  = [int]$b0.DesignCapacity }
+        if (-not $full -and $b0.FullChargeCapacity) { $full = [int]$b0.FullChargeCapacity }
+        if ($b0.CycleCount) { $cycles = [int]$b0.CycleCount }
+      }
+      Remove-Item -Path $bx -Force -ErrorAction SilentlyContinue
+    }
+  } catch {}
+}
 $batHealth = $null
-if ($full -and $des) { $batHealth = [math]::Round(100 * ($full | Select-Object -First 1) / ($des | Select-Object -First 1)) }
+if ($full -and $des -and $des -gt 0) { $batHealth = [math]::Round(100 * $full / $des) }
 
 $disks = @()
 if (Get-Command Get-PhysicalDisk -ErrorAction SilentlyContinue) {
@@ -154,6 +171,9 @@ $r = [ordered]@{
   smart     = @($smartList)
   batteryPercent = $bat.EstimatedChargeRemaining
   batteryHealthPercent = $batHealth
+  batteryDesign = $des
+  batteryFull = $full
+  batteryCycles = $cycles
   date      = (Get-Date).ToString('s')
 }
 
@@ -179,7 +199,8 @@ foreach ($s in $r.smart) {
   $wr = if ($null -ne $s.writtenGB) { "$($s.writtenGB) GB written" } else { '' }
   Write-Host "SMART : $($s.name) wear=$w hours=$h temp=$t $wr [$($s.source)]"
 }
-if ($batHealth) { Write-Host "Battery health: $batHealth %" }
+if ($batHealth) { Write-Host "Battery: $batHealth % ($full of $des mWh)" }
+elseif ($des) { Write-Host "Battery design: $des mWh (full charge not readable)" }
 Write-Host ''
 Write-Host "Result copied to clipboard and saved as: $path"
 Write-Host 'Go back to the page and paste it (Ctrl+V).'
