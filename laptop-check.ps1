@@ -34,7 +34,7 @@ public static class NvmeSmart {
     IntPtr h = CreateFileW(@"\\.\PhysicalDrive" + drive, 0x80000000u | 0x40000000u, 3u, IntPtr.Zero, 3u, 0u, IntPtr.Zero);
     if (h == new IntPtr(-1)) return null;
     try {
-      int q = 8, sp = 40, outLen = sp + 512;
+      int q = 8, sp = 40, outLen = 8 + sp + 512;
       byte[] inBuf = new byte[q + sp];
       BitConverter.GetBytes(49u).CopyTo(inBuf, 0);
       BitConverter.GetBytes(0u).CopyTo(inBuf, 4);
@@ -48,8 +48,9 @@ public static class NvmeSmart {
       byte[] outBuf = new byte[outLen];
       uint ret = 0;
       if (!DeviceIoControl(h, 0x2D1400u, inBuf, (uint)inBuf.Length, outBuf, (uint)outBuf.Length, out ret, IntPtr.Zero)) return null;
-      int off = (int)BitConverter.ToUInt32(outBuf, 16);
-      if (off < 8 || off + 512 > outBuf.Length) off = sp;
+      // output = 8-byte descriptor header + protocol data struct (40 bytes); ProtocolDataOffset sits at byte 8+16
+      int off = 8 + (int)BitConverter.ToUInt32(outBuf, 24);
+      if (off < 48 || off + 512 > outBuf.Length) off = 8 + sp;
       byte[] data = new byte[512];
       Array.Copy(outBuf, off, data, 0, 512);
       return data;
@@ -58,12 +59,34 @@ public static class NvmeSmart {
 }
 '@
 
+function Get-AtaSmartHours([int]$diskNumber) {
+  # Fallback 3: ATA SMART attribute 9 (power-on hours) from WMI. Works on SATA drives, usually not on NVMe.
+  try {
+    $fp = @(Get-CimInstance -Namespace root\wmi -ClassName MSStorageDriver_FailurePredictData -ErrorAction Stop)
+    $idx = 0
+    foreach ($f in $fp) {
+      $v = $f.VendorSpecific
+      if ($v -and $v.Length -ge 362) {
+        for ($i = 2; $i + 11 -lt 362; $i += 12) {
+          if ($v[$i] -eq 9) {
+            $h = [int64]$v[$i + 5] + 256 * [int64]$v[$i + 6] + 65536 * [int64]$v[$i + 7]
+            if ($h -gt 0) { return @{ hours = $h; idx = $idx } }
+          }
+        }
+      }
+      $idx++
+    }
+  } catch {}
+  return $null
+}
+
 function Get-NvmeSmart([int]$diskNumber) {
   try {
     if (-not ('NvmeSmart' -as [type])) { Add-Type -TypeDefinition $nvmeSrc -Language CSharp -ErrorAction Stop }
     $d = [NvmeSmart]::ReadLog([uint32]$diskNumber, [uint32]2)
     if (-not $d -or $d.Length -lt 160) { return $null }
     $hours = [BitConverter]::ToUInt64($d, 128)
+    if ($hours -gt 2000000) { return $null }
     $duw = [BitConverter]::ToUInt64($d, 48)
     $tK = [BitConverter]::ToUInt16($d, 1)
     $tempC = 0
@@ -127,7 +150,7 @@ foreach ($dsk in $disks) {
   $num = -1
   if ([int]::TryParse([string]$dsk.DeviceId, [ref]$num)) { $nv = Get-NvmeSmart $num }
 
-  $wear = $null; $hours = $null; $temp = $null; $written = $null; $srcs = @()
+  $wear = $null; $hours = $null; $temp = $null; $written = $null; $srcs = @(); $why = @()
 
   if ($nv) {
     $srcs += 'nvme'
@@ -142,6 +165,24 @@ foreach ($dsk in $disks) {
     if ($null -ne $rc.PowerOnHours -and $rc.PowerOnHours -gt 0) { $hours = $rc.PowerOnHours }
     if ($null -ne $rc.Temperature -and ($null -eq $temp -or $temp -le 0)) { $temp = $rc.Temperature }
   }
+  # Fallback 2: look the counter up again by DeviceId through Get-PhysicalDisk
+  if (-not $hours -and $num -ge 0 -and (Get-Command Get-StorageReliabilityCounter -ErrorAction SilentlyContinue)) {
+    try {
+      $rc2 = Get-PhysicalDisk | Where-Object { [string]$_.DeviceId -eq [string]$num } | Get-StorageReliabilityCounter
+      if ($rc2 -and $null -ne $rc2.PowerOnHours -and $rc2.PowerOnHours -gt 0) { $hours = $rc2.PowerOnHours; $srcs += 'windows2' }
+      if ($rc2 -and $null -ne $rc2.Wear -and $null -eq $wear) { $wear = $rc2.Wear }
+    } catch {}
+  }
+  # Fallback 3: ATA SMART attribute 9 from WMI
+  if (-not $hours) {
+    $ah = Get-AtaSmartHours $num
+    if ($ah) { $hours = $ah.hours; $srcs += 'wmi-ata' }
+  }
+  if (-not $hours) {
+    if (-not $nv -and -not $rc) { $why += 'the drive refused both the NVMe log and the Windows counters' }
+    elseif (-not $nv) { $why += 'NVMe log not readable, Windows counter has no power-on hours' }
+    else { $why += 'drive reports 0 power-on hours' }
+  }
 
   $smartList += [ordered]@{
     name         = $dsk.FriendlyName
@@ -152,6 +193,7 @@ foreach ($dsk in $disks) {
     readErrors   = $(if ($rc) { $rc.ReadErrorsTotal } else { $null })
     writeErrors  = $(if ($rc) { $rc.WriteErrorsTotal } else { $null })
     source       = ($srcs -join '+')
+    hoursNote    = ($why -join '; ')
   }
 }
 
@@ -194,10 +236,11 @@ Write-Host "GPU   : $($r.gpus -join ' | ')"
 foreach ($d in $r.disks) { Write-Host "Disk  : $($d.name) $($d.sizeGB)GB $($d.type) health=$($d.health)" }
 foreach ($s in $r.smart) {
   $w = if ($null -ne $s.wear) { "$($s.wear)%" } else { 'n/a' }
-  $h = if ($null -ne $s.powerOnHours) { "$($s.powerOnHours) h" } else { 'n/a' }
+  $h = if ($null -ne $s.powerOnHours) { "$($s.powerOnHours)" } else { 'N/A' }
   $t = if ($null -ne $s.temperature) { "$($s.temperature)C" } else { 'n/a' }
   $wr = if ($null -ne $s.writtenGB) { "$($s.writtenGB) GB written" } else { '' }
   Write-Host "SMART : $($s.name) wear=$w hours=$h temp=$t $wr [$($s.source)]"
+  if ($null -eq $s.powerOnHours -and $s.hoursNote) { Write-Host "Hours : N/A - $($s.hoursNote)" }
 }
 if ($batHealth) { Write-Host "Battery: $batHealth % ($full of $des mWh)" }
 elseif ($des) { Write-Host "Battery design: $des mWh (full charge not readable)" }

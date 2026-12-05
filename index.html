@@ -571,8 +571,9 @@ function fromJSON(j){
     const hrs=j.smart.map(x=>parseFloat(x.powerOnHours)).filter(v=>!isNaN(v));
     const temps=j.smart.map(x=>parseFloat(x.temperature)).filter(v=>!isNaN(v));
     const wrs=j.smart.map(x=>parseFloat(x.writtenGB)).filter(v=>!isNaN(v));
-    if(wears.length)setSpec('smartWear',Math.max.apply(null,wears));
-    if(hrs.length)setSpec('smartHours',Math.max.apply(null,hrs));
+    if(wears.length)setSpec('smartWear',Math.max.apply(null,wears));else S.smartWear='غير متاح';
+    if(hrs.length)setSpec('smartHours',Math.max.apply(null,hrs));else S.smartHours='غير متاح';
+    {const hn=j.smart.map(x=>x.hoursNote).filter(Boolean);if(hn.length&&!hrs.length)S.smartNote=hn[0]}
     if(temps.length)S.smartTemp=Math.max.apply(null,temps);
     if(wrs.length)setSpec('smartWritten',Math.max.apply(null,wrs));
     const srcs=j.smart.map(x=>x.source).filter(Boolean);if(srcs.length)S.smartSrc=srcs[0];
@@ -610,7 +611,7 @@ function drawSpecs(){
   if(S.smartTemp!=null)S.smartTempShow=S.smartTemp+'°'
   $('specs').innerHTML=FIELDS.map(([k,l])=>{let v=S[k];if(k==='cpu'&&v){const g=gen(v);if(g)v+='  ('+g+')'}
     return `<tr><td>${l}</td><td class="ltr">${v?esc(v):'<span class="note" style="font-family:Cairo">لم يُدخل</span>'}</td></tr>`}).join('')+
-    [['cpuCores','أنوية'],['ramDetail','شرائح الرام'],['biosVersion','BIOS']].filter(([k])=>S[k]).map(([k,l])=>`<tr><td>${l}</td><td class="ltr">${esc(S[k])}</td></tr>`).join('');
+    [['cpuCores','أنوية'],['ramDetail','شرائح الرام'],['biosVersion','BIOS'],['smartNote','سبب غياب ساعات الهارد']].filter(([k])=>S[k]).map(([k,l])=>`<tr><td>${l}</td><td class="ltr">${esc(S[k])}</td></tr>`).join('');
   $('specwarn').innerHTML=numCheck().map(x=>`<div class="warn">${x}</div>`).join('');
   if(S.maker||S.model)autoBrand();
   drawRep();
@@ -630,7 +631,10 @@ function fromConsole(t){
   const wr=[],hr=[],tp=[],wt=[];
   sm.forEach(l=>{const a=num(l,'wear'),b=num(l,'hours'),c=num(l,'temp'),d=l.match(/([\d.]+)\s*GB\s*written/i);if(!isNaN(a))wr.push(a);if(!isNaN(b))hr.push(b);if(!isNaN(c))tp.push(c);if(d)wt.push(parseFloat(d[1]))});
   if(wr.length)setSpec('smartWear',Math.max.apply(null,wr));
+  else if(sm.length)S.smartWear='غير متاح';
   if(hr.length)setSpec('smartHours',Math.max.apply(null,hr));
+  else if(sm.length)S.smartHours='غير متاح';
+  const hn=g(/^\s*Hours\s*:[ \t]*N\/A[ \t]*-?[ \t]*(.*)$/im);if(hn)S.smartNote=hn;
   if(tp.length)S.smartTemp=Math.max.apply(null,tp);
   if(wt.length)setSpec('smartWritten',Math.max.apply(null,wt));
   if(sm.length)S.smartDetail=sm.map(l=>{const n=l.replace(/\s+(wear|hours|temp)\s*=.*$/i,'').trim();const a=num(l,'wear'),h=num(l,'hours'),c=num(l,'temp');return [n,!isNaN(a)?'استهلاك '+a+'%':'',!isNaN(h)?h+' ساعة':'',!isNaN(c)?c+'°':''].filter(Boolean).join(' - ')}).join(' ; ');
