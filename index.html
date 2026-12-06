@@ -1,1542 +1,1239 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>فحص اللاب</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f6b4f">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="فحص اللاب">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5c46">
+<title>فحص اللابتوب - قراءات واختبارات وتقرير</title>
+<meta name="description" content="فحص لابتوب: قراءات من الجهاز، اختبارات بتأكيد الفني، وتقرير للعميل يطبع من غير إنترنت.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
 <style>
 :root{
- --bg:#eef1f2; --sheet:#fff; --ink:#171c22; --mut:#5d6773; --line:#d9dee3;
- --acc:#0f6b4f; --accbg:#e6f2ed; --ok:#1c7a52; --okbg:#e4f1ea;
- --bad:#b3392a; --badbg:#f7e6e2; --warn:#8a5d00; --warnbg:#faf0d9;
+  --bg:#f3f6f4; --card:#ffffff; --ink:#15211c; --muted:#5c6b64; --line:#dde5e1;
+  --brand:#1f5c46; --brand-2:#2c7a5b;
+  --ok:#1d6b45; --ok-soft:#e6f2ec; --bad:#9d2b2b; --bad-soft:#fbeaea;
+  --na:#7a6a3a; --na-soft:#faf3e2; --radius:12px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,Tahoma,Arial,sans-serif;font-size:15px;line-height:1.65;font-variant-numeric:tabular-nums}
-.top{background:var(--sheet);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-.top .in{max-width:1240px;margin:0 auto;padding:13px 20px 11px;display:flex;align-items:baseline;gap:12px}
-.brand b{font-size:19px;font-weight:700;letter-spacing:-.2px}
-.brand b i{font-style:normal;color:var(--acc)}
-.brand small{color:var(--mut);font-size:12px;margin-inline-start:12px}
-.prog{position:absolute;left:0;right:0;bottom:-1px;height:2px}
-.prog div{height:100%;width:0;background:var(--acc);transition:width .3s}
-.shell{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:238px 1fr;align-items:start;padding:0 20px 80px}
-.rail{position:sticky;top:52px;border-left:1px solid var(--line);padding:24px 0 24px 18px;min-height:70vh}
-.steps{display:flex;flex-direction:column;gap:1px}
-.steps button{display:flex;align-items:center;gap:10px;background:none;border:0;border-right:2px solid transparent;font:inherit;font-size:13.5px;font-weight:500;color:var(--mut);padding:10px 12px;cursor:pointer;text-align:right;border-radius:0}
-.steps button:hover{color:var(--ink);background:#f6f8f9}
-.steps button.on{color:var(--ink);font-weight:700;border-right-color:var(--acc);background:var(--sheet)}
-.steps button .n{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--mut);min-width:20px;text-align:center;border:1px solid var(--line);border-radius:3px;padding:1px 0}
-.steps button.on .n{background:var(--acc);border-color:var(--acc);color:#fff}
-.steps button.done .n{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
-main{min-width:0;padding:24px 26px 0 0}
-.panel{display:none}.panel.on{display:block;animation:fi .22s ease-out}
-@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-h2{font-size:25px;font-weight:700;margin:0 0 6px;letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
-h2::before{content:"";width:7px;height:7px;background:var(--acc);flex:0 0 auto}
-.lead{color:var(--mut);margin:0 0 20px;font-size:13.5px;max-width:74ch}
-.card{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:18px 20px;margin-bottom:14px}
-.card h3{margin:0 0 10px;font-size:14px;font-weight:700}
-.tag{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:1px;color:var(--mut);display:block;margin-bottom:2px}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-td{padding:8px 2px;border-bottom:1px solid var(--line);vertical-align:top;text-align:right}
-tr:last-child td{border-bottom:0}
-td:first-child{color:var(--mut);width:38%;font-size:12.5px}
-.ltr{direction:ltr;unicode-bidi:embed;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
-button,.btn{font:inherit;font-weight:600;font-size:13.5px;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:4px;padding:9px 18px;cursor:pointer;text-decoration:none;display:inline-block;transition:background .12s,border-color .12s,color .12s}
-button:hover,.btn:hover{background:#2a323b}
-button:disabled{opacity:.45;cursor:default}
-.acc{background:var(--acc);border-color:var(--acc);color:#fff}
-.acc:hover{background:#0b5740}
-.sec{background:transparent;color:var(--ink);border-color:var(--line)}
-.sec:hover{background:var(--sheet);border-color:var(--ink);color:var(--ink)}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
-input[type=text],select{width:100%;font:inherit;font-size:14px;padding:8px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink)}
-input[type=text]:focus,select:focus{outline:0;border-bottom:2px solid var(--acc)}
-input[type=text]::placeholder,textarea::placeholder{color:#9aa3ac}
-textarea{width:100%;font:inherit;min-height:110px;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:12px;border:1px solid var(--line);border-radius:4px;padding:10px;background:var(--sheet);color:var(--ink)}
-textarea:focus{outline:0;border-color:var(--acc)}
-input[type=file]{font-size:12px;color:var(--mut);max-width:100%}
-.fld{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;margin:14px 0}
-.fld label{font-size:13px;color:var(--mut);font-weight:500}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:14px}
-.test{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 16px;position:relative;overflow:hidden}
-.test::before{content:"";position:absolute;top:0;bottom:0;right:0;width:3px;background:var(--line)}
-.test.s-ok::before{background:var(--ok)}.test.s-bad::before{background:var(--bad)}
-.test h3{margin:0 0 4px;font-size:14.5px;font-weight:700}
-.test .note{margin:0 0 8px}
-.note{font-size:12.5px;color:var(--mut);line-height:1.75}
-.seg{display:flex;margin-top:12px;border-bottom:1px solid var(--line)}
-.seg label{flex:1;text-align:center;font-weight:600;font-size:12.5px;padding:8px 4px 7px;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}
-.seg input{display:none}
-.seg label:hover{color:var(--ink)}
-.seg label+label{border-inline-start:1px solid var(--line)}
-.seg label.ok:has(input:checked){color:var(--ok);border-bottom-color:var(--ok);background:var(--okbg)}
-.seg label.bad:has(input:checked){color:var(--bad);border-bottom-color:var(--bad);background:var(--badbg)}
-.seg label.na:has(input:checked){color:var(--ink);border-bottom-color:var(--ink);background:#eef1f2}
-.kbw{overflow-x:auto;padding-bottom:6px}
-.kbd{direction:ltr;min-width:640px;background:#f7f8f9;border:1px solid var(--line);border-radius:6px;padding:10px;display:flex;gap:10px;align-items:flex-start;user-select:none}
-.kbmain{flex:1}
-.kbr{display:flex;gap:3px;margin-bottom:3px}
-.kbr.fr{margin-bottom:8px}
-.k{flex:1 1 0;min-width:0;height:34px;background:#fff;color:var(--ink);border:1px solid var(--line);border-bottom:2px solid #c3cad1;border-radius:3px;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;line-height:1.1;font-family:ui-monospace,Consolas,monospace;position:relative}
-.k small{font-size:9.5px;color:var(--mut);font-family:Rubik,Tahoma,sans-serif}
-.k.fr{height:26px;font-size:10px}
-.k.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.k.on small{color:#cfe6dd}
-.k.man::after{content:"\270B";position:absolute;top:0;left:2px;font-size:8px}
-.k.blank{background:transparent;border:0;cursor:default}
-.kbarrows{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;flex:3}
-.kbright{display:flex;flex-direction:column;gap:3px}
-.np{flex:0 0 auto;width:150px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px;align-items:center}
-.chip{border:1px solid var(--line);border-radius:3px;padding:3px 11px;font-size:12.5px;font-weight:500;background:var(--sheet)}
-.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-video{width:100%;max-height:220px;background:#000;border-radius:4px;margin-top:6px}
-.meter{height:8px;background:#e4e8eb;border-radius:2px;overflow:hidden;margin-top:10px}
-.meter div{height:100%;width:0;background:var(--acc)}
-#px{position:fixed;inset:0;z-index:99;display:none;cursor:pointer}
-#px small{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.6);color:#fff;padding:4px 10px;border-radius:3px;font-size:12px}
-.warn{background:var(--warnbg);border-right:3px solid var(--warn);padding:10px 12px;font-size:13px;margin:8px 0;border-radius:0 3px 3px 0}
-#tips{width:100%;border-collapse:collapse}
-#tips td{padding:9px 8px;border-bottom:1px solid var(--line);font-size:13.5px;text-align:right;vertical-align:top}
-#tips tr:last-child td{border-bottom:0}
-#tips td:first-child{width:180px;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--ink);font-weight:600}
-#qr svg{display:block;width:140px;height:140px}
-.ck{display:flex;align-items:center;gap:9px;font-size:13.5px;padding:7px 0;cursor:pointer}
-.ck input{width:16px;height:16px;accent-color:var(--acc);cursor:pointer}
-#wlinks{width:100%;border-collapse:collapse}
-#wlinks td{padding:9px 8px;border-bottom:1px solid var(--line);font-size:13.5px;text-align:right;vertical-align:top}
-#wlinks td:first-child{width:250px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
-#wlinks tr:last-child td{border-bottom:0}
-#progs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.prow{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:#fff}
-.pinfo b{display:block;font-size:14px}
-.pinfo .note{font-size:12px;display:block;margin-top:2px}
-.pact{display:flex;align-items:center;gap:12px;margin-top:9px}
-.pact .btn{padding:6px 14px;font-size:12.5px}
-.psteps{margin:9px 0 0;padding-inline-start:18px;line-height:1.9;font-size:12.5px}
-.pill{display:inline-block;padding:1px 8px;border-radius:3px;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:var(--sheet)}
-.pill.ok{background:var(--okbg);border-color:#bcdccb;color:var(--ok)}
-.pill.bad{background:var(--badbg);border-color:#e3c3bc;color:var(--bad)}
-.xi{display:grid;grid-template-columns:190px 1fr;gap:16px;border-bottom:1px solid var(--line);padding:14px 0;align-items:start}
-.xi:last-child{border-bottom:0}
-.xi h3{margin:0;font-size:13.5px;font-weight:600}
-.xi img{max-width:180px;max-height:120px;border-radius:3px;display:block;margin-top:8px;border:1px solid var(--line)}
-.score{display:flex;align-items:center;gap:18px;padding:16px 18px;margin-bottom:14px;border:1px solid var(--line);border-right:4px solid var(--line);background:var(--sheet);border-radius:6px;font-weight:600;font-size:14.5px}
-.score .num{font-size:44px;font-weight:700;line-height:1;min-width:96px;text-align:center}
-.score .num small{font-size:14px;font-weight:400;color:var(--mut)}
-.score.g{border-right-color:var(--ok)}.score.y{border-right-color:var(--warn)}.score.r{border-right-color:var(--bad)}
-.ab{padding:12px 16px;margin-bottom:10px;font-size:13.5px;background:var(--sheet);border:1px solid var(--line);border-right:3px solid var(--line);border-radius:4px}
-.ab b{display:block;font-size:13.5px;margin-bottom:4px}
-.ab ul{margin:4px 0 0;padding-inline-start:18px}
-.ab.r{border-right-color:var(--bad)}.ab.y{border-right-color:var(--warn)}.ab.g{border-right-color:var(--ok)}
-.printhdr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px}
-.printhdr b{font-size:13px;color:var(--ink);font-weight:700}
-.ai{white-space:pre-wrap;font-size:14px;line-height:1.9}
-.airow{margin-top:8px}
-.aib{font-size:12.5px;padding:6px 12px}
-.aist{font-size:12.5px;margin-top:6px;line-height:1.7}
-.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-.shared{background:var(--ink);color:#fff;padding:9px 14px;font-size:12.5px;text-align:center}
-.shared a{color:#9fe0c6!important}
-@media(max-width:820px){
- .shell{display:block;padding:0 14px 80px}
- .rail{position:static;border-left:0;padding:0;min-height:0}
- .steps{flex-direction:row;overflow-x:auto;gap:0;border-bottom:1px solid var(--line);scrollbar-width:none}
- .steps::-webkit-scrollbar{display:none}
- .steps button{border-right:0;border-bottom:2px solid transparent;padding:10px 12px;white-space:nowrap}
- .steps button.on{border-bottom-color:var(--acc);background:none}
- main{padding:16px 0 0}
- .fld{grid-template-columns:1fr;gap:4px}
- .two{grid-template-columns:1fr}
- .xi{grid-template-columns:1fr}
- #tips tr,#wlinks tr{display:block;padding:9px 0;border-bottom:1px solid var(--line)}
- #tips td,#wlinks td{display:block;width:auto!important;white-space:normal;border-bottom:0;padding:2px 0}
- #tips td:first-child,#wlinks td:first-child{width:auto;margin-bottom:2px}
- .score .num{font-size:34px;min-width:74px}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI","Tahoma","Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;
+  font-size:16px; line-height:1.65; -webkit-text-size-adjust:100%;
 }
-body.quickmode #steps [data-go="4"],body.quickmode #steps [data-go="6"],body.quickmode #steps [data-go="7"],body.quickmode #steps [data-go="8"]{display:none!important}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 14px 72px}
+a{color:var(--brand)}
+h1,h2,h3{margin:0;line-height:1.35}
+p{margin:0}
+
+header.top{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;margin-bottom:14px
+}
+header.top h1{font-size:1.35rem;font-weight:700}
+header.top .sub{color:var(--muted);font-size:.92rem;margin-top:6px}
+
+nav.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding-bottom:2px}
+nav.steps a{
+  flex:0 0 auto;text-decoration:none;color:var(--muted);background:var(--card);
+  border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.9rem;white-space:nowrap
+}
+nav.steps a.on{color:#fff;background:var(--brand);border-color:var(--brand)}
+
+section.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;margin-bottom:14px
+}
+section.card > h2{font-size:1.08rem;margin-bottom:4px}
+section.card > .hint{color:var(--muted);font-size:.88rem;margin-bottom:12px}
+
+.grid{display:grid;gap:12px}
+@media(min-width:700px){.grid.two{grid-template-columns:1fr 1fr}}
+
+label.f{display:block;font-size:.88rem;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=date],select,textarea{
+  width:100%;font-family:inherit;font-size:16px;color:var(--ink);
+  background:#fbfcfb;border:1px solid var(--line);border-radius:9px;padding:10px 11px
+}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand-2);outline-offset:1px}
+
+.btn{
+  font-family:inherit;font-size:.95rem;border-radius:9px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);padding:10px 16px;cursor:pointer
+}
+.btn:hover{border-color:var(--brand-2)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-2);border-color:var(--brand-2)}
+.btn.ok{background:var(--ok-soft);border-color:#bcd9c9;color:var(--ok)}
+.btn.bad{background:var(--bad-soft);border-color:#e3bcbc;color:var(--bad)}
+.btn.sel.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.sel.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.small{padding:6px 12px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:default}
+
+.badge{display:inline-block;font-size:.78rem;padding:2px 9px;border-radius:999px;border:1px solid;white-space:nowrap}
+.b-m{color:var(--ok);background:var(--ok-soft);border-color:#bcd9c9}
+.b-t{color:#1d4f7a;background:#e8f0f8;border-color:#bfd5e8}
+.b-n{color:var(--na);background:var(--na-soft);border-color:#e6d6ae}
+
+table.read{width:100%;border-collapse:collapse;font-size:.93rem}
+table.read th,table.read td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+table.read th{font-weight:600;color:var(--muted);font-size:.84rem}
+table.read td.val{font-weight:600}
+table.read td.why{color:var(--muted);font-size:.84rem}
+
+.test{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:#fcfdfc}
+.test h3{font-size:1rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.test .desc{color:var(--muted);font-size:.88rem;margin:6px 0 10px}
+.test .area{margin:10px 0}
+.test .verdict{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.test .verdict .ask{font-size:.88rem;color:var(--muted);margin-right:auto}
+.pill{font-size:.8rem;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:#fff}
+.pill.pass{color:#fff;background:var(--ok);border-color:var(--ok)}
+.pill.fail{color:#fff;background:var(--bad);border-color:var(--bad)}
+.pill.skip{color:var(--na);background:var(--na-soft);border-color:#e6d6ae}
+.note-in{font-size:.9rem}
+
+.part{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.part:last-child{border-bottom:0}
+.part .nm{font-size:.93rem;flex:1 1 190px}
+.part .opts{display:flex;gap:6px;flex-wrap:wrap}
+.part .opt{font-family:inherit;font-size:.82rem;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+.part .opt.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.part .opt.bad.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.part .opt.no.on{background:var(--na-soft);border-color:#e6d6ae;color:var(--na)}
+.part-sum{font-size:.86rem;color:var(--muted);margin-top:8px}
+
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.key{
+  font-family:ui-monospace,Consolas,monospace;font-size:.8rem;min-width:44px;text-align:center;
+  border:1px solid var(--line);border-radius:6px;padding:5px 7px;background:#fff;color:var(--muted)
+}
+.key.hit{background:var(--brand);border-color:var(--brand);color:#fff}
+.key.manual{background:#f6f3e9;border-style:dashed}
+
+.screen-ov{
+  position:fixed;inset:0;z-index:9999;display:none;background:#000;cursor:pointer;
+  align-items:center;justify-content:center;flex-direction:column
+}
+.screen-ov.on{display:flex}
+.screen-ov .lbl{position:absolute;bottom:18px;right:18px;left:18px;text-align:center;font-size:.9rem;color:#666;background:rgba(255,255,255,.85);padding:8px;border-radius:8px}
+
+video{width:100%;max-width:520px;border-radius:10px;background:#000;display:block}
+.meter{height:14px;background:#e7ece9;border-radius:999px;overflow:hidden;max-width:520px;margin-top:8px}
+.meter > i{display:block;height:100%;width:0;background:var(--brand-2);transition:width .06s linear}
+
+.rowline{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted);font-size:.88rem}
+.sum{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 0}
+.sum div{background:#f7faf8;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.9rem}
+
+@media(max-width:560px){
+  table.read thead{display:none}
+  table.read tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}
+  table.read td{display:block;border:0;padding:2px 0}
+  table.read td.why{font-size:.82rem}
+  .wrap{padding:12px 10px 60px}
+  section.card{padding:14px 13px}
+}
+
+#print{display:none}
+
 @media print{
- @page{margin:14mm}
- .top,.rail,.nav,button,.btn,textarea,input,.seg,.airow,.shared,.note#cpn,.noprint,#sigcard,#pricecard,#handcard,#rcptcard,#touchcard,#qcard,#notechips,#disccard,#aiprice,#voicebox,#voiceout,#aicard label,#lnk{display:none!important}
- .shell{display:block;padding:0;max-width:none}
- main{padding:0}
- .panel{display:none!important}
- .panel.on{animation:none!important}
- #p5{display:block!important}
- body.rcpt #p5,body.sticker #p5,body.blankck #p5{display:none!important}
- body{background:#fff}
- .card,.test,.score,.ab,.xi{border-color:#bbb;box-shadow:none}
- body.quickmode [data-go="4"],body.quickmode [data-go="6"],body.quickmode [data-go="7"],body.quickmode [data-go="8"]{display:none!important}
- body.rcpt .panel,body.rcpt .top,body.rcpt .rail,body.rcpt .printhdr{display:none!important}
- body.rcpt #receipt{display:block!important;width:120mm;padding:6mm;border:1px solid #999;border-radius:3mm;box-sizing:border-box}
- body.rcpt .shell{display:block!important;padding:0}
- #receipt{display:none}
- body.sticker .panel,body.sticker .top,body.sticker .rail,body.sticker .printhdr{display:none!important}
- body.sticker #sticker{display:block!important;width:70mm;border:1px dashed #999;border-radius:3mm;padding:4mm;box-sizing:border-box}
- body.sticker .shell{display:block!important;padding:0}
-    #sticker{display:none}
- #blankck{display:none}
-       body.blankck .panel,body.blankck .top,body.blankck .rail,body.blankck .printhdr{display:none!important}
- body.blankck #blankck{display:block!important;width:180mm}
- body.blankck .shell{display:block!important;padding:0}
- .printhdr{display:flex!important;position:fixed;top:0;left:0;right:0;justify-content:space-between;font-size:11px;color:#444;border-bottom:1px solid #999;padding-bottom:5px;margin:0;background:#fff}
- #p5{padding-top:26px}
- #p5 h2{font-size:20px;margin-top:0}
- #p5 h2::before{display:none}
- #rep td{padding:5px 2px;font-size:12px}
- #rep img{max-width:150px!important;max-height:110px}
- .score .num{font-size:34px}
- .ai{font-size:12px;line-height:1.7}
- #p5 .lead{display:none}
- #aiout.note{display:none!important}
- #aicard:has(#aiout.note){display:none!important}
+  @page{size:A4;margin:11mm}
+  body{background:#fff;font-size:10pt}
+  .app,header.top,nav.steps,.no-print{display:none !important}
+  .screen-ov{display:none !important}
+  #print{display:block;color:#000}
+  #print h1{font-size:18pt;margin:0 0 2mm}
+  #print h2{font-size:11.5pt;margin:4mm 0 1.5mm;border-bottom:1px solid #000;padding-bottom:1mm;page-break-after:avoid}
+  #print table{width:100%;border-collapse:collapse;font-size:9.5pt}
+  #print th,#print td{border:1px solid #999;padding:1.3mm 1.5mm;text-align:right;vertical-align:top}
+  #print th{background:#eee;font-weight:700}
+  #print thead{display:table-header-group}
+  #print tr{page-break-inside:avoid}
+  #print .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:2mm;margin-bottom:3mm}
+  #print .head .shop{font-size:15pt;font-weight:700}
+  #print .head .meta{font-size:9.5pt;text-align:left;line-height:1.6}
+  #print .sig{display:flex;gap:10mm;margin-top:7mm}
+  #print .sig div{flex:1;border-top:1px solid #000;padding-top:2mm;font-size:9.5pt}
+  #print .naList{font-size:9pt;margin:1mm 0 0;padding-inline-start:5mm}
+  #print .naList li{margin-bottom:.6mm}
+  #print ul{margin:2mm 0;padding-inline-start:6mm}
+  #print li{margin-bottom:1mm}
 }
 </style>
 </head>
 <body>
-<div class="top"><div class="in">
- <div class="brand"><b>فحص<i>.</i>اللاب</b><small id="cnt"></small></div>
-</div><div class="prog"><div id="pg"></div></div></div>
-<div id="sharedbar" class="shared" style="display:none">ده تقرير محفوظ. تقدر تبدأ فحص جديد من <a href="./" style="color:#9fe0c6">الصفحة الرئيسية</a></div>
-<div class="shell">
-<aside class="rail"><div class="steps" id="steps"></div></aside>
+<div class="wrap app">
 
-<main>
+<header class="top">
+  <h1>فحص اللابتوب</h1>
+  <p class="sub">قراءات المتصفح بتظهر زي ما هي، واللي المتصفح ما يقدرش يقراه بيتكتب "غير متاح" مع السبب. كل اختبار بيتسجل لما الفني يأكد نتيجته. الصفحة شغالة من غير إنترنت.</p>
+</header>
 
-<!-- 1 -->
-<section class="panel on" id="p1">
-<h2>بيانات الجهاز</h2>
-<p class="note">محتاج نت في التحليل بالذكاء الاصطناعي بس. باقي الصفحة كلها بتشتغل من غير نت. بياناتك ونتايجك بتتحفظ تلقائيًا على جهازك، فلو قفلت الصفحة وفتحتها تاني تكمّل من مكانك (الصور مش بتتحفظ).</p>
-<div class="card" id="quickcard"><h3>وضع الفحص السريع</h3>
-<p class="note">لو مستعجل: يخفي الفحص الخارجي والنصائح والفلاشة والبرامج، ويسيب البيانات والمواصفات والاختبارات والتقرير.</p>
-<div class="row noprint"><label class="ck" style="padding:0"><input type="checkbox" id="quick"><span>شغّل الفحص السريع</span></label></div></div>
-<div class="nav"><span></span><button class="acc" data-go="2">التالي: المواصفات</button></div>
+<nav class="steps">
+  <a href="#s1" class="on">1. بيانات الجهاز</a>
+  <a href="#s2">2. القراءات</a>
+  <a href="#s3">3. الاختبارات</a>
+  <a href="#s4">4. التقرير</a>
+</nav>
+
+<section class="card" id="s1">
+  <h2>بيانات الجهاز</h2>
+  <p class="hint">اكتب اللي انت شايفه على الجهاز نفسه. البيانات دي بتظهر في التقرير.</p>
+  <div class="grid two">
+    <div>
+      <label class="f" for="f-shop">اسم المحل</label>
+      <input id="f-shop" type="text" autocomplete="off" placeholder="اسم المحل زي ما يطلع في التقرير">
+    </div>
+    <div>
+      <label class="f" for="f-tech">اسم الفني</label>
+      <input id="f-tech" type="text" autocomplete="off" placeholder="اللي هيوقع على التقرير">
+    </div>
+    <div>
+      <label class="f" for="f-brand">الماركة</label>
+      <select id="f-brand">
+        <option value="">اختار الماركة</option>
+        <option>Dell</option>
+        <option>HP</option>
+        <option>Lenovo</option>
+        <option>Acer</option>
+        <option>Asus</option>
+        <option>Apple</option>
+        <option>Toshiba</option>
+        <option>MSI</option>
+        <option>Samsung</option>
+        <option>أخرى</option>
+      </select>
+    </div>
+    <div>
+      <label class="f" for="f-model">الموديل</label>
+      <input id="f-model" type="text" autocomplete="off" placeholder="مثال: Latitude 7390">
+    </div>
+    <div>
+      <label class="f" for="f-serial">السيريال</label>
+      <input id="f-serial" type="text" autocomplete="off" placeholder="من تحت الجهاز أو من الستيكر">
+    </div>
+    <div>
+      <label class="f" for="f-customer">اسم العميل</label>
+      <input id="f-customer" type="text" autocomplete="off" placeholder="اختياري">
+    </div>
+    <div>
+      <label class="f" for="f-date">تاريخ الفحص</label>
+      <input id="f-date" type="date">
+    </div>
+    <div>
+      <label class="f" for="f-state">حالة الجهاز عند الاستلام</label>
+      <input id="f-state" type="text" autocomplete="off" placeholder="مثال: يعمل، بطارية ضعيفة، خدوش">
+    </div>
+  </div>
 </section>
 
-<!-- 2 -->
-<section class="panel" id="p2">
-<h2>المواصفات الكاملة</h2>
-<p class="lead">اختار طريقة من الاتنين. أسرع واحدة: الملف الصغير.</p>
-<div class="two">
-<div class="card"><span class="tag">أ - الأدق</span><h3>ملف يجمع كل حاجة</h3>
-<p class="note" style="margin-top:0">حمّل الملفين في نفس الفولدر، دوس مرتين على run-check.bat ووافق على رسالة الأدمن. هيطلع المواصفات ومعاها ساعات تشغيل الهارد واستهلاكه، وينسخها، وبعدها الصق هنا.</p>
-<div class="row noprint"><a class="btn acc" href="run-check.bat" download>run-check.bat</a><a class="btn sec" href="laptop-check.ps1" download>laptop-check.ps1</a></div></div>
-<div class="card"><span class="tag">ب - من غير تثبيت</span><h3>الصق نص من ويندوز</h3>
-<p class="note" style="margin-top:0">Win+R ثم <span class="ltr">dxdiag</span> وزر Save All Information، أو <span class="ltr">msinfo32</span> أو <span class="ltr">systeminfo</span> في CMD. الصق النص في الخانة تحت.</p></div>
+<section class="card" id="s2">
+  <h2>القراءات</h2>
+  <p class="hint">كل سطر مكتوب جنبه مصدره: مقروء من المتصفح، مقروء من أداة الفحص، أو غير متاح مع سبب.</p>
+  <table class="read">
+    <thead>
+      <tr><th>البند</th><th>القيمة</th><th>المصدر</th><th>ملاحظة</th></tr>
+    </thead>
+    <tbody id="readBody"></tbody>
+  </table>
+
+  <div style="margin-top:20px">
+    <h3 style="font-size:1rem;margin-bottom:4px">قراءات أداة الفحص</h3>
+    <p class="hint" style="margin-bottom:8px">المتصفح ما يقدرش يقرا الرام الحقيقية ولا صحة القرص ولا دورات البطارية. لو شغّلت <b>run-check.bat</b> على الجهاز، الصق ناتج الأداة هنا كله. اللي هيقراه هيتسجل كمقروء من الأداة، واللي ما اتقراش هيفضل "غير متاح".</p>
+    <textarea id="toolIn" spellcheck="false" placeholder="الصق ناتج أداة الفحص هنا، وبعدين اضغط قراءة الناتج"></textarea>
+    <div class="rowline" style="margin-top:8px">
+      <button class="btn small" id="toolParse" type="button">قراءة الناتج</button>
+      <button class="btn small" id="toolClear" type="button">مسح</button>
+      <span class="muted" id="toolState">مافيش ناتج ملصوق.</span>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="s3">
+  <h2>الاختبارات</h2>
+  <p class="hint">الاختبار بيفضل "ما اتعملش" لحد ما تختار ناجح أو راسب. الاختبارات اللي فيها صوت أو كاميرا لازم تسمح للمتصفح الأول.</p>
+  <div id="tests"></div>
+</section>
+
+<section class="card" id="s4">
+  <h2>التقرير</h2>
+  <p class="hint">التقرير بيتطبع من نفس الصفحة، من غير إنترنت. لو الطابعة متوصلة بالجهاز هيطلع ورقة فيها المحل والجهاز ونتيجة كل اختبار ومصدر كل رقم.</p>
+  <div class="sum" id="summary"></div>
+  <div class="rowline" style="margin-top:14px">
+    <button class="btn primary" id="btnPrint" type="button">طباعة التقرير</button>
+    <button class="btn" id="btnReset" type="button">مسح كل حاجة والبدء من الأول</button>
+  </div>
+  <p class="muted" style="margin-top:10px">لو عايز تحفظ نسخة: من نافذة الطباعة اختار "حفظ كـ PDF".</p>
+</section>
 </div>
-<div class="card"><h3>الصق هنا (ناتج الملف أو نص ويندوز)</h3>
-<p class="note" style="margin-top:0"><b>انسخ النص كله من أول Model لحد آخر سطر، من غير ما تقطع فيه.</b></p><textarea id="paste" placeholder="Ctrl+V"></textarea>
-<div class="row"><button class="acc" id="parse">حلّل</button><button class="sec" id="clr">مسح</button><button class="sec" id="reset1" type="button">مسح وإعادة الفحص من الأول</button></div><div class="note" id="pastemsg" style="display:none;margin-top:6px"></div></div>
-<div class="card"><h3>المواصفات المجمعة</h3><table id="specs"></table><div id="specwarn"></div></div><div class="nav"><button class="sec" data-go="1">السابق</button><button class="acc" data-go="3">التالي: الاختبارات</button></div>
-</section>
 
-<!-- 3 -->
-<section class="panel" id="p3">
-<h2>الاختبارات</h2>
-<p class="lead">كل اختبار: جرّب، وبعدين اختار النتيجة.</p>
-<div class="card"><h3>الكيبورد</h3>
-<div class="chips" id="kchips"></div>
-<p class="note" style="margin-top:0">اضغط كل زرار على الكيبورد الحقيقي، اللي يشتغل بيتلون أخضر. زراير Fn وPrtSc والمفاتيح اللي المتصفح مش بيسمعها: دوس عليها في الرسم لتعليمها بإيدك (علامة اليد). التخطيط تقريبي حسب الماركة، وفيه موديلات بتختلف.</p>
-<div class="kbw"><div class="kbd" id="kb"></div></div>
-<div class="note" id="kbc" style="margin-top:6px"></div>
-<div class="seg" data-k="كيبورد"><label class="ok"><input type="radio" name="t2"><span>سليم</span></label><label class="bad"><input type="radio" name="t2"><span>فيه عيب</span></label><label class="na"><input type="radio" name="t2"><span>لم يُفحص</span></label></div></div>
+<div class="screen-ov" id="ov"><div class="lbl" id="ovLbl"></div></div>
+<div id="print"></div>
 
-<div class="grid">
-<div class="test"><h3>الشاشة: بكسلات ميتة</h3>
-<p class="note">بيملا الشاشة 5 ألوان. دوس لتغيير اللون، Esc للخروج. دور على نقط سودا أو ملونة أو لمبات ثابتة.</p>
-<button class="acc" id="pxb">ابدأ</button>
-<div class="seg" data-k="شاشة"><label class="ok"><input type="radio" name="t1"><span>سليمة</span></label><label class="bad"><input type="radio" name="t1"><span>فيها عيب</span></label><label class="na"><input type="radio" name="t1"><span>لم تُفحص</span></label></div></div>
-
-<div class="test"><h3>الكاميرا</h3>
-<button class="acc" id="camb">تشغيل</button><button class="sec" id="camoff" style="display:none">إيقاف الكاميرا</button><video id="vid" autoplay playsinline muted></video>
-<div class="note" id="camn"></div>
-<div class="seg" data-k="كاميرا"><label class="ok"><input type="radio" name="t3"><span>سليمة</span></label><label class="bad"><input type="radio" name="t3"><span>عاطلة</span></label><label class="na"><input type="radio" name="t3"><span>لم تُفحص</span></label></div></div>
-
-<div class="test"><h3>الميكروفون</h3>
-<button class="acc" id="micb">تشغيل</button><button class="sec" id="micoff" style="display:none">إيقاف الميكروفون</button>
-<div class="meter"><div id="mic"></div></div>
-<div class="note" id="micn">اتكلم أو اخبط جنبه، الشريط لازم يتحرك.</div>
-<div class="seg" data-k="ميكروفون"><label class="ok"><input type="radio" name="t4"><span>سليم</span></label><label class="bad"><input type="radio" name="t4"><span>عاطل</span></label><label class="na"><input type="radio" name="t4"><span>لم يُفحص</span></label></div></div>
-
-<div class="test"><h3>السماعات (شمال ويمين)</h3>
-<div class="row"><button class="acc" id="spl">نغمة شمال</button><button class="acc" id="spr">نغمة يمين</button><button class="sec" id="spb">الاتنين</button></div>
-<p class="note">دوس "نغمة شمال" الأول: لازم تسمعها من السماعة الشمال بس. بعدين "نغمة يمين": لازم تسمعها من اليمين بس. لو سمعتها في الناحية التانية أو الاتنين مع بعض، القناة مش مظبوطة.</p>
-<div style="margin-top:8px">
-<div style="margin-bottom:10px"><span class="tag">القناة الشمال</span><div class="seg" data-k="سماعة شمال" style="margin-top:6px"><label class="ok"><input type="radio" name="t5l"><span>سليمة</span></label><label class="bad"><input type="radio" name="t5l"><span>عاطلة</span></label><label class="na"><input type="radio" name="t5l"><span>لم تُفحص</span></label></div></div>
-<div><span class="tag">القناة اليمين</span><div class="seg" data-k="سماعة يمين" style="margin-top:6px"><label class="ok"><input type="radio" name="t5r"><span>سليمة</span></label><label class="bad"><input type="radio" name="t5r"><span>عاطلة</span></label><label class="na"><input type="radio" name="t5r"><span>لم تُفحص</span></label></div></div>
-</div></div>
-
-<div class="test"><h3>التاتش باد والماوس</h3>
-<div id="pad" style="height:90px;border:2px dashed var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;user-select:none;background:#fff">حرّك الإصبع هنا. كليك يمين / شمال / دبل / سكرول</div>
-<div class="note" id="padn" style="margin-top:6px"></div>
-<div class="seg" data-k="تاتش باد"><label class="ok"><input type="radio" name="t6"><span>سليم</span></label><label class="bad"><input type="radio" name="t6"><span>فيه عيب</span></label><label class="na"><input type="radio" name="t6"><span>لم يُفحص</span></label></div></div>
-
-<div class="test"><h3>البطارية</h3>
-<div id="batn" class="note">جاري القراءة...</div>
-<p class="note">صحة البطارية الحقيقية (من السعة الأصلية) بتيجي من الملف في خطوة المواصفات.</p>
-<div class="seg" data-k="بطارية"><label class="ok"><input type="radio" name="t7"><span>مقبولة</span></label><label class="bad"><input type="radio" name="t7"><span>ضعيفة</span></label><label class="na"><input type="radio" name="t7"><span>لم تُفحص</span></label></div></div>
-</div>
-<div class="card" id="strcard"><h3>اختبار الاستقرار تحت الحمل</h3>
-<p class="note" style="margin-top:0">بيشغّل المعالج بأقصى طاقة للمدة اللي تختارها ويقيس هل الأداء بيقع (سخونة). سيب اللاب على الشاحن وراقب المروحة والحرارة بإيدك.</p>
-<select id="strdur" style="font-family:inherit"><option value="20">20 ثانية</option><option value="40" selected>40 ثانية</option><option value="90">90 ثانية</option></select> <button class="sec" id="strb" type="button">ابدأ اختبار الحمل</button> <span class="note" id="strst"></span>
-<div style="height:8px;background:#e3e8ec;border-radius:4px;margin-top:8px;overflow:hidden"><div id="strbar" style="height:100%;width:0;background:#0f6b4f"></div></div></div>
-<div class="card" id="portcard"><h3>المنافذ والشاحن</h3><div id="portlist"></div></div>
-<div class="card" id="lockcard"><h3>الأقفال والتفعيل</h3><p class="note" style="margin-top:0">حاجات بتبوّظ الشراء لو اتأخرت. اسأل وجرّب.</p><div id="locklist"></div></div>
-<div class="test"><h3>سرعة النت (واي فاي)</h3>
-<p class="note">بيقيس التحميل والرفع والبنق من غير أي تثبيت. محتاج نت شغال وقت القياس.</p>
-<button class="acc" id="spdb">ابدأ القياس</button><span class="note" id="spdmsg"></span>
-<div class="note" id="spdout" style="white-space:pre-line;margin-top:6px"></div></div>
-<div class="nav"><button class="sec" data-go="2">السابق</button><button class="acc" data-go="4">التالي: الفحص الخارجي</button></div>
-</section>
-
-<!-- 4 -->
-<section class="panel" id="p4">
-<h2>الفحص الخارجي</h2>
-<p class="lead">لكل جزء: صوّر أو اختار صورة، وحدد الحالة. الصور بتفضل على جهازك. لو دوست «حلّل الصورة بالذكاء الاصطناعي» الصورة الواحدة دي بتتبعت مرة واحدة للتحليل ومش بتتخزن، والتقرير المحفوظ مش بيشمل صور.</p>
-<div class="card" id="ext"></div>
-<div class="card" id="acccard"><h3>الملحقات والأوراق</h3><div id="acclist"></div></div>
-<div class="card noprint" id="qcard"><h3>أسئلة للبائع</h3><ul style="margin:0;padding-inline-start:20px;line-height:2">
-<li>الجهاز اتفتح أو اتصلّح قبل كده؟ وفين؟</li><li>ليه بتبيعه؟ واشتريته من فين وإمتى؟</li><li>فيه فاتورة أو ضمان لسه ساري؟</li><li>اتغيّر فيه حاجة (بطارية، شاشة، هارد، رامات)؟</li><li>اتسكب عليه سوائل أو وقع؟</li><li>بيسخن أو بيقفل لوحده؟</li><li>ينفع أفحصه قدامك وأجرّب الشاحن؟</li><li>آخر سعر نقدي؟</li></ul></div>
-<div class="nav"><button class="sec" data-go="3">السابق</button><button class="acc" data-go="5">التالي: التقرير</button></div>
-</section>
-
-<!-- 5 -->
-<section class="panel" id="p5">
-<div class="printhdr"><b>فحص.اللاب</b> — تقرير فحص لابتوب مستعمل<span id="pdate"></span></div>
-<h2>التقرير</h2>
-<p class="lead">تقييم محسوب من النتايج، وتحليل بالذكاء الاصطناعي بنقرة.</p>
-<div id="ana"></div>
-<div class="card" id="aicard"><h3>تحليل ذكي</h3>
-<div id="aiout" class="ai note">اضغط الزر، والتحليل بيتكتب بناء على المواصفات والنتايج (من غير الصور) ويتحفظ التقرير في لينك تشاركه. أي حد معاه اللينك يقدر يفتحه.</div>
-<div id="aiprice" class="ai note" style="display:none;margin-top:8px"></div>
-<div class="row noprint"><button class="acc" id="aib">حلل واحفظ التقرير</button><button class="sec" id="reset2" type="button">مسح وإعادة الفحص من الأول</button><span id="lnk" class="ltr"></span></div></div>
-<div id="dupnote" class="note" style="display:none;margin:0 0 10px"></div>
-<div class="card"><h3>تفاصيل التقرير</h3><table id="rep"></table>
-<div class="fld" style="grid-template-columns:1fr;margin-top:10px"><textarea id="notes" style="direction:rtl;text-align:right;font-family:inherit;font-size:14px;min-height:70px" placeholder="ملاحظات"></textarea></div>
-<div class="fld noprint" style="grid-template-columns:1fr;margin-top:8px"><textarea id="inotes" style="direction:rtl;text-align:right;font-family:inherit;font-size:13px;min-height:56px" placeholder="ملاحظات ليك انت بس (مش بتظهر في التقرير ولا في الطباعة)"></textarea></div><div class="noprint" id="notechips" style="margin-top:6px"></div>
-<div class="row noprint" id="voicebox"><button class="sec" id="voicemic">🎤 سجّل ملاحظة صوتية</button><span class="note" id="voicest"></span></div>
-<div id="voiceout" class="noprint" style="display:none;margin-top:8px"><audio id="voiceaud" controls style="width:100%;max-width:420px"></audio><div class="row"><a class="sec" id="voicedl" download="ملاحظة-صوتية.webm">نزّل التسجيل</a></div><p class="note" style="margin:6px 0 0">التسجيل ده ليك وانت بتفحص — مش بيتحفظ في التقرير ولا اللينك المشترك. نزّله لو عايز تبعته للمشتري.</p></div>
-<div class="row noprint"><button class="acc" id="cp">نسخ التقرير</button><button class="sec" id="wa">ابعت على واتساب</button><button class="sec" id="pr">طباعة / PDF</button><button class="sec" id="png">التقرير كصورة</button><button class="sec" id="rf">التقرير كملف</button><button class="sec" id="lastrep">آخر تقرير محفوظ</button><label class="ck" style="padding:0;margin-inline-start:6px"><input type="checkbox" id="en"><span>التقرير بالإنجليزي</span></label></div>
-<div class="note" id="cpn"></div></div>
-<div class="card" id="pricecard"><h3>السعر السوقي التقريبي</h3>
-<p class="note">تقدير من مواصفات الجهاز وحالته، للتفاوض بس — مش سعر عرض حقيقي. السعر مش بيتحفظ في التقرير ولا في اللينك المشترك. اتأكد من عروض السوق في اللينكات قبل ما تحدد سعر.</p>
-<div class="row noprint"><button class="acc" id="priceb">قدّر السعر</button><button class="sec" id="priceq">انسخ اسم الموديل للبحث</button></div>
-<div id="priceout" class="ai note" style="display:none"></div>
-<div id="pricelinks" class="row noprint" style="display:none"></div>
-</div>
-<div class="card noprint" id="handcard"><h3>قبل التسليم</h3><div id="handlist"></div></div>
-<div class="card noprint" id="faircard"><h3>تقدير سعر عادل (من غير نت)</h3>
-<p class="note">حساب محلي تقريبي من المعالج والرام والهارد وصحة البطارية ومصروف الإصلاح. مش سعر السوق النهائي، بس نقطة بداية للتفاوض.</p>
-<div class="row noprint"><button class="sec" id="fairbtn" type="button">احسب تقدير السعر</button></div>
-<div class="note" id="fairout" style="margin-top:6px"></div></div>
-<div class="card noprint" id="fitcard"><h3>الجهاز مناسب لمين</h3>
-<p class="note">يقولك الجهاز ينفع لإيه، والبطارية تعيش قد إيه، ورقم الفحص بتاعه.</p>
-<div class="row noprint"><button class="sec" id="fitbtn" type="button">اعرف التقييم</button></div>
-<div class="note" id="useout" style="margin-top:6px"></div></div>
-<div class="card" id="sigcard"><h3>توقيع صاحب الجهاز / المشتري</h3>
-<p class="note">اختياري. وقّع بالإصبع على الموبايل أو بالماوس، والتوقيع بيظهر في التقرير وفي الـ PDF المطبوع.</p>
-<canvas id="sig" width="640" height="200" style="display:block;width:100%;max-width:520px;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;touch-action:none;cursor:crosshair"></canvas>
-<div class="row noprint"><button class="sec" id="sigclear">مسح التوقيع</button><span class="note" id="sign"></span></div></div>
-<div class="nav"><button class="sec" data-go="4">السابق</button><button class="acc" data-go="6">التالي: نصائح</button><button class="acc" id="newchk">فحص جديد</button></div>
-</section>
-
-<!-- 6 -->
-<section class="panel" id="p6">
-<h2>نصائح واختصارات</h2>
-<p class="lead">اختصارات ويندوز بتوفر وقت في الفحص، وبتوريك حاجات المتصفح مش بيشوفها.</p>
-<div class="card"><h3>تثبيت الموقع على الموبايل</h3>
-<p class="note">الموقع شغال أوفلاين بعد أول زيارة. على الأندرويد: من قائمة Chrome اختار "إضافة إلى الشاشة الرئيسية". على الآيفون: زر المشاركة ثم "إضافة إلى الشاشة الرئيسية". بعد كده يفتح زي التطبيق من غير نت، والتقارير المحفوظة على الجهاز تفضل موجودة.</p></div>
-<div class="card"><h3>اختصارات تفيدك وانت بتفحص</h3>
-<table id="tips">
-<tr><td class="ltr">Ctrl + Shift + T</td><td>يرجّع التاب اللي قفلته بالغلط، بدل ما تفتح الصفحة من الأول.</td></tr>
-<tr><td class="ltr">Win + X</td><td>قائمة سريعة فيها Device Manager و Disk Management و Terminal، من غير ما تدور في الإعدادات.</td></tr>
-<tr><td class="ltr">Win + R → msinfo32</td><td>ملف مواصفات كامل للجهاز: المعالج، الرام، المذربورد، وإصدار الويندوز. مفيد لو المواصفات مش واضحة.</td></tr>
-<tr><td class="ltr">Win + R → dxdiag</td><td>تفاصيل كارت الشاشة والدرايفر. اضغط Save All Information لو عايز تحتفظ بالملف.</td></tr>
-<tr><td class="ltr">Win + R → diskmgmt.msc</td><td>تقسيمات الهارد والمساحات الفاضية. تعرف الهارد متقسم ولا لأ قبل ما تحكم على السعة.</td></tr>
-<tr><td class="ltr">Win + R → powercfg /batteryreport</td><td>تقرير بطارية كامل: السعة الأصلية والحالية وعدد دورات الشحن. أدق من النسبة اللي بتظهر في الشريط.</td></tr>
-<tr><td class="ltr">Win + R → osk</td><td>كيبورد على الشاشة. كل زرار بتدوس عليه بينوّر، فتعرف الزرار شغال ولا لأ من غير تخمين.</td></tr>
-<tr><td class="ltr">Win + Ctrl + Shift + B</td><td>بيعيد تشغيل كارت الشاشة. لو الشاشة رمشت ورجعت، يبقى الكارت والدرايفر شغالين.</td></tr>
-<tr><td class="ltr">Ctrl + Shift + Esc</td><td>مدير المهام على طول. شوف المعالج والرام مشغولين بأيه، وهل فيه برامج غريبة شغالة.</td></tr>
-<tr><td class="ltr">Win + Shift + S</td><td>قص جزء من الشاشة بسرعة (للصور اللي بتضمها في التقرير).</td></tr>
-<tr><td class="ltr">Win + L</td><td>تقفل الشاشة. اختبار سريع إن الكيبورد والويندوز بيستجيبوا.</td></tr>
-<tr><td class="ltr">Win + D / Alt + Tab</td><td>تصغّر كل البرامج أو تنقّل بينها. كويس للتأكد إن الأزرار دي شغالة.</td></tr>
-</table>
-<p class="note" style="margin-bottom:0">الاختصارات دي على ويندوز 10 و11. بعض الأجهزة القديمة بتحتاج <span class="ltr">Fn</span> مع أزرار F، فجرّب الاتنين قبل ما تحكم على الزرار إنه عاطل.</p></div>
-<div class="card"><h3>أثناء فحص الكيبورد</h3>
-<p class="note" style="margin:0">في خطوة الاختبارات الصفحة بتمنع المتصفح من تنفيذ اختصارات الأزرار، فالزرار بيتسجل في الفحص ومش بيفتح حاجة. لو خرجت من خطوة الاختبارات، الأزرار ترجع لطبيعتها.</p></div>
-<div class="nav"><button class="sec" data-go="5">السابق</button><button class="acc" data-go="7">التالي: فلاشة ويندوز</button><button class="acc" id="newchk2">فحص جديد</button></div>
-</section>
-
-<!-- 7 -->
-<section class="panel" id="p7">
-<h2>نسخة ويندوز على فلاشة</h2>
-<p class="lead">الخطوات والروابط الرسمية لعمل فلاشة تسطيب ويندوز، وتشيك ليست بتتحفظ في التقرير.</p>
-<div class="card"><h3>الروابط الرسمية</h3>
-<table id="wlinks">
-<tr><td class="ltr"><a href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">microsoft.com/software-download/windows11</a></td><td>صفحة مايكروسوفت الرسمية: Media Creation Tool أو تحميل الـ ISO. النسخة الأصلية من مايكروسوفت مباشرة.</td></tr>
-<tr><td class="ltr"><a href="https://rufus.ie/" target="_blank" rel="noopener">rufus.ie</a></td><td>Rufus: أداة مجانية مفتوحة المصدر بتعمل فلاشة إقلاع من ملف ISO.</td></tr>
-<tr><td class="ltr"><a href="https://www.microsoft.com/software-download/windows10" target="_blank" rel="noopener">microsoft.com/software-download/windows10</a></td><td>لو الجهاز قديم ومحتاج ويندوز 10.</td></tr>
-</table>
-<p class="note" style="margin-bottom:0">الروابط رسمية بس. مفيش نسخ مقرصنة ولا ملفات معدّلة. ملفات الويندوز الكبيرة بتتحمّل من مايكروسوفت أو من GitHub Releases، لأن GitHub Pages بيسمح بملف ١٠٠ ميجا كأقصى حاجة.</p></div>
-<div class="card"><h3>الخطوات بالترتيب</h3>
-<ol class="note" style="margin:0;padding-inline-start:20px;line-height:2;font-size:13.5px">
-<li>فلاشة ٨ جيجا على الأقل. انسخ اللي عليها الأول، لأنها هتتمسح.</li>
-<li>افتح صفحة مايكروسوفت، ونزّل <span class="ltr">Media Creation Tool</span> (أو نزّل الـ ISO واستخدم Rufus).</li>
-<li>شغّل الأداة، اقبل الاتفاقية، واختار <span class="ltr">Create installation media for another PC</span>.</li>
-<li>اختار اللغة والإصدار (Home أو Pro)، وبعدها <span class="ltr">USB flash drive</span>.</li>
-<li>اختار الفلاشة الصح بالحرف (مثلاً <span class="ltr">E:</span>)، واستنى النسخ يخلص (١٥–٣٠ دقيقة).</li>
-<li>للتسطيب: دخل الفلاشة في الجهاز، واعمل إقلاع منها بـ <span class="ltr">F12</span> أو <span class="ltr">F9</span> أو <span class="ltr">F10</span> حسب الماركة (أو من إعدادات البوت في الـ BIOS).</li>
-</ol></div>
-<div class="card"><h3>تشيك ليست الفلاشة</h3>
-<div id="usb"></div>
-<p class="note" style="margin-bottom:0">اللي بتعلّمه هنا بيدخل في التقرير، فتعرف بعدين إيه اللي اتعمل على الجهاز ده.</p></div>
-<div class="nav"><button class="sec" data-go="6">السابق</button><button class="acc" data-go="8">التالي: تسطيب البرامج</button></div>
-</section>
-
-<!-- 8 -->
-<section class="panel" id="p8">
-<h2>تسطيب البرامج</h2>
-<p class="lead">قائمة البرامج اللي بتتسطّب على الجهاز، بروابط رسمية وخطوات قصيرة وتشيك ليست بتتحفظ في التقرير.</p>
-<div class="card"><h3>البرامج</h3>
-<div id="progs"></div>
-<p class="note" style="margin-bottom:0">الروابط كلها رسمية ومجانية أو بترخيص. مفيش برامج مقرصنة. أي برنامج جديد بيتضاف للقائمة بسطر واحد، ولو عندك ملف على جهازك (زي Office) بيترفع على GitHub Releases ويتحط لينكه هنا.</p></div>
-<div class="nav"><button class="sec" data-go="7">السابق</button><button class="acc" data-go="5">التقرير</button><button class="acc" id="newchk3">فحص جديد</button></div>
-</section>
-
-</main>
-</div>
-<div id="px"><small>دوس لتغيير اللون - Esc للخروج</small></div>
-
-<script>/*! QR Code Generator for JavaScript - (c) 2009 Kazuhiko Arase - MIT License - https://github.com/kazuhikoarase/qrcode-generator */
-/**
- * Minified by jsDelivr using Terser v5.37.0.
- * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
- *
- * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
- */
-var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
-//# sourceMappingURL=/sm/26b4b0d0b1e283d6b3ec9857ac597d7a60c76ac17be1ef4c965f03086de426bb.map
-</script>
 <script>
-const $=id=>document.getElementById(id);
-var NX={decl:{},port:{},lock:{},acc:{},hand:{},touch:null,t0:Date.now(),stress:null};
-const API='https://obzqenhfsidayhnvffyk.supabase.co/functions/v1/laptop-ai';
-const S={},T={},auto={};
-var curStep=1,restoredStep=1;
-const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+(function(){
+"use strict";
 
-/* ---------- steps ---------- */
-const STEPS=['البيانات','المواصفات','الاختبارات','الخارجي','التقرير','نصائح','فلاشة ويندوز','تسطيب البرامج'];
-$('steps').innerHTML=STEPS.map((s,i)=>`<button data-go="${i+1}"><span class="n">${i+1}</span>${s}</button>`).join('');
-function go(n){
-  try{if(typeof camStop==='function')camStop()}catch(e){}
-  try{if(typeof micStop==='function')micStop()}catch(e){}
-  curStep=n;if(typeof saveDraft==='function')saveDraft();
-  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('on',i+1==n));
-  document.querySelectorAll('#steps button').forEach((b,i)=>b.classList.toggle('on',i+1==n));
-  scrollTo({top:0});if(n==5)drawRep();
-}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+var STORE = "laptopcheck.v3";
+var $ = function(id){ return document.getElementById(id); };
 
-/* ---------- auto info ---------- */
-function gpuName(){try{const c=document.createElement('canvas');const g=c.getContext('webgl')||c.getContext('experimental-webgl');if(!g)return 'غير متاح';const e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)}catch(e){return 'غير متاح'}}
-function initAuto(){
-  auto['عدد الأنوية (threads)']=navigator.hardwareConcurrency||'؟';
-  auto['الرام (تقريبي، أقصى 8)']=navigator.deviceMemory?navigator.deviceMemory+' GB':'غير متاح';
-  auto['كارت الشاشة (من المتصفح)']=gpuName();
-  auto['الشاشة']=Math.round(screen.width*devicePixelRatio)+'x'+Math.round(screen.height*devicePixelRatio)+' (scale '+devicePixelRatio+')';
-  auto['اللمس']=navigator.maxTouchPoints>0?'فيه شاشة لمس ('+navigator.maxTouchPoints+')':'لا';
-  auto['النظام']=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform;
-  drawAuto();
-  if(navigator.getBattery)navigator.getBattery().then(b=>{
-    const t=Math.round(b.level*100)+'% - '+(b.charging?'بتشحن':'مش بتشحن');
-    auto['البطارية']=t;drawAuto();$('batn').textContent='الشحن الحالي: '+t;
-  });else $('batn').textContent='المتصفح ده مش بيعرض البطارية (جرب Chrome أو Edge).';
-}
-function drawAuto(){if(!$('auto'))return;$('auto').innerHTML=Object.entries(auto).map(([k,v])=>`<tr><td>${k}</td><td class="ltr">${esc(v)}</td></tr>`).join('')}
+var state = {
+  fields: {shop:"", tech:"", brand:"", model:"", serial:"", customer:"", date:"", state:""},
+  tool: {raw:"", data:null},
+  tests: {},
+  battery: {supported:false, level:null, charging:null}
+};
 
-/* ---------- specs ---------- */
-const FIELDS=[['maker','الشركة'],['model','الموديل'],['serial','السيريال'],['cpu','المعالج'],['ramGB','الرام (GB)'],['gpu','كارت الشاشة'],['disk','الهارد'],['smartWear','استهلاك الهارد SSD %'],['smartHours','ساعات تشغيل الهارد'],['smartTemp','حرارة الهارد °C'],['smartWritten','إجمالي المكتوب على الهارد (GB)'],['os','النظام'],['batteryHealth','صحة البطارية %'],['batteryDesign','سعة البطارية من المصنع (mWh)'],['batteryFull','سعة البطارية الفعلية دلوقتي (mWh)']];
-function gen(cpu){
-  if(!cpu)return '';
-  const m=cpu.match(/i[3579]-(\d{4,5})/i);
-  if(m){const n=m[1];const g2=n.length===5?+n.slice(0,2):((+n.slice(0,2)>=10&&+n.slice(0,2)<=19)?+n.slice(0,2):+n[0]);return 'الجيل '+g2+' (Intel)'}
-  const a=cpu.match(/Ryzen\s+[3579]\s+(\d{4})/i);if(a)return 'سلسلة '+a[1][0]+'000 (AMD)';
-  if(/Core\(TM\)\s*2|Pentium|Celeron/i.test(cpu))return 'قديم';
-  return '';
+function save(){
+  try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
 }
-function setSpec(k,v){if(v!==undefined&&v!==null&&String(v).trim()!=='')S[k]=String(v).trim()}
-function fromJSON(j){
-  resetSrc();
-  setSpec('maker',j.maker);setSpec('model',j.model);setSpec('serial',j.serial);setSpec('cpu',j.cpu);
-  if(j.cores)S.cpuCores=j.cores+' cores / '+j.threads+' threads';
-  setSpec('ramGB',j.ramGB);if(j.ramSticks&&j.ramSticks.length)S.ramDetail=j.ramSticks.join(' + ');
-  setSpec('gpu',(j.gpus||[]).join(' | '));
-  setSpec('disk',(j.disks||[]).map(d=>`${d.name} ${d.sizeGB}GB ${d.type} [${d.health}]`).join(' ; '));
-  S.diskHealth=(j.disks||[]).map(d=>d.health);
-  if(Array.isArray(j.smart)&&j.smart.length){
-    const wears=j.smart.map(x=>parseFloat(x.wear)).filter(v=>!isNaN(v));
-    const hrs=j.smart.map(x=>parseFloat(x.powerOnHours)).filter(v=>!isNaN(v));
-    const temps=j.smart.map(x=>parseFloat(x.temperature)).filter(v=>!isNaN(v));
-    const wrs=j.smart.map(x=>parseFloat(x.writtenGB)).filter(v=>!isNaN(v));
-    if(wears.length)setSpec('smartWear',Math.max.apply(null,wears));
-    if(hrs.length)setSpec('smartHours',Math.max.apply(null,hrs));
-    if(temps.length)S.smartTemp=Math.max.apply(null,temps);
-    if(wrs.length)setSpec('smartWritten',Math.max.apply(null,wrs));
-    const srcs=j.smart.map(x=>x.source).filter(Boolean);if(srcs.length)S.smartSrc=srcs[0];
-    S.smartDetail=j.smart.map(x=>[x.name,x.wear!=null?'استهلاك '+x.wear+'%':'',x.powerOnHours!=null?x.powerOnHours+' ساعة':'',x.temperature!=null?x.temperature+'°':'',x.writtenGB!=null?x.writtenGB+' GB مكتوب':''].filter(Boolean).join(' - ')).join(' ; ');
-  }
-  setSpec('os',String(j.os||'').replace(/^Microsoft\s+/i,'')+(j.osBuild?' (build '+j.osBuild+')':''));setSpec('batteryHealth',j.batteryHealthPercent);setSpec('biosVersion',j.biosVersion);
-  if(j.batteryDesign)setSpec('batteryDesign',Number(j.batteryDesign).toLocaleString('en-US'));
-  if(j.batteryFull)setSpec('batteryFull',Number(j.batteryFull).toLocaleString('en-US'));
-  if(j.batteryCycles)S.batteryCycles=j.batteryCycles;
-  if(j.via)Object.keys(j.via).forEach(k=>addVia(k,j.via[k]));
-  if(j.missing)Object.keys(j.missing).forEach(k=>addMiss(k,j.missing[k]));
-  (j.smart||[]).forEach(x=>{if(x.via)Object.keys(x.via).forEach(k=>addVia('disk-'+k,x.via[k]));if(x.missing)Object.keys(x.missing).forEach(k=>addMiss('disk-'+k,x.missing[k]))});
-  if(j.osBuild)setSpec('osBuild',j.osBuild);
-}
-function fromText(t){
-  const g=re=>{const m=t.match(re);return m?m[1].trim():''};
-  setSpec('maker',g(/System Manufacturer:\s*(.+)/i)||g(/System Manufacturer\s+(.+)/i));
-  setSpec('model',g(/System Model:\s*(.+)/i)||g(/System Model\s+(.+)/i));
-  setSpec('serial',g(/Serial Number:\s*(.+)/i));
-  setSpec('cpu',g(/Processor:\s*(.+)/i)||g(/^Processor\s+(.+)/im));
-  const ram=g(/Total Physical Memory:\s*([\d,\.]+)\s*MB/i);
-  if(ram)setSpec('ramGB',(parseFloat(ram.replace(/,/g,''))/1024).toFixed(1));
-  else{const m=t.match(/Memory:\s*(\d+)\s*MB/i);if(m)setSpec('ramGB',(m[1]/1024).toFixed(1));
-    const m2=t.match(/Installed Physical Memory \(RAM\)\s+([\d\.]+)\s*GB/i);if(m2)setSpec('ramGB',m2[1])}
-  const gp=[...t.matchAll(/Card name:\s*(.+)/gi)].map(m=>m[1].trim());
-  if(gp.length)setSpec('gpu',gp.join(' | '));
-  setSpec('os',g(/Operating System:\s*(.+)/i)||g(/OS Name:\s*(.+)/i)||g(/OS Name\s+(.+)/i));
-  setSpec('biosVersion',g(/BIOS:\s*(.+)/i)||g(/BIOS Version:\s*(.+)/i));
-}
-function numCheck(){
-  const w=[];
-  const b=parseFloat((auto['الرام (تقريبي، أقصى 8)']||'').replace(/[^\d.]/g,''));
-  if(S.ramGB&&b&&parseFloat(S.ramGB)<b-1)w.push('الرام اللي اتقرأ أقل من تقدير المتصفح. راجع.');
-  if(S.diskHealth&&S.diskHealth.some(h=>h&&h!=='Healthy'))w.push('حالة هارد مش Healthy.');
-  if(S.batteryHealth&&parseFloat(S.batteryHealth)<60)w.push('البطارية أقل من 60% من سعتها الأصلية.');
-  return w;
-}
-
-const METH_AR={nvme:'قراية NVMe المباشرة',windows:'عدّادات ويندوز',windows2:'عدّادات ويندوز بالـDeviceId','wmi-ata':'WMI (SMART)',smartctl:'smartctl',cim:'WMI/CIM',registry:'الريجستري',baseboard:'اللوحة الأم',enclosure:'الشاسيه',env:'متغيرات النظام',sticks:'مجموع شرائح الرام',computerinfo:'Get-ComputerInfo',wmi:'WMI',powercfg:'powercfg',win32:'Win32_Battery',portable:'Win32_PortableBattery','nvme-raw':'NVMe (خام)'};
-const FKEY={maker:'maker',model:'model',serial:'serial',biosVersion:'biosVersion',cpu:'cpu',ram:'ramGB',gpu:'gpu',os:'os',osBuild:'osBuild',batteryDesign:'batteryDesign',batteryFull:'batteryFull',batteryCycles:'batteryCycles',battery:'batteryDesign','disk-hours':'smartHours','disk-wear':'smartWear','disk-temp':'smartTemp','disk-written':'smartWritten'};
-const REASON={smartHours:'الدرايف مش بيطلّع الساعات',smartWear:'الدرايف مش بيطلّع نسبة الاستهلاك',smartTemp:'الدرايف مش بيطلّع الحرارة',smartWritten:'الدرايف مش بيطلّع إجمالي المكتوب',batteryDesign:'البطارية مش بتطلّع السعة الأصلية',batteryFull:'البطارية مش بتطلّع السعة الحالية',batteryCycles:'البطارية مش بتطلّع دورات الشحن',batteryHealth:'سعة البطارية مش مقروءة'};
-function mAr(list){return String(list||'').split(',').filter(Boolean).map(x=>METH_AR[x]||x).join('، ')}
-function addVia(key,meth){if(!key||!meth)return;const k=FKEY[key]||key;(S.viaMap=S.viaMap||{})[k]=meth}
-function addMiss(key,tried){if(!key)return;const k=FKEY[key]||key;(S.missMap=S.missMap||{})[k]=tried||''}
-function resetSrc(){delete S.viaMap;delete S.missMap}
-function reasonFor(k){
-  const t=(S.missMap||{})[k];
-  if(k==='batteryHealth'&&!t&&(S.missMap||{}).batteryFull!=null)return REASON.batteryHealth+' ('+((S.missMap||{}).batteryFull?'اتجرب: '+mAr((S.missMap||{}).batteryFull):'')+')';
-  if(t==null)return 'ويندوز مرجّعش القيمة دي';
-  if(/no-battery/.test(t))return 'مفيش بطارية متعرّفة على الجهاز';
-  return (REASON[k]||'ويندوز مرجّعش القيمة دي')+(t?' (اتجرب: '+mAr(t)+')':'');
-}
-function srcNotes(){
-  const via=S.viaMap||{},miss=S.missMap||{},out={via:[],miss:[]};
-  const lab={};FIELDS.forEach(([k,l])=>lab[k]=l);lab.batteryCycles='دورات شحن البطارية';lab.osBuild='رقم نسخة ويندوز';
-  Object.keys(via).forEach(k=>{if(S[k]!=null&&S[k]!=='')out.via.push((lab[k]||k)+': '+(METH_AR[via[k]]||via[k]))});
-  Object.keys(miss).forEach(k=>{if(S[k]==null||S[k]==='')out.miss.push((lab[k]||k)+': '+reasonFor(k))});
-  return out;
-}
-function drawSpecs(){
-  if(S.smartTemp!=null)S.smartTempShow=S.smartTemp+'°'
-  $('specs').innerHTML=FIELDS.map(([k,l])=>{let v=S[k];if(k==='cpu'&&v){const g=gen(v);if(g)v+='  ('+g+')'}
-    return `<tr><td>${l}</td><td class="ltr">${v?esc(v):'<span class="note" style="font-family:Cairo">'+esc(reasonFor(k))+'</span>'}</td></tr>`}).join('')+
-    [['cpuCores','أنوية'],['ramDetail','شرائح الرام'],['biosVersion','BIOS']].filter(([k])=>S[k]).map(([k,l])=>`<tr><td>${l}</td><td class="ltr">${esc(S[k])}</td></tr>`).join('');
-  $('specwarn').innerHTML=numCheck().map(x=>`<div class="warn">${x}</div>`).join('');
-  if(S.maker||S.model)autoBrand();
-  drawRep();
-}
-function fromConsole(t){
-  resetSrc();
-  const g=re=>{const m=t.match(re);return m?m[1].trim():''};
-  {const o=g(/^[ \t]*OS[ \t]*:[ \t]*(.+)$/im);if(o)setSpec('os',o.replace(/^Microsoft\s+/i,''))}
-  const mo=t.match(/^\s*Model\s*:[ \t]*(.*)$/im);
-  if(mo){const v=mo[1].trim();if(v){const parts=v.split(/\s+/);let mk=parts.shift();if(parts.length&&/^(Inc\.?|Corporation|Corp\.?|Co\.?,?|Ltd\.?|LLC|Computer)$/i.test(parts[0]))mk+=' '+parts.shift();setSpec('maker',mk);setSpec('model',parts.join(' '))}}
-  setSpec('serial',g(/^\s*Serial\s*:[ \t]*(.*)$/im));
-  setSpec('cpu',g(/^\s*CPU\s*:[ \t]*(.*)$/im));
-  const ram=g(/^\s*RAM\s*:[ \t]*([\d.,]+)/im);if(ram)setSpec('ramGB',ram);
-  const gp=g(/^\s*GPU\s*:[ \t]*(.*)$/im);if(gp)setSpec('gpu',gp);
-  const ds=[...t.matchAll(/^\s*Disk\s*:[ \t]*(.+?)[ \t]+([\d.]+)\s*GB[ \t]+(\S+)[ \t]+health=(\S*)/gim)];
-  if(ds.length){setSpec('disk',ds.map(m=>`${m[1]} ${m[2]}GB ${m[3]} [${m[4]||'?'}]`).join(' ; '));S.diskHealth=ds.map(m=>m[4])}
-  const sm=[...t.matchAll(/^\s*SMART\s*:[ \t]*(.*)$/gim)].map(m=>m[1]);
-  const num=(l,k)=>{const m=l.match(new RegExp(k+'[ \\t]*=[ \\t]*(-?[\\d.]+)','i'));return m?parseFloat(m[1]):NaN};
-  const wr=[],hr=[],tp=[],wt=[];
-  sm.forEach(l=>{const a=num(l,'wear'),b=num(l,'hours'),c=num(l,'temp'),d=l.match(/([\d.]+)\s*GB\s*written/i);if(!isNaN(a))wr.push(a);if(!isNaN(b))hr.push(b);if(!isNaN(c))tp.push(c);if(d)wt.push(parseFloat(d[1]))});
-  if(wr.length)setSpec('smartWear',Math.max.apply(null,wr));
-  if(hr.length)setSpec('smartHours',Math.max.apply(null,hr));
-  if(tp.length)S.smartTemp=Math.max.apply(null,tp);
-  if(wt.length)setSpec('smartWritten',Math.max.apply(null,wt));
-  if(sm.length)S.smartDetail=sm.map(l=>{const n=l.replace(/\s+(wear|hours|temp)\s*=.*$/i,'').trim();const a=num(l,'wear'),h=num(l,'hours'),c=num(l,'temp');return [n,!isNaN(a)?'استهلاك '+a+'%':'',!isNaN(h)?h+' ساعة':'',!isNaN(c)?c+'°':''].filter(Boolean).join(' - ')}).join(' ; ');
-  {const cy=t.match(/^\s*Cycles\s*:[ \t]*(\d+)/im);if(cy)S.batteryCycles=cy[1]}
-  {const vm=t.match(/^\s*Via\s*:[ \t]*(.*)$/im);if(vm)vm[1].split(';').forEach(p=>{const q=p.split('=');if(q.length===2)addVia(q[0].trim(),q[1].trim())})}
-  {const mm=t.match(/^\s*Missing\s*:[ \t]*(.*)$/im);if(mm)mm[1].split(';').forEach(p=>{const q=p.split('=');if(q.length===2)addMiss(q[0].trim(),q[1].trim())})}
-  const bt=t.match(/^\s*Battery\s*:?[ \t]*([\d.]+)\s*%\s*\(\s*([\d.,]+)\s*of\s*([\d.,]+)\s*mWh/im);
-  if(bt){setSpec('batteryHealth',bt[1]);setSpec('batteryFull',Number(bt[2].replace(/,/g,'')).toLocaleString('en-US'));setSpec('batteryDesign',Number(bt[3].replace(/,/g,'')).toLocaleString('en-US'))}
-  else{const b2=t.match(/^\s*Battery design\s*:[ \t]*([\d.,]+)/im);if(b2)setSpec('batteryDesign',Number(b2[1].replace(/,/g,'')).toLocaleString('en-US'))}
-}
-function doParse(){
-  const t=($('paste').value||'').trim();if(!t)return;
-  FIELDS.forEach(([k])=>delete S[k]);['smartTemp','smartDetail','smartSrc','batteryCycles','cpuCores','ramDetail','biosVersion','diskHealth','viaMap','missMap','osBuild'].forEach(k=>delete S[k]);
+function load(){
   try{
-    const a=t.indexOf('{'),b=t.lastIndexOf('}');
-    let done=false;
-    if(a>=0&&b>a){try{fromJSON(JSON.parse(t.slice(a,b+1)));done=true}catch(e){}}
-    if(!done){fromConsole(t);fromText(t)}
+    var raw = localStorage.getItem(STORE);
+    if(!raw) return;
+    var o = JSON.parse(raw);
+    if(o && typeof o === "object"){
+      if(o.fields) state.fields = Object.assign(state.fields, o.fields);
+      if(o.tool) state.tool = Object.assign(state.tool, o.tool);
+      if(o.tests) state.tests = o.tests;
+    }
   }catch(e){}
-  drawSpecs();
-  const n=Object.keys(S).length;
-  const m=$('pastemsg');if(m){m.style.display='';const miss=[];if(!S.model)miss.push('Model');if(!S.serial)miss.push('Serial');if(!S.cpu)miss.push('CPU');m.className='note'+(n>0&&!miss.length?'':' warn');m.textContent=(n>0?'اتقرا '+n+' بند واتحطوا في المواصفات تحت.':'')+(miss.length?(n>0?' ':'')+'النص ناقص: مفيش سطر '+miss.join(' و')+'. انسخ الناتج كله من أول Model لحد آخر سطر والصقه تاني.':'')}
-  saveDraft();
 }
-$('parse').onclick=doParse;
-$('paste').addEventListener('paste',()=>setTimeout(doParse,50));
-$('paste').addEventListener('input',()=>{clearTimeout(window._pt);window._pt=setTimeout(doParse,400)});
-['reset1','reset2'].forEach(i=>{if($(i))$(i).onclick=fullReset});
-$('clr').onclick=()=>{$('paste').value='';if($('pastemsg'))$('pastemsg').style.display='none';for(const k in S)delete S[k];drawSpecs()};
 
-/* ---------- test results ---------- */
-document.querySelectorAll('.seg').forEach(box=>{
-  box.querySelectorAll('input').forEach((r,i)=>r.onchange=()=>{
-    T[box.dataset.k]=['سليم','عيب','لم يُفحص'][i];
-    const t=box.closest('.test');if(t){t.classList.toggle('s-ok',i==0);t.classList.toggle('s-bad',i==1)}
-    drawRep();
+function todayValue(){
+  var d = new Date();
+  var m = String(d.getMonth()+1); if(m.length<2) m = "0"+m;
+  var day = String(d.getDate()); if(day.length<2) day = "0"+day;
+  return d.getFullYear()+"-"+m+"-"+day;
+}
+function arabicDate(v){
+  if(!v) return "غير مكتوب";
+  var parts = v.split("-");
+  var d = new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2]));
+  if(isNaN(d.getTime())) return v;
+  try{ return d.toLocaleDateString("ar-EG", {year:"numeric", month:"long", day:"numeric"}); }
+  catch(e){ return v; }
+}
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"]/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];
   });
-});
+}
 
-/* ---------- keyboard by brand ---------- */
-const AR={KeyQ:'ض',KeyW:'ص',KeyE:'ث',KeyR:'ق',KeyT:'ف',KeyY:'غ',KeyU:'ع',KeyI:'ه',KeyO:'خ',KeyP:'ح',BracketLeft:'ج',BracketRight:'د',KeyA:'ش',KeyS:'س',KeyD:'ي',KeyF:'ب',KeyG:'ل',KeyH:'ا',KeyJ:'ت',KeyK:'ن',KeyL:'م',Semicolon:'ك',Quote:'ط',KeyZ:'ئ',KeyX:'ء',KeyC:'ؤ',KeyV:'ر',KeyB:'لا',KeyN:'ى',KeyM:'ة',Comma:'و',Period:'ز',Slash:'ظ',Backquote:'ذ'};
-const LBL={Escape:'Esc',Backspace:'⌫',Tab:'Tab',CapsLock:'Caps',Enter:'Enter',ShiftLeft:'Shift',ShiftRight:'Shift',ControlLeft:'Ctrl',ControlRight:'Ctrl',AltLeft:'Alt',AltRight:'Alt',MetaLeft:'Win',Space:'',Fn:'Fn',PrintScreen:'PrtSc',Insert:'Ins',Delete:'Del',Home:'Home',End:'End',PageUp:'PgUp',PageDown:'PgDn',ArrowLeft:'◀',ArrowRight:'▶',ArrowUp:'▲',ArrowDown:'▼',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',NumLock:'Num',NumpadDivide:'/',NumpadMultiply:'*',NumpadSubtract:'-',NumpadAdd:'+',NumpadEnter:'Ent',NumpadDecimal:'.',ScrollLock:'ScrLk',Pause:'Pause',ContextMenu:'Menu'};
-const lab=c=>c in LBL?LBL[c]:c.replace('Key','').replace('Digit','').replace('Numpad','');
-const MANUAL=new Set(['Fn','PrintScreen','ScrollLock','Pause','Power','ContextMenu']);
-const K=(c,w=1)=>({c,w});
-function brandLayout(brand,np){
-  const fr=['Escape','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12'];
-  const extra={thinkpad:['Home','End','Insert','Delete'],lenovo:['PrintScreen','Insert','Delete'],dell:['PrintScreen','Insert','Delete'],hp:['Insert','PrintScreen','Delete'],asus:['PrintScreen','Insert','Delete'],acer:['PrintScreen','Insert','Delete'],generic:['PrintScreen','Insert','Delete']}[brand]||['PrintScreen','Insert','Delete'];
-  const R0=[...fr.map(c=>K(c,1)),...extra.map(c=>K(c,1))];
-  const R1=['Backquote','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal'].map(c=>K(c)).concat([K('Backspace',2)]);
-  const R2=[K('Tab',1.5),...['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight'].map(c=>K(c)),K('Backslash',1.5)];
-  const R3=[K('CapsLock',1.75),...['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote'].map(c=>K(c)),K('Enter',2.25)];
-  const R4=[K('ShiftLeft',2.25),...['KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash'].map(c=>K(c)),K('ShiftRight',2.75)];
-  let R5;
-  if(brand==='thinkpad')R5=[K('Fn',1.25),K('ControlLeft',1.25),K('MetaLeft',1.25),K('AltLeft',1.25),K('Space',5.25),K('AltRight',1),K('PrintScreen',1),K('ControlRight',1.25)];
-  else if(brand==='hp')R5=[K('ControlLeft',1.25),K('Fn',1),K('MetaLeft',1.25),K('AltLeft',1.25),K('Space',5.5),K('AltRight',1),K('ContextMenu',1),K('ControlRight',1.25)];
-  else R5=[K('ControlLeft',1.25),K('Fn',1),K('MetaLeft',1.25),K('AltLeft',1.25),K('Space',5.5),K('AltRight',1),K('ControlRight',1.25)];
-  const rows=[R0,R1,R2,R3,R4,R5];
+function browserName(){
+  var ua = navigator.userAgent;
+  if(/Edg\//.test(ua)) return "Microsoft Edge";
+  if(/OPR\//.test(ua)) return "Opera";
+  if(/Firefox\//.test(ua)) return "Firefox";
+  if(/Chrome\//.test(ua)) return "Chrome";
+  if(/Safari\//.test(ua)) return "Safari";
+  return "متصفح غير معروف";
+}
+function platformName(){
+  var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+  if(/Win/i.test(p)) return "Windows";
+  if(/Mac/i.test(p)) return "macOS";
+  if(/Linux|X11/i.test(p)) return "Linux";
+  if(/Android/i.test(p)) return "Android";
+  if(/iPhone|iPad|iPod/i.test(p)) return "iOS";
+  return p || "غير معروف";
+}
+function gpuName(){
+  try{
+    var c = document.createElement("canvas");
+    var gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+    if(!gl) return "";
+    var ext = gl.getExtension("WEBGL_debug_renderer_info");
+    var name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    if(!name) return "";
+    name = String(name);
+    var m = name.match(/^ANGLE \((.+?)\)$/);
+    if(m) name = m[1];
+    name = name.replace(/\s*(Direct3D|OpenGL|D3D11|vs_\d+_\d+|ps_\d+_\d+).*$/i, "").trim();
+    return name;
+  }catch(e){ return ""; }
+}
+function netType(){
+  var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if(!c || !c.effectiveType) return "";
+  var map = {"slow-2g":"بطيئة جدا", "2g":"بطيئة", "3g":"متوسطة", "4g":"سريعة"};
+  return map[c.effectiveType] || c.effectiveType;
+}
+function toolValue(key){
+  var d = state.tool.data;
+  return d && d[key] ? d[key] : "";
+}
+
+function readings(){
+  var rows = [];
+  var d = state.tool.data || {};
+  var hasTool = !!state.tool.data;
+
+  rows.push({
+    label:"دقة الشاشة اللي المتصفح بيستخدمها",
+    value: screen.width + " × " + screen.height + " بكسل",
+    badge:"m",
+    note:"تكبير العرض " + Math.round((window.devicePixelRatio||1)*100) + "%. لو ويندوز مكبّر العرض، الرقم ده ممكن يختلف عن دقة الشاشة الأصلية."
+  });
+
+  rows.push({ label:"النظام والمتصفح", value: platformName() + " - " + browserName(), badge:"m", note:"" });
+
+  rows.push({
+    label:"عدد مسارات المعالج",
+    value: (navigator.hardwareConcurrency ? navigator.hardwareConcurrency + " مسار" : ""),
+    badge: navigator.hardwareConcurrency ? "m" : "n",
+    note: navigator.hardwareConcurrency ? "ده عدد المسارات اللي المتصفح شايفها، مش اسم المعالج." : "المتصفح ما بيعرضش الرقم."
+  });
+
+  rows.push({
+    label:"اسم المعالج",
+    value: toolValue("cpu"),
+    badge: toolValue("cpu") ? "t" : "n",
+    note: toolValue("cpu") ? "" : "المتصفح ما بيقراش اسم المعالج. شغّل أداة الفحص على الجهاز."
+  });
+
+  var g = gpuName();
+  var softGpu = /swiftshader|software|llvmpipe|basic render/i.test(g);
+  rows.push({
+    label:"كرت الشاشة",
+    value: softGpu ? "" : g,
+    badge: (g && !softGpu) ? "m" : "n",
+    note: softGpu ? "المتصفح شغال على كرت شاشة برمجي، فاسم الكارت الحقيقي مش ظاهر."
+      : (g ? "الاسم زي ما التعريف بيوصفه للمتصفح." : "المتصفح ما قدرش يقرا اسم الكارت.")
+  });
+
+  rows.push({
+    label:"ذاكرة كرت الشاشة", value:"", badge:"n",
+    note:"المتصفح ما بيعرضش ذاكرة الكارت. تتقري من أداة الفحص أو من إعدادات العرض في ويندوز."
+  });
+
+  rows.push({
+    label:"الرام", value: toolValue("ram"),
+    badge: toolValue("ram") ? "t" : "n",
+    note: toolValue("ram") ? "" : "المتصفح بيدّي رقم مقرّب مش الحقيقي، فمش بنعرضه. شغّل أداة الفحص."
+  });
+
+  var disks = d.disks && d.disks.length ? d.disks.join(" | ") : "";
+  rows.push({
+    label:"القرص", value: disks, badge: disks ? "t" : "n",
+    note: disks ? "" : "المتصفح ما بيقراش نوع القرص ولا سعته الحقيقية. شغّل أداة الفحص."
+  });
+
+  var smart = d.smart && d.smart.length ? d.smart.join(" | ") : "";
+  rows.push({
+    label:"صحة القرص (استهلاك و ساعات)", value: smart, badge: smart ? "t" : "n",
+    note: smart ? "" : "المتصفح ما بيقراش SMART نهائي. محتاج أداة الفحص بصلاحية مسؤول."
+  });
+
+  var b = state.battery;
+  if(b.supported && b.level != null){
+    rows.push({
+      label:"البطارية دلوقتي",
+      value: Math.round(b.level*100) + "% " + (b.charging ? "(موصولة بالشاحن وبتشحن)" : "(مش بتشحن)"),
+      badge:"m",
+      note:"نسبة اللحظة دي بس. المتصفح ما بيقراش صحة البطارية."
+    });
+  }else{
+    rows.push({
+      label:"البطارية دلوقتي", value:"", badge:"n",
+      note:"المتصفح ده ما بيدعمش قراءة البطارية. تقراها من أيقونة ويندوز أو من أداة الفحص."
+    });
+  }
+
+  rows.push({
+    label:"صحة البطارية", value: toolValue("battery"),
+    badge: toolValue("battery") ? "t" : "n",
+    note: toolValue("battery") ? "" : "المتصفح ما بيقراش سعة التصميم ولا السعة الحالية. محتاج أداة الفحص أو powercfg /batteryreport."
+  });
+
+  rows.push({
+    label:"دورات شحن البطارية", value: toolValue("cycles"),
+    badge: toolValue("cycles") ? "t" : "n",
+    note: toolValue("cycles") ? "" : "ما تتقراش من المتصفح. محتاج أداة الفحص."
+  });
+
+  rows.push({
+    label:"درجة الحرارة", value:"", badge:"n",
+    note:"المتصفح ما بيقراش حرارة المعالج ولا القرص. تتقري بأداة الفحص أو بلمس الهوا الخارج من المروحة."
+  });
+
+  var nt = netType();
+  rows.push({
+    label:"الشبكة",
+    value: (navigator.onLine ? "متصل" : "غير متصل") + (nt ? " - سرعة تقديرية: " + nt : ""),
+    badge:"m",
+    note:"قوة الإشارة ما تتقراش من المتصفح."
+  });
+
+  rows.push({
+    label:"اللغة والمنطقة الزمنية",
+    value: (navigator.language || "") + " - " + (function(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(e){ return ""; } })(),
+    badge:"m", note:""
+  });
+
+  rows.push({
+    label:"حالة الأدوات", value: hasTool ? "اتقرا ناتج أداة الفحص" : "",
+    badge: hasTool ? "t" : "n",
+    note: hasTool ? "" : "لسه ما اتلصقش ناتج أداة الفحص، فبنود كتير هتطلع غير متاحة."
+  });
+
   return rows;
 }
-const NP=[['NumLock','NumpadDivide','NumpadMultiply','NumpadSubtract'],['Numpad7','Numpad8','Numpad9','NumpadAdd'],['Numpad4','Numpad5','Numpad6',null],['Numpad1','Numpad2','Numpad3','NumpadEnter'],['Numpad0',null,'NumpadDecimal',null]];
-const BR=[['auto','تلقائي'],['dell','Dell'],['hp','HP'],['lenovo','Lenovo IdeaPad'],['thinkpad','ThinkPad'],['asus','Asus'],['acer','Acer'],['generic','عام']];
-let brand='generic',brandSel='auto',withNp=false,arab=true;
-function detect(txt){
-  const t=(txt||'').toLowerCase();
-  if(/thinkpad/.test(t))return 'thinkpad';
-  if(/lenovo|ideapad|legion|yoga|thinkbook/.test(t))return 'lenovo';
-  if(/dell|latitude|inspiron|xps|vostro|alienware/.test(t))return 'dell';
-  if(/\bhp\b|hewlett|elitebook|probook|pavilion|envy|omen|zbook|spectre|victus/.test(t))return 'hp';
-  if(/asus|vivobook|zenbook|tuf|rog\b|expertbook/.test(t))return 'asus';
-  if(/acer|aspire|nitro|swift|predator|travelmate/.test(t))return 'acer';
-  return 'generic';
-}
-function autoBrand(){if(brandSel!=='auto')return;const b=detect(''+' '+(S.maker||'')+' '+(S.model||''));if(b!==brand){brand=b;drawKb()}else chips()}
-function chips(){
-  $('kchips').innerHTML=BR.map(([k,l])=>`<span class="chip ${brandSel===k?'on':''}" data-b="${k}">${l}${k==='auto'?' ('+(BR.find(x=>x[0]===brand)||['','عام'])[1]+')':''}</span>`).join('')+
-   `<span class="chip ${withNp?'on':''}" data-np="1">نمباد</span><span class="chip ${arab?'on':''}" data-ar="1">عربي</span>`;
-}
-const hit=new Set();
-function drawKb(){
-  chips();
-  const rows=brandLayout(brand,withNp);
-  const key=(k,fr)=>`<div class="k${fr?' fr':''}${hit.has(k.c)?' on':''}${MANUAL.has(k.c)?' man':''}" style="flex:${k.w}" data-c="${k.c}">${lab(k.c)}${arab&&AR[k.c]?`<small>${AR[k.c]}</small>`:''}</div>`;
-  const ar=c=>`<div class="k${hit.has(c)?' on':''}" data-c="${c}" style="${c==='ArrowUp'||c==='ArrowDown'?'height:16px;flex:none':''}">${lab(c)}</div>`;
-  const cluster=`<div style="flex:3;display:flex;gap:3px"><div style="flex:1;display:flex">${ar('ArrowLeft')}</div><div style="flex:1;display:flex;flex-direction:column;gap:4px">${ar('ArrowUp')}${ar('ArrowDown')}</div><div style="flex:1;display:flex">${ar('ArrowRight')}</div></div>`;
-  let h='<div class="kbmain">'+rows.map((r,i)=>`<div class="kbr${i==0?' fr':''}">${r.map(k=>key(k,i==0)).join('')}${i==rows.length-1?cluster:''}</div>`).join('')+'</div>';
-  if(withNp)h+='<div class="np"><div class="kbr fr" style="visibility:hidden"><div class="k fr"></div></div>'+NP.map(r=>`<div class="kbr">${r.map(c=>c?`<div class="k${hit.has(c)?' on':''}" data-c="${c}" style="${c==='Numpad0'?'flex:2':''}">${lab(c)}</div>`:'<div class="k blank"></div>').join('')}</div>`).join('')+'</div>';
-  {const mk=[...new Set(rows.flat().map(k=>k.c).filter(c=>MANUAL.has(c)))];
-   if(mk.length)h+='<div class="manrow" style="margin-top:8px">'+mk.map(c=>`<button type="button" class="sec${hit.has(c)?' acc':''}" data-mc="${c}" style="margin:2px">${lab(c)}${hit.has(c)?' ✓':''}: اتأكدت منه</button>`).join('')+'<div class="note">بعض الأزرار زي Fn مش بتبعت للمتصفح، أكّدها بإيدك.</div></div>'}
-  $('kb').innerHTML=h;
-  kbCount();
-}
-function allKeys(){const s=new Set();brandLayout(brand,withNp).flat().forEach(k=>s.add(k.c));['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].forEach(c=>s.add(c));if(withNp)NP.flat().forEach(c=>c&&s.add(c));return s}
-function kbCount(){const a=allKeys();let n=0;a.forEach(c=>{if(hit.has(c))n++});$('kbc').textContent='اشتغل '+n+' من '+a.size+' زرار'}
-document.addEventListener('click',e=>{
-  const c=e.target.closest('.chip');
-  if(c){if(c.dataset.b){brandSel=c.dataset.b;brand=brandSel==='auto'?detect(''+' '+(S.maker||'')+' '+(S.model||'')):brandSel}
-    if(c.dataset.np)withNp=!withNp;if(c.dataset.ar)arab=!arab;drawKb();return}
-  const mb=e.target.closest('[data-mc]');
-  if(mb){const code=mb.dataset.mc;if(hit.has(code))hit.delete(code);else hit.add(code);drawKb();drawRep();return}
-  const k=e.target.closest('.k[data-c]');
-  if(k){const code=k.dataset.c;if(hit.has(code))hit.delete(code);else hit.add(code);drawKb();drawRep()}
-});
-function kbActive(){
-  return $('p3').classList.contains('on')&&!document.fullscreenElement&&$('px').style.display!=='block'&&
-    !(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
-}
-function kcode(e){
-  let c=e.code;
-  if(e.key==='PrintScreen'||c==='PrintScreen'||e.keyCode===44)return 'PrintScreen';
-  if(e.key==='Fn'||e.key==='FnLock'||c==='Fn'||c==='FnLock')return 'Fn';
-  if(!c||c==='Unidentified'){
-    const m={Insert:'Insert',Delete:'Delete',Home:'Home',End:'End',PageUp:'PageUp',PageDown:'PageDown',Escape:'Escape',Tab:'Tab',CapsLock:'CapsLock',NumLock:'NumLock',ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight',ArrowUp:'ArrowUp',ArrowDown:'ArrowDown'};
-    if(m[e.key])return m[e.key];
-    if(/^F([1-9]|1[0-2])$/.test(e.key))return e.key;
-  }
-  return c;
-}
-function kbPress(e){
-  if(!kbActive())return;
-  const c=kcode(e);
-  if(c!=='PrintScreen')e.preventDefault();
-  if(!c||(!allKeys().has(c)&&!document.querySelector(`.k[data-c="${c}"]`)))return;
-  if(hit.has(c))return;
-  hit.add(c);
-  const el=document.querySelector(`.k[data-c="${c}"]`);if(el)el.classList.add('on');
-  kbCount();drawRep();
-}
-/* PrintScreen on Windows only sends keyup, so both events are read; a Set keeps it counted once */
-addEventListener('keydown',kbPress,true);
-addEventListener('keyup',e=>{if(kcode(e)==='PrintScreen')kbPress(e);else if(kbActive())e.preventDefault()},true);
 
-/* ---------- pixel test ---------- */
-const cols=['#000','#fff','#f00','#0f0','#00f'];let ci=0;const px=$('px');
-const pxShow=()=>px.style.background=cols[ci];
-$('pxb').onclick=()=>{ci=0;px.style.display='block';pxShow();(px.requestFullscreen||(()=>{})).call(px)};
-px.onclick=()=>{ci++;if(ci>=cols.length)pxEnd();else pxShow()};
-function pxEnd(){px.style.display='none';if(document.fullscreenElement)document.exitFullscreen()}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&px.style.display==='block')pxEnd()});
-/* camera / mic / speakers / pad */
-let camStream=null,micStream=null;
-function camStop(){
-  let had=false;
-  if(camStream){had=true;camStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});camStream=null}
-  const v=$('vid');if(v){try{v.pause()}catch(e){};v.srcObject=null}
-  if($('camoff'))$('camoff').style.display='none';
-  if($('camb'))$('camb').textContent='تشغيل';
-  if(had&&$('camn'))$('camn').textContent='الكاميرا اتقفلت والمؤشر طفي.';
-}
-let micRun=0,micSrc=null;
-function micStop(){
-  micRun++;
-  if(micSrc){try{micSrc.disconnect()}catch(e){}micSrc=null}
-  const had=!!micStream;
-  if(micStream){micStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});micStream=null}
-  if($('mic'))$('mic').style.width='0%';
-  if($('micoff'))$('micoff').style.display='none';
-  if($('micb'))$('micb').textContent='تشغيل';
-  if(had&&$('micn'))$('micn').textContent='الميكروفون اتقفل والمؤشر طفي.';
-}
-$('camb').onclick=async()=>{
-  if(camStream){camStop();return}
-  try{const s=await navigator.mediaDevices.getUserMedia({video:true});camStream=s;$('vid').srcObject=s;
-    const t=s.getVideoTracks()[0],st=t.getSettings();$('camn').textContent=t.label+' - '+st.width+'x'+st.height;
-    if($('camoff'))$('camoff').style.display='';
-    t.addEventListener('ended',()=>{if(camStream===s)camStop()});
-  }catch(e){$('camn').textContent='مفيش كاميرا أو الإذن مرفوض ('+e.name+')'}
+var BADGE = {
+  m: {cls:"b-m", txt:"مقروء من المتصفح"},
+  t: {cls:"b-t", txt:"مقروء من أداة الفحص"},
+  n: {cls:"b-n", txt:"مفيش قراءة"}
 };
-if($('camoff'))$('camoff').onclick=function(){camStop()};
 
-/* ---------- internet speed test ---------- */
-if($('spdb'))$('spdb').onclick=async function(){
-  const b=this,msg=$('spdmsg'),out=$('spdout');
-  b.disabled=true;out.textContent='';msg.textContent='بيقيس البنق...';
-  const base='https://speed.cloudflare.com/';
-  try{
-    const pings=[];
-    for(let i=0;i<3;i++){
-      const t0=performance.now();
-      await fetch(base+'__down?bytes=0&r='+Math.random(),{cache:'no-store'});
-      pings.push(performance.now()-t0);
+function renderReadings(){
+  var rows = readings();
+  var html = "";
+  for(var i=0;i<rows.length;i++){
+    var r = rows[i];
+    var bd = BADGE[r.badge] || BADGE.n;
+    var val = r.value ? esc(r.value) : "غير متاح";
+    html += "<tr>"
+      + "<td>" + esc(r.label) + "</td>"
+      + "<td class='val' dir='auto'" + (r.value ? "" : " style='font-weight:400;color:#7a6a3a'") + ">" + val + "</td>"
+      + "<td><span class='badge " + bd.cls + "'>" + bd.txt + "</span></td>"
+      + "<td class='why' dir='auto'>" + esc(r.note || "") + "</td>"
+      + "</tr>";
+  }
+  $("readBody").innerHTML = html;
+}
+
+function parseTool(text){
+  var out = {};
+  var disks = [], smart = [];
+  var lines = String(text||"").split(/\r?\n/);
+  for(var i=0;i<lines.length;i++){
+    var line = lines[i].trim();
+    if(!line) continue;
+    var m = line.match(/^([A-Za-z][A-Za-z ]{2,12})\s*:\s*(.+)$/);
+    if(!m) continue;
+    var k = m[1].trim().toLowerCase();
+    var v = m[2].trim();
+    if(!v) continue;
+    if(k === "model") out.model = v;
+    else if(k === "serial") out.serial = v;
+    else if(k === "os") out.os = v;
+    else if(k === "cpu") out.cpu = v;
+    else if(k === "ram") out.ram = v;
+    else if(k === "gpu") out.gpu = v;
+    else if(k === "disk") disks.push(v);
+    else if(k === "smart") smart.push(v);
+    else if(k === "battery") out.battery = v;
+    else if(k === "cycles") out.cycles = v;
+  }
+  if(disks.length) out.disks = disks;
+  if(smart.length) out.smart = smart;
+  return Object.keys(out).length ? out : null;
+}
+
+var BRANDS = /^(Dell|HP|Hewlett-Packard|Lenovo|Acer|Asus|ASUS|Apple|Toshiba|MSI|Samsung|Fujitsu|Sony)\b/i;
+
+function applyTool(){
+  var txt = $("toolIn").value;
+  state.tool.raw = txt;
+  var d = parseTool(txt);
+  state.tool.data = d;
+  var msg = "مافيش ناتج ملصوق.";
+  if(txt.trim() && !d){
+    msg = "ملقيتش سطور مفهومة في الناتج. الصق الناتج كله زي ما هو من نافذة الأداة.";
+  }else if(d){
+    var n = 0;
+    for(var k in d) n++;
+    msg = "اتقرا " + n + " بند من ناتج الأداة.";
+    if(!$("f-model").value && d.model){
+      $("f-model").value = d.model.replace(/^(Dell|HP|Hewlett-Packard|Lenovo|Acer|Asus|ASUS|Apple|Toshiba|MSI|Samsung|Fujitsu|Sony)\s+/i, "");
     }
-    const ping=Math.round(Math.min.apply(null,pings));
-    msg.textContent='بيقيس التحميل (٥ ثواني)...';
-    let down=0;
-    {
-      const t0=performance.now();
-      const res=await fetch(base+'__down?bytes=25000000&r='+Math.random(),{cache:'no-store'});
-      if(!res.body)throw new Error('no stream');
-      const rd=res.body.getReader();let bytes=0;
-      while(true){
-        const step=await rd.read();
-        if(step.done)break;
-        bytes+=step.value?step.value.length:0;
-        if(performance.now()-t0>5000){try{rd.cancel()}catch(e){};break}
+    if(!$("f-brand").value && d.model){
+      var bm = d.model.match(BRANDS);
+      if(bm){
+        var want = bm[1].toLowerCase(), sel = $("f-brand");
+        for(var si=0; si<sel.options.length; si++){
+          if(sel.options[si].value.toLowerCase() === want){ sel.selectedIndex = si; break; }
+        }
       }
-      const sec=Math.max(0.4,(performance.now()-t0)/1000);
-      down=(bytes*8/1e6)/sec;
-      if(!bytes)throw new Error('no data');
     }
-    msg.textContent='بيقيس الرفع...';
-    let up=null;
-    {
-      const upB=250000;const blob=new Blob([new Uint8Array(upB)]);
-      const t0=performance.now();
-      const ac=new AbortController();const tm=setTimeout(function(){try{ac.abort()}catch(e){}},12000);
-      try{
-        await fetch(base+'__up',{method:'POST',body:blob,signal:ac.signal});
-        const sec=Math.max(0.4,(performance.now()-t0)/1000);
-        up=(upB*8/1e6)/sec;
-      }catch(e){up=null}
-      clearTimeout(tm);
-    }
-    NX.spd={down:Math.round(down*10)/10,up:(up==null?null:Math.round(up*10)/10),ping:ping};
-    out.textContent='تحميل: '+NX.spd.down+' ميجابت/ث\n'+(NX.spd.up==null?'رفع: مقاسش (النت بطيء أو الرفع مقفول)':'رفع: '+NX.spd.up+' ميجابت/ث')+'\nبنق: '+NX.spd.ping+' ms';
-    msg.textContent='اتقاس.';
-    try{drawRep()}catch(e){}
-  }catch(e){
-    msg.textContent='القياس مش متاح دلوقتي. اتأكد إن فيه نت وجرب تاني.';
+    if(!$("f-serial").value && d.serial) $("f-serial").value = d.serial;
+    readFields();
   }
-  b.disabled=false;
-};
-addEventListener('pagehide',function(){camStop();micStop()});
-addEventListener('beforeunload',function(){camStop();micStop()});
-document.addEventListener('visibilitychange',function(){if(document.hidden){camStop();micStop()}});
-let actx;
-$('micb').onclick=async()=>{
-  if(micStream){micStop();return}
-  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});micStream=s;const run=++micRun;
-    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-    if(actx.state==='suspended')try{await actx.resume()}catch(e){}
-    const a=actx.createAnalyser();a.fftSize=512;micSrc=actx.createMediaStreamSource(s);micSrc.connect(a);
-    const d=new Uint8Array(a.fftSize);
-    (function f(){if(run!==micRun)return;a.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));$('mic').style.width=Math.min(100,m*2.2)+'%';requestAnimationFrame(f)})();
-    $('micn').textContent='شغال: '+s.getAudioTracks()[0].label+' - الشريط بيتحرك مع صوتك';
-    $('micoff').style.display='';$('micb').textContent='إيقاف';
-    s.getAudioTracks()[0].addEventListener('ended',()=>{if(micStream===s)micStop()});
-  }catch(e){$('micn').textContent='مفيش ميكروفون أو الإذن مرفوض ('+e.name+')'}
-};
-if($('micoff'))$('micoff').onclick=function(){micStop()};
-function tone(pan){
-  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-  const o=actx.createOscillator(),g=actx.createGain(),p=actx.createStereoPanner?actx.createStereoPanner():null;
-  o.frequency.value=440;g.gain.value=.25;if(p){p.pan.value=pan;o.connect(g).connect(p).connect(actx.destination)}else o.connect(g).connect(actx.destination);
-  o.start();o.stop(actx.currentTime+1.2);
-}
-$('spl').onclick=()=>tone(-1);$('spr').onclick=()=>tone(1);$('spb').onclick=()=>tone(0);
-const pn={m:0,l:0,r:0,d:0,w:0};
-function up(){$('padn').textContent=`حركة ${pn.m?'✓':'-'}  شمال ${pn.l?'✓':'-'}  يمين ${pn.r?'✓':'-'}  دبل ${pn.d?'✓':'-'}  سكرول ${pn.w?'✓':'-'}`}
-$('pad').addEventListener('mousemove',()=>{pn.m++;up()});
-$('pad').addEventListener('click',()=>{pn.l++;up()});
-$('pad').addEventListener('contextmenu',e=>{e.preventDefault();pn.r++;up()});
-$('pad').addEventListener('dblclick',()=>{pn.d++;up()});
-$('pad').addEventListener('wheel',e=>{e.preventDefault();pn.w++;up()},{passive:false});
-up();
-
-/* ---------- external checklist ---------- */
-const EXT=['الغطا الخلفي (الظهر)','الشاشة من برا (إطار وزجاج)','سطح الكيبورد والتاتش باد','المفصلات (افتح واقفل)','المنافذ (USB, HDMI, شاحن, سماعة)','القاعدة من تحت (الفتحات والمسامير)','الجوانب والزوايا','الشاحن والكابل','ملصقات وبيانات الجهاز (سيريال)'];
-$('ext').innerHTML=EXT.map((n,i)=>`<div class="xi"><h3>${n}</h3><div>
-<input type="file" accept="image/*" capture="environment" data-p="${i}"><div data-th="${i}"></div>
-<div class="airow" data-air="${i}" style="display:none"><button class="sec aib" type="button" data-aib="${i}">حلّل الصورة بالذكاء الاصطناعي</button><div class="note aist" data-ais="${i}"></div></div>
-<input type="text" data-xn="${i}" placeholder="وصف العيب (اختياري)" style="margin-top:8px">
-<div class="seg" data-x="${n}"><label class="ok"><input type="radio" name="x${i}"><span>سليم</span></label><label class="bad"><input type="radio" name="x${i}"><span>فيه عيب</span></label><label class="na"><input type="radio" name="x${i}"><span>لم يُفحص</span></label></div></div></div>`).join('');
-const X={},XN={},XP={};
-document.querySelectorAll('[data-x]').forEach(b=>b.querySelectorAll('input').forEach((r,i)=>r.onchange=()=>{X[b.dataset.x]=['سليم','عيب','لم يُفحص'][i];drawRep()}));
-document.querySelectorAll('[data-xn]').forEach(i=>i.oninput=()=>{XN[EXT[i.dataset.xn]]=i.value;drawRep()});
-document.querySelectorAll('[data-p]').forEach(f=>f.onchange=()=>{
-  const file=f.files[0];if(!file)return;const i=f.dataset.p;
-  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const s=Math.min(1,900/Math.max(img.width,img.height));
-    c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    XP[EXT[i]]=c.toDataURL('image/jpeg',.7);document.querySelector(`[data-th="${i}"]`).innerHTML=`<img src="${XP[EXT[i]]}">`;
-    const ar=document.querySelector(`[data-air="${i}"]`);if(ar)ar.style.display='block';
-    const as=document.querySelector(`[data-ais="${i}"]`);if(as)as.textContent='';
-    drawRep()};
-  img.src=URL.createObjectURL(file);
-});
-
-/* ---------- photo AI (laptop-vision) ---------- */
-const VAPI='https://obzqenhfsidayhnvffyk.supabase.co/functions/v1/laptop-vision';
-document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-aib]');if(!b)return;
-  const i=+b.dataset.aib,part=EXT[i],img=XP[part];
-  const st=document.querySelector(`[data-ais="${i}"]`);
-  if(!img){if(st)st.textContent='صوّر الجزء الأول، وبعدين دوس تحليل.';return}
-  const old=b.textContent;b.disabled=true;b.textContent='بيحلل الصورة...';if(st)st.textContent='بيبعت الصورة مرة واحدة للتحليل. خد شوية ثواني.';
-  try{
-    const r=await fetch(VAPI,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({part,image:img})});
-    const d=await r.json();
-    if(!r.ok)throw new Error(d.error||('http '+r.status));
-    if(d.verdict==='سليم'||d.verdict==='عيب'){
-      const want=d.verdict==='سليم'?0:1;
-      const radios=document.querySelectorAll(`input[name="x${i}"]`);
-      if(radios[want]){radios[want].checked=true;X[part]=['سليم','عيب','لم يُفحص'][want]}
-      if(d.verdict==='عيب'){const n=document.querySelector(`[data-xn="${i}"]`);if(n&&!n.value.trim()){n.value=d.finding;XN[part]=d.finding}}
-      if(st)st.textContent='الذكاء الاصطناعي: '+d.verdict+' - '+String(d.finding||'').replace(/\.+$/,'')+(d.confidence?' (ثقة '+d.confidence+')':'')+'. التحديد اتظبط، وتقدر تغيّره لو شايف غير كده.';
-    }else{
-      if(st)st.textContent='الذكاء الاصطناعي: الصورة مش واضحة - '+String(d.finding||'صوّر تاني بإضاءة أحسن ومن مسافة أقرب').replace(/\.+$/,'')+'. حدد الحالة بنفسك.';
-    }
-    drawRep();
-  }catch(err){
-    const m=String(err&&err.message||err);
-    if(st)st.textContent=(m.includes('429')||m.includes('rate_limited'))?'الخدمة مشغولة دلوقتي. استنى دقيقة وجرب تاني.':'التحليل مش متاح دلوقتي. اتأكد من النت وجرب تاني.';
-  }
-  b.disabled=false;b.textContent=old;
-});
-
-/* ---------- autosave on this device ---------- */
-const AS='laptop-check-draft-v1';
-let asTimer=null;
-function collectChecks(){const o={};document.querySelectorAll('input[type=radio]:checked').forEach(r=>{o[r.name]=Array.prototype.indexOf.call(document.getElementsByName(r.name),r)});return o}
-function saveDraft(){
-  clearTimeout(asTimer);
-  asTimer=setTimeout(()=>{if(resetting)return;try{
-    localStorage.setItem(AS,JSON.stringify({notes:$('notes').value,inotes:($('inotes')?$('inotes').value:''),S,T,X,XN,nx:NX,usb:U,prog:P,checks:collectChecks(),step:curStep,at:Date.now()}))
-  }catch(e){}},350);
-}
-let resetting=false;
-function fullReset(){if(!confirm('هتمسح كل بيانات الفحص والنتايج والدرجة والتقرير الحالي وتبدأ من الأول. متأكد؟'))return;resetting=true;clearTimeout(asTimer);try{camStop();micStop()}catch(e){}try{localStorage.removeItem(AS);localStorage.removeItem('laptop-check-lastrep')}catch(e){}location.href=location.pathname}
-function clearDraft(){try{localStorage.removeItem(AS)}catch(e){}}
-function restoreDraft(){
-  let d=null;try{d=JSON.parse(localStorage.getItem(AS)||'null')}catch(e){}
-  if(!d||!d.at)return false;
-  if(Date.now()-d.at>7*864e5){clearDraft();return false}
-  $('notes').value=d.notes||'';if($('inotes'))$('inotes').value=d.inotes||'';
-  Object.assign(S,d.S||{});Object.assign(T,d.T||{});Object.assign(X,d.X||{});Object.assign(XN,d.XN||{});U=Object.assign({},d.usb||{});P=Object.assign({},d.prog||{});
-  Object.keys(XN).forEach(part=>{const i=EXT.indexOf(part);const el=document.querySelector(`[data-xn="${i}"]`);if(i>=0&&el)el.value=XN[part]});
-  Object.entries(d.checks||{}).forEach(([n,i])=>{const r=document.getElementsByName(n)[i];if(r&&!r.checked){r.checked=true;if(r.onchange)r.onchange()}});
-  if(d.nx){['port','lock'].forEach(k=>Object.assign(NX[k],d.nx[k]||{}));NX.dv=d.nx.dv||null;Object.assign(NX.acc,d.nx.acc||{});Object.assign(NX.hand,d.nx.hand||{});NX.touch=d.nx.touch||null;if(d.nx.t0)NX.t0=d.nx.t0;NX.stress=d.nx.stress||null;try{syncNX()}catch(e){}}
-  restoredStep=d.step||1;
-  drawSpecs();drawKb();drawUsb();drawProgs();
-  return true;
+  $("toolState").textContent = msg;
+  renderReadings();
+  save();
 }
 
-/* ---------- windows usb checklist ---------- */
-const USB=['فلاشة ٨ جيجا جاهزة واتمسحت','أداة مايكروسوفت أو Rufus اتحمّلت','اللغة والإصدار اتاختاروا','الفلاشة اتنسخت وخلصت','جربت الإقلاع منها','الويندوز اتسطّب على الجهاز'];
-let U={};
-function drawUsb(){
-  const el=$('usb');if(!el)return;
-  el.innerHTML=USB.map((t,i)=>`<label class="ck"><input type="checkbox" data-u="${i}"${U[i]?' checked':''}><span>${esc(t)}</span></label>`).join('');
-  el.querySelectorAll('input').forEach(c=>c.onchange=()=>{if(c.checked)U[c.dataset.u]=true;else delete U[c.dataset.u];saveDraft();drawRep()});
+function readFields(){
+  state.fields.shop = $("f-shop").value;
+  state.fields.tech = $("f-tech").value;
+  state.fields.brand = $("f-brand").value;
+  state.fields.model = $("f-model").value;
+  state.fields.serial = $("f-serial").value;
+  state.fields.customer = $("f-customer").value;
+  state.fields.date = $("f-date").value;
+  state.fields.state = $("f-state").value;
+  save();
+}
+function writeFields(){
+  $("f-shop").value = state.fields.shop || "";
+  $("f-tech").value = state.fields.tech || "";
+  $("f-brand").value = state.fields.brand || "";
+  $("f-model").value = state.fields.model || "";
+  $("f-serial").value = state.fields.serial || "";
+  $("f-customer").value = state.fields.customer || "";
+  $("f-date").value = state.fields.date || todayValue();
+  $("f-state").value = state.fields.state || "";
 }
 
-/* ---------- programs (زوّد سطر واحد هنا لإضافة برنامج) ---------- */
-const PROGRAMS=[
- {id:'chrome',name:'Google Chrome',note:'متصفح',url:'https://www.google.com/chrome/',steps:['نزّل الملف من اللينك','شغّله واتركه يخلص','اقفل المتصفح القديم قبل التسطيب']},
- {id:'firefox',name:'Mozilla Firefox',note:'متصفح بديل',url:'https://www.mozilla.org/firefox/new/',steps:['نزّل الملف','شغّل المثبّت','اختار التسطيب القياسي']},
- {id:'7zip',name:'7-Zip',note:'فك وضغط الملفات - مجاني',url:'https://www.7-zip.org/download.html',steps:['نزّل نسخة 64-bit','شغّل الملف','اضغط Install']},
- {id:'vlc',name:'VLC',note:'تشغيل الفيديو والصوت - مجاني',url:'https://www.videolan.org/vlc/',steps:['نزّل نسخة Windows','شغّل الملف','Next لحد النهاية']},
- {id:'reader',name:'Adobe Acrobat Reader',note:'قراءة ملفات PDF',url:'https://get.adobe.com/reader/',steps:['نزّل الملف','شغّله','شيل علامة أي برنامج إضافي قبل التسطيب']},
- {id:'office',name:'Microsoft 365 / Office',note:'محتاج ترخيص أو حساب مايكروسوفت',url:'https://www.microsoft.com/microsoft-365',steps:['سجّل الدخول بحساب مايكروسوفت','نزّل Office','شغّل المثبّت واستنى لحد ما يخلص']},
- {id:'anydesk',name:'AnyDesk',note:'دعم عن بعد',url:'https://anydesk.com/en/downloads',steps:['نزّل نسخة Windows','شغّل الملف','سجّل الرقم اللي بيظهر']}
+var TESTS = [
+  {id:"screen", kind:"screen", title:"ألوان الشاشة",
+   desc:"الشاشة هتتقلب على أحمر وأخضر وأزرق وأبيض وأسود ورمادي. في كل لون بص على الشاشة كلها: مفيش بقع، خطوط، أو اختلاف في الإضاءة.",
+   colors:[["#ff0000","أحمر"],["#00ff00","أخضر"],["#0000ff","أزرق"],["#ffffff","أبيض"],["#000000","أسود"],["#808080","رمادي"]]},
+
+  {id:"pixels", kind:"screen", title:"البكسلات الميتة",
+   desc:"نفس الطريقة بس أقرب للشاشة. دوّر بعينك على أي نقطة سودة أو ملونة ثابتة مكانها.",
+   colors:[["#000000","أسود"],["#ffffff","أبيض"],["#ff0000","أحمر"],["#00ff00","أخضر"],["#0000ff","أزرق"]]},
+
+  {id:"keyboard", kind:"keyboard", title:"الكيبورد",
+   desc:"اضغط كل مفتاح على الكيبورد مرة. المفتاح اللي بيتسجل بيتلون. المفاتيح اللي ما استجابتش بتظهر في الآخر، واللي المتصفح ما يقدرش يشوفها (زي Fn) بتتفحص بإيدك."},
+
+  {id:"speaker", kind:"speaker", title:"السماعات",
+   desc:"شغّل النغمة اليمين وبعدها الشمال. لازم تسمعها من الناحية اللي مكتوبة، وبدون تقطيع أو زنة."},
+
+  {id:"ports", kind:"manual", title:"المنافذ والشاحن",
+   desc:"وصّل حاجة في كل منفذ واتأكد إنها بتشتغل.",
+   items:["منافذ USB بتقرا فلاشة","HDMI بيطلع صورة على شاشة","جاك السماعة بيشتغل","قارئ الكروت بيقرا كارت","مدخل الشاحن بيثبت ومش بيهز"]},
+
+  {id:"camera", kind:"camera", title:"الكاميرا",
+   desc:"لما تسمح للمتصفح، صورة الكاميرا هتظهر هنا. اتأكد إنها واضحة ومفيهاش خطوط."},
+
+  {id:"mic", kind:"mic", title:"الميكروفون",
+   desc:"اتكلم قدام الجهاز. الشريط لازم يتحرك مع صوتك."},
+
+  {id:"battery", kind:"manual", title:"البطارية والشاحن",
+   desc:"افصل الشاحن وجرّب، وبعدين وصّله تاني.",
+   items:["الجهاز شغال على البطارية لوحده","نسبة البطارية بتزيد وهو موصول","الشاحن مش بيسخن بشكل غريب","البطارية بتقعد وقت معقول"]},
+
+  {id:"disk", kind:"manual", title:"الهارد وصحته",
+   desc:"لو شغّلت أداة الفحص، استخدم أرقامها في الحكم هنا.",
+   items:["الهارد بيقرا ويكتب بدون أصوات غريبة","نتيجة الأداة على صحة القرص كويسة","مساحة القرص كافية للعميل"]},
+
+  {id:"wifi", kind:"manual", title:"الواي فاي",
+   desc:"اتوصل بشبكة حقيقية وجرّب تفتح صفحات.",
+   items:["اتوصل بشبكة واي فاي","الصفحات بتفتح","الإشارة بتوصل لغرفة بعيدة"]},
+
+  {id:"heat", kind:"manual", title:"الحرارة والمراوح",
+   desc:"شغّل الجهاز دقيقة تحت ضغط وشوف الهوا والصوت.",
+   items:["المراوح بتلف بدون صوت مزعج","الجهاز مش بيسخن زيادة","مفيش ريحة شياط"]},
+
+  {id:"body", kind:"parts", title:"الفحص الخارجي",
+   desc:"بص على كل جزء من بره واختار حالته. الأجزاء دي بتظهر في التقرير باسمها ونتيجتها.",
+   items:["الغطا الخلفي (الظهر)","الشاشة من برا (إطار وزجاج)","سطح الكيبورد والتاتش باد","المفصلات (افتح واقفل)","المنافذ (USB, HDMI, شاحن, سماعة)","القاعدة من تحت (الفتحات والمسامير)","الجوانب والزوايا","الشاحن والكابل","ملصقات وبيانات الجهاز (سيريال)"]}
 ];
-let P={};
-function drawProgs(){
-  const el=$('progs');if(!el)return;
-  el.innerHTML=PROGRAMS.map(p=>`<div class="prow"><div class="pinfo"><b>${esc(p.name)}</b><span class="note">${esc(p.note)}</span></div>
-<div class="pact"><a class="btn sec" href="${p.url}" target="_blank" rel="noopener">تحميل</a><label class="ck" style="padding:0"><input type="checkbox" data-p="${p.id}"${P[p.id]?' checked':''}><span>اتسطّب</span></label></div>
-<ol class="psteps">${p.steps.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol></div>`).join('');
-  el.querySelectorAll('input[data-p]').forEach(c=>c.onchange=()=>{if(c.checked)P[c.dataset.p]=true;else delete P[c.dataset.p];saveDraft();drawRep()});
+
+function testState(id){
+  if(!state.tests[id]) state.tests[id] = {result:"", note:"", detail:"", items:{}};
+  var t = state.tests[id];
+  if(!t.items) t.items = {};
+  return t;
 }
 
-/* ---------- analysis ---------- */
-const TESTS=['شاشة','كيبورد','كاميرا','ميكروفون','سماعة شمال','سماعة يمين','تاتش باد','بطارية'];
-function analyze(){
-  const bad=[],warn=[],good=[];let score=100;
-  const dn=(k,l,pen)=>{if(T[k]==='عيب'){bad.push(l);score-=pen}else if(!T[k]||T[k]==='لم يُفحص')warn.push(k+': لم يُفحص');else good.push(k)};
-  dn('شاشة','الشاشة فيها بكسلات أو عيوب',25);dn('كيبورد','الكيبورد فيه أزرار عاطلة',15);dn('كاميرا','الكاميرا عاطلة',8);
-  dn('ميكروفون','الميكروفون عاطل',6);dn('سماعة شمال','سماعة الشمال عاطلة',5);dn('سماعة يمين','سماعة اليمين عاطلة',5);dn('تاتش باد','التاتش باد فيه عيب',12);dn('بطارية','البطارية ضعيفة',10);
-  const ak=allKeys();let n=0;ak.forEach(c=>{if(hit.has(c))n++});
-  if(n>0&&n<ak.size*.8)warn.push('اشتغل '+n+' من '+ak.size+' زرار بس. اتأكد إنك جربت كل الأزرار.');
-  Object.keys(X).filter(k=>X[k]==='عيب').forEach(k=>{bad.push('عيب خارجي: '+k+(XN[k]?' ('+XN[k]+')':''));score-=6});
-  const xn=EXT.filter(k=>!X[k]||X[k]==='لم يُفحص').length;if(xn)warn.push('الفحص الخارجي: '+xn+' من '+EXT.length+' لم يُفحص');
-  if(S.batteryHealth){const b=parseFloat(S.batteryHealth);if(b<50){bad.push('صحة البطارية '+b+'% (محتاجة تغيير)');score-=15}else if(b<70){warn.push('صحة البطارية '+b+'%');score-=6}else good.push('البطارية '+b+'%')}
-  if(S.diskHealth&&S.diskHealth.some(h=>h&&h!=='Healthy')){bad.push('حالة الهارد مش Healthy');score-=25}
-  if(S.smartWear!=null&&S.smartWear!==''){const w=parseFloat(S.smartWear);if(!isNaN(w)){if(w>=80){bad.push('استهلاك الهارد SSD عالي ('+w+'%). قريب من نهاية عمره');score-=12}else if(w>=60){warn.push('استهلاك الهارد SSD '+w+'%');score-=5}else good.push('استهلاك الهارد '+w+'%')}}
-  if(S.smartHours!=null&&S.smartHours!==''){const h=parseFloat(S.smartHours);if(!isNaN(h)&&h>20000)warn.push('ساعات تشغيل الهارد '+h+' ساعة (استخدام طويل)')}
-  if(S.disk&&/HDD/i.test(S.disk)&&!/SSD|NVMe/i.test(S.disk)){warn.push('الهارد HDD عادي. بطيء، ويفضل SSD.');score-=6}
-  if(S.ramGB){const r=parseFloat(S.ramGB);if(r<7){bad.push('الرام '+r+' GB قليلة');score-=10}else if(r<15)warn.push('الرام '+r+' GB (كفاية للمكتبي بس)')}
-  const gm=gen(S.cpu||'').match(/الجيل (\d+)/);if(gm&&+gm[1]<8){warn.push('المعالج الجيل '+gm[1]+' قديم نسبيا (ويندوز 11 الرسمي محتاج الجيل 8 فما فوق)');score-=8}
-  if(!S.cpu||!S.ramGB||!S.disk)warn.push('المواصفات ناقصة (معالج / رام / هارد). كمّلها من خطوة المواصفات.');
-  if(S.serial&&/^(0+|default string|to be filled.*|none|system serial number)$/i.test(S.serial))warn.push('السيريال فاضي أو مش حقيقي. اسأل عن مصدر الجهاز.');
-  Object.keys(NX.decl).forEach(k=>{if(NX.decl[k]==='غير مطابق'){bad.push('المواصفة المعلنة ('+({cpu:'المعالج',ram:'الرام',sto:'التخزين'}[k])+') مش مطابقة للحقيقي');score-=15}});
-  Object.keys(NX.port).filter(k=>NX.port[k]==='عيب').forEach(k=>{bad.push('عيب: '+k);score-=5});
-  Object.keys(NX.lock).filter(k=>NX.lock[k]==='عيب').forEach(k=>{bad.push('قفل أو تفعيل: '+k);score-=10});
-  if(NX.stress){if(NX.stress.drop>=35){warn.push('الأداء نزل '+NX.stress.drop+'% تحت الحمل (سخونة محتملة)');score-=8}else if(NX.stress.drop>=20)warn.push('الأداء نزل '+NX.stress.drop+'% تحت الحمل')}
-  score=Math.max(0,score);
-  let verdict,cls;
-  if(bad.length===0&&warn.length<=2){verdict='حالة كويسة. ينفع تشتريه.';cls='g'}
-  else if(score>=60){verdict='حالة مقبولة. فيه نقط تتفاوض عليها في السعر أو تتصلح.';cls='y'}
-  else{verdict='حالة ضعيفة. الأفضل تتجنبه أو السعر ينزل كتير.';cls='r'}
-  return {bad,warn,good,score,verdict,cls};
+var RESULT_TXT = {"":"ما اتعملش", pass:"ناجح", fail:"راسب"};
+var RESULT_CLS = {"":"skip", pass:"pass", fail:"fail"};
+
+function partsResult(t){
+  var st = testState(t.id);
+  var bad = 0, ok = 0;
+  for(var i=0;i<t.items.length;i++){
+    var v = st.items[t.items[i]];
+    if(v === "bad") bad++;
+    else if(v === "ok") ok++;
+  }
+  if(bad) return "fail";
+  if(ok === t.items.length) return "pass";
+  return "";
 }
-function drawAna(){
-  const a=analyze();const li=x=>'<ul>'+x.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>';
-  $('ana').innerHTML=`<div class="score ${a.cls}"><div class="num">${a.score}<small>/100</small></div><div>${a.verdict}</div></div>`+
-   (a.bad.length?`<div class="ab r"><b>مشاكل</b>${li(a.bad)}</div>`:'')+(a.warn.length?`<div class="ab y"><b>انتبه</b>${li(a.warn)}</div>`:'')+
-   (a.good.length?`<div class="ab g"><b>سليم</b>${a.good.map(esc).join('، ')}</div>`:'');
+function partsSummary(t){
+  var st = testState(t.id);
+  var ok = 0, bad = 0, no = 0;
+  for(var i=0;i<t.items.length;i++){
+    var v = st.items[t.items[i]];
+    if(v === "ok") ok++; else if(v === "bad") bad++; else no++;
+  }
+  return "اتفحص " + (ok + bad) + " من " + t.items.length + " - سليم " + ok + " / فيه عيب " + bad + " / لم يُفحص " + no;
 }
 
-/* ---------- report ---------- */
-const EN_K={'صاحب الجهاز / رقم الفحص':'Client / job no.','الموديل (مكتوب)':'Model (typed)','السعر المطلوب':'Asking price','الشركة':'Brand','الموديل':'Model','السيريال':'Serial','المعالج':'CPU','الرام (GB)':'RAM (GB)','كارت الشاشة':'GPU','الهارد':'Storage','استهلاك الهارد SSD %':'SSD wear %','ساعات تشغيل الهارد':'Disk power-on hours','النظام':'OS','صحة البطارية %':'Battery health %','شرائح الرام':'RAM sticks','كارت الشاشة (متصفح)':'GPU (browser)','أزرار الكيبورد اللي اشتغلت':'Keyboard keys working','شاشة':'Screen','كيبورد':'Keyboard','كاميرا':'Camera','ميكروفون':'Microphone','سماعة شمال':'Speaker left','سماعة يمين':'Speaker right','تاتش باد':'Touchpad','بطارية':'Battery','التقييم':'Verdict','ملاحظات':'Notes','فلاشة ويندوز':'Windows USB','توقيع صاحب الجهاز':'Client signature'};
-const EN_V={'سليم':'OK','عيب':'Faulty','لم يُفحص':'Not tested','سليمة':'OK','عاطلة':'Faulty','مقبولة':'Fair','ضعيفة':'Weak','اتسطّب':'Installed'};
-function isEN(){const e=$('en');return !!(e&&e.checked)}
-function enKey(k){if(EN_K[k])return EN_K[k];if(k.indexOf('خارجي: ')===0)return 'Body: '+enKey(k.slice(7));if(k.indexOf('برنامج: ')===0)return 'App: '+k.slice(8);if(k.indexOf('صورة: ')===0)return 'Photo: '+k.slice(6);return k}
-function enVal(v){if(v==null)return v;if(EN_V[v])return EN_V[v];
-  return v.replace('حالة كويسة. ينفع تشتريه.','Good condition. Worth buying.')
-    .replace('حالة مقبولة. فيه نقط تتفاوض عليها في السعر أو تتصلح.','Fair condition. Negotiate or fix the listed items.')
-    .replace('حالة ضعيفة. الأفضل تتجنبه أو السعر ينزل كتير.','Poor condition. Avoid, or only at a much lower price.')
-    .replace('خطوات اتعملت: ','steps done: ').replace(' من ',' of ').replace('اتعملت كل الخطوات','all steps done').replace('آخر 4: ','last 4: ').replace('اتسطّب','Installed').replace('سليم','OK').replace('عيب','Faulty')}
-function reportLines(){
-  const L=[];
-  FIELDS.forEach(([k,l])=>{if(S[k]){let v=S[k];if(k==='cpu'){const g=gen(v);if(g)v+=' ('+g+')'}L.push([l,v])}});
-  if(S.ramDetail)L.push(['شرائح الرام',S.ramDetail]);
-  L.push(['كارت الشاشة (متصفح)',auto['كارت الشاشة (من المتصفح)']||'']);
-  const ak=allKeys();let n=0;ak.forEach(c=>{if(hit.has(c))n++});if(n)L.push(['أزرار الكيبورد اللي اشتغلت',n+' / '+ak.size]);
-  TESTS.forEach(k=>L.push([k,T[k]||'لم يُفحص']));
-  EXT.forEach(k=>{if(X[k])L.push(['خارجي: '+k,X[k]+(XN[k]?' - '+XN[k]:'')])});
-  {const n=Object.keys(U).length;if(n)L.push(['فلاشة ويندوز',n>=USB.length?'اتعملت كل الخطوات ('+USB.length+' / '+USB.length+')':'خطوات اتعملت: '+n+' من '+USB.length])}
-  PROGRAMS.forEach(p=>{if(P[p.id])L.push(['برنامج: '+p.name,'اتسطّب'])})
-  {const d=NX.decl;[['cpu','المعالج'],['ram','الرام'],['sto','التخزين']].forEach(([k,l])=>{if(d[k])L.push(['معلن مقابل حقيقي: '+l,d[k]])})}
-  Object.keys(NX.port).forEach(k=>L.push(['منفذ: '+k,NX.port[k]]));
-  Object.keys(NX.lock).forEach(k=>L.push(['قفل: '+k,NX.lock[k]]));
-  {const a=Object.keys(NX.acc).filter(k=>NX.acc[k]);if(Object.keys(NX.acc).length)L.push(['الملحقات والأوراق',a.length?a.join('، '):'لا يوجد'])}
-  {const m=Math.round((Date.now()-(NX.t0||Date.now()))/60000);if(m>=1&&m<=720)L.push(['مدة الفحص',m+' دقيقة'])}
-  if(NX.stress)L.push(['اختبار الحمل','نزول الأداء '+NX.stress.drop+'% ('+NX.stress.secs+' ث)']);
-  {const tot=TESTS.length+EXT.length+3;let dn=TESTS.filter(k=>T[k]&&T[k]!=='لم يُفحص').length+EXT.filter(k=>X[k]&&X[k]!=='لم يُفحص').length+(S.cpu?1:0)+(S.ramGB?1:0)+(S.disk?1:0);L.push(['اكتمال الفحص',Math.round(dn/tot*100)+'%'])}
-  {const g=cpuGenNum();if(g&&GEN_YEAR[g]){L.push(['سنة صدور المعالج (تقريبي)',String(GEN_YEAR[g])]);L.push(['ويندوز 11 (من ناحية المعالج)',g>=8?'مدعوم رسمياً':'غير مدعوم رسمياً'])}}
-  if(NX.hz&&NX.hz>=50)L.push(['معدل تحديث الشاشة (تقريبي)',(NX.hz>=130?'144':NX.hz>=100?'120':'60')+' Hz']);
-  if(NX.chg)L.push(['حالة الشحن وقت الفحص',NX.chg.level+'% '+(NX.chg.charging?'(الشاحن متوصل)':'(على البطارية)')]);
-  {const h=Object.keys(NX.hand).filter(k=>NX.hand[k]).length;if(h)L.push(['جاهزية التسليم',h+' / '+HANDS.length])}
-  if(S.batteryCycles)L.push(['دورات شحن البطارية',String(S.batteryCycles)]);
-  {const sn=srcNotes();if(sn.via.length)L.push(['قيم اتقرت بطريقة بديلة',sn.via.join('؛ ')]);if(sn.miss.length)L.push(['قيم مش مقروءة',sn.miss.join('؛ ')])}
-  {const bf=parseFloat(S.batteryFull),bd=parseFloat(S.batteryDesign);if(bf&&bd)L.push(['البطارية: الفعلي مقابل المصنع',bf.toLocaleString('en-US')+' من '+bd.toLocaleString('en-US')+' mWh ('+Math.round(100*bf/bd)+'%)'])}
-  if(NX.spd)L.push(['سرعة النت (واي فاي)',NX.spd.down+' ميجابت تحميل'+(NX.spd.up?' · '+NX.spd.up+' ميجابت رفع':'')+' · بنق '+NX.spd.ping+' ms']);
-  {const a=analyze();L.push(['الدرجة',gradeOf(a)])}
-  {const a=analyze();L.push(['التقييم',a.score+' / 100 - '+a.verdict])}
-  if($('notes').value.trim())L.push(['ملاحظات',$('notes').value.trim()]);
-  return L;
-}
-function qrRow(){
-  try{
-    const u=window.__lastQR;if(!u)return '';
-    const q=qrcode(0,'M');q.addData(u);q.make();
-    const svg=q.createSvgTag({cellSize:3,margin:0});
-    return '<tr class="qrrow"><td>'+(isEN()?'Online copy':'نسخة أونلاين')+'</td><td><div style="width:96px;height:96px">'+svg+'</div><div class="note ltr" style="font-size:10px;word-break:break-all">'+esc(u)+'</div></td></tr>';
-  }catch(e){return ''}
-}
-function drawRep(){
-  if(typeof checkDup==='function')checkDup();
-  saveDraft();
-  drawAna();
-  const en=isEN();
-  $('rep').innerHTML=reportLines().map(([k,v])=>{
-    let c='';if(v==='سليم')c='ok';else if(v==='عيب')c='bad';
-    const kk=en?enKey(k):k,vv=en?enVal(v):v;
-    return `<tr${k==='السعر المطلوب'?' class="noprint"':''}><td>${esc(kk)}</td><td>${c?`<span class="pill ${c}">${esc(vv)}</span>`:esc(vv)}</td></tr>`}).join('')+
-    Object.keys(XP).map(k=>`<tr><td>صورة: ${esc(k)}</td><td><img src="${XP[k]}" style="max-width:220px;border-radius:6px;border:2px solid #15171a"></td></tr>`).join('')+
-    (SIG?`<tr><td>${en?'Client signature':'توقيع صاحب الجهاز'}</td><td><img src="${SIG}" style="max-width:220px;border:1px solid #bbb;border-radius:4px"></td></tr>`:'')+qrRow();
-  progress();
-}
-$('notes').addEventListener('input',drawRep);
-if($('inotes'))$('inotes').addEventListener('input',saveDraft);
-
-/* ---------- QR for the saved report ---------- */
-function drawQR(url){}
-/* ---------- signature pad ---------- */
-let SIG=null;
-(function(){
-  const cv=$('sig');if(!cv)return;const ctx=cv.getContext('2d');
-  let drawing=false,last=null;
-  ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#15171a';
-  function pos(e){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return{x:0,y:0};return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
-  cv.addEventListener('pointerdown',e=>{drawing=true;last=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
-  cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;e.preventDefault()});
-  ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{if(!drawing)return;drawing=false;SIG=cv.toDataURL('image/png');$('sign').textContent='التوقيع اتسجل.';drawRep()}));
-  $('sigclear').onclick=()=>{ctx.clearRect(0,0,cv.width,cv.height);SIG=null;$('sign').textContent='';drawRep()};
-})();
-function progress(){
-  const done=TESTS.filter(k=>T[k]).length+EXT.filter(k=>X[k]).length+(S.cpu&&S.ramGB?1:0);
-  const tot=TESTS.length+EXT.length+1;
-  $('pg').style.width=Math.round(done/tot*100)+'%';$('cnt').textContent=done+' من '+tot+' اتفحص';
-  const st=document.querySelectorAll('#steps button');
-  st[1].classList.toggle('done',!!(S.cpu&&S.ramGB));
-  st[2].classList.toggle('done',TESTS.every(k=>T[k]));
-  st[3].classList.toggle('done',EXT.every(k=>X[k]));
-}
-function plain(){const en=isEN();return reportLines().map(([k,v])=>en?enKey(k)+': '+enVal(v):k+': '+v).join('\n')}
-const maskSerial=s=>{s=String(s).trim();return s.length>4?'آخر 4: '+s.slice(-4):s};
-function shareText(){
-  const inc=false;
-  const en=isEN();
-  return reportLines().filter(([k])=>k!=='السعر المطلوب'&&(inc||k!=='صاحب الجهاز / رقم الفحص')).map(([k,v])=>{const vv=(k==='السيريال'?maskSerial(v):v);return (en?enKey(k):k)+': '+(en?enVal(vv):vv)}).join('\n');
-}
-$('pdate').textContent=' — '+new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
-function repEmpty(){
-  const t=TESTS.filter(k=>T[k]&&T[k]!=='لم يُفحص').length;
-  const x=EXT.filter(k=>X[k]&&X[k]!=='لم يُفحص').length;
-  const spec=!!(S.cpu||S.ramGB||S.model||S.serial||S.disk||S.screen);
-  return !(spec||t||x||$('notes').value.trim());
-}
-function emptyMsg(){$('cpn').textContent='التقرير لسه فاضي. افحص حاجة واحدة على الأقل أو اكتب ملاحظة، وبعدها اطبع أو شارك.'}
-$('pr').onclick=()=>{if(repEmpty()){emptyMsg();return}const c=completionPct();if(c<60&&!confirm('الفحص مكتمل '+c+'% بس. التقرير هيطلع ناقص. تطبع برضو؟'))return;window.print()};
-const RK='laptop-check-reports-v1';
-function recs(){try{const a=JSON.parse(localStorage.getItem(RK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
-function saveRec(r){try{const a=recs().filter(x=>x.id!==r.id);a.unshift(r);localStorage.setItem(RK,JSON.stringify(a.slice(0,50)))}catch(e){}drawRecs()}
-function ssdLine(r){
-  const out=[];
-  const h=(r.sh==null||r.sh==='')?null:numOf(r.sh);
-  if(h)out.push(h.toLocaleString('en-US')+' ساعة');
-  if(r.sw!=null&&r.sw!=='')out.push('استهلاك '+numOf(r.sw)+'%');
-  if(r.st)out.push(r.st+'°');
-  return out.join(' · ');
-}
-function drawRecs(){
-  const w=$('recwrap');if(!w)return;
-  let a=recs().sort((x,y)=>(y.at||0)-(x.at||0));
-  drawUndo();
-  if(!a.length&&!getUndo()){w.style.display='none';return}
-  w.style.display='';
-  const q=(($('recq')||{}).value||'').trim().toLowerCase();
-  {const ff=(($('recfilt')||{}).value)||'';if(ff==='__bad')a=a.filter(r=>(r.bad||[]).length>0)}
-  {const pv=(($('recper')||{}).value)||'';if(pv){const nd=new Date();if(pv==='7'){const lim=Date.now()-7*864e5;a=a.filter(r=>(r.at||0)>=lim)}else if(pv==='m'){a=a.filter(r=>{const d=new Date(r.at||0);return d.getMonth()===nd.getMonth()&&d.getFullYear()===nd.getFullYear()})}}}
-  if(q)a=a.filter(r=>((r.model||'')+' '+(r.sn||'')+' '+(r.verdict||'')+' '+(r.inote||'')+' '+((r.bad||[]).join(' '))).toLowerCase().indexOf(q)>=0);
-  const all=recs();
-  {const sm=$('recstats');if(sm){
-    const sc=all.filter(r=>r.score!=null).map(r=>r.score);const avg=sc.length?Math.round(sc.reduce((x,y)=>x+y,0)/sc.length):0;
-    const td=new Date().toDateString();const tdN=all.filter(r=>new Date(r.at).toDateString()===td).length;const badN=all.filter(r=>(r.bad||[]).length>0).length;
-    let bk='';try{const lb=+localStorage.getItem('laptop-check-lastbak')||0;if(all.length>=5&&Date.now()-lb>14*864e5)bk='\nتنبيه: مفيش نسخة احتياطية من آخر 14 يوم. اضغط "نزّل نسخة احتياطية".'}catch(e){}
-    sm.style.whiteSpace='pre-line';
-    sm.textContent='محفوظ عندك '+all.length+' تقرير'+(avg?' · متوسط الدرجة '+avg+'/100':'')+(tdN?' · النهارده: '+tdN:'')+(badN?' · فيها عيوب: '+badN:'')+bk}}
-  if(!a.length){$('rec').innerHTML='<tr><td>مفيش تقارير مطابقة.</td></tr>';return}
-  {const so=(($('recsort')||{}).value)||'new';if(so==='hi')a.sort((x,y)=>(y.score||0)-(x.score||0));else if(so==='lo')a.sort((x,y)=>(x.score==null?999:x.score)-(y.score==null?999:y.score));else if(so==='old')a.sort((x,y)=>(x.at||0)-(y.at||0));}
-  const head='<tr><th>التاريخ</th><th>الجهاز</th><th>الدرجة</th><th>الهارد (ساعات · استهلاك)</th><th></th></tr>';
-  $('rec').innerHTML=head+a.map(r=>{
-    const d=new Date(r.at).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
-    const scTxt=r.score!=null?r.score+'/100':'—';
-    const badl=(r.bad||[]).length?'<br><span class="note">عيوب: '+esc((r.bad||[]).slice(0,3).join('، '))+'</span>':'';
-    return '<tr><td>'+d+'</td><td>'+esc(r.model||'بدون موديل')+(r.sn?'<br><span class="note">سيريال: '+esc(r.sn)+'</span>':'')+(r.inote?'<br><span class="note">ملاحظة: '+esc(r.inote)+'</span>':'')+badl+'</td><td>'+scTxt+'</td><td style="font-size:12px;white-space:nowrap">'+esc(ssdLine(r)||'—')+'</td><td><a href="?r='+encodeURIComponent(r.id)+'">فتح</a> <a href="#" data-del="'+esc(r.id)+'" style="color:#b33">حذف</a></td></tr>';
-  }).join('');
-  $('rec').querySelectorAll('[data-del]').forEach(function(a2){a2.onclick=function(ev){ev.preventDefault();const id=a2.getAttribute('data-del');if(confirm('تحذف التقرير ده من السجل؟ التقرير نفسه مش هيتأثر.')){try{const rr=recs().filter(function(x){return x.id===id})[0];if(rr)localStorage.setItem(UK,JSON.stringify({rec:rr,at:Date.now()}));localStorage.setItem(RK,JSON.stringify(recs().filter(function(x){return x.id!==id})))}catch(e2){}drawRecs()}}});
-}
-const UK='laptop-check-undo-v1';
-function getUndo(){try{const o=JSON.parse(localStorage.getItem(UK)||'null');if(!o||!o.rec)return null;if(Date.now()-(o.at||0)>864e5)return null;return o}catch(e){return null}}
-function drawUndo(){const b=$('undodel');if(!b)return;const o=getUndo();if(o){b.style.display='';b.textContent='تراجع عن حذف '+(o.rec.model||'جهاز');if($('undomsg'))$('undomsg').textContent='التقرير ده اتمسح من السجل لسه. تقدر ترجّعه.'}else{b.style.display='none';if($('undomsg'))$('undomsg').textContent=''}}
-if($('undodel'))$('undodel').onclick=function(){const o=getUndo();if(!o){drawRecs();return}try{const a=recs();if(!a.some(x=>x.id===o.rec.id))a.unshift(o.rec);localStorage.setItem(RK,JSON.stringify(a.slice(0,50)));localStorage.removeItem(UK)}catch(e){}drawRecs()};
-if($('recq'))$('recq').addEventListener('input',drawRecs);
-if($('recsort'))$('recsort').addEventListener('change',drawRecs);
-if($('recfilt'))$('recfilt').addEventListener('change',drawRecs);
-if($('recper'))$('recper').addEventListener('change',drawRecs);
-$('en').addEventListener('change',drawRep);
-if($('recclear'))$('recclear').onclick=()=>{if(confirm('هتمسح قائمة التقارير المحفوظة على الجهاز ده. التقارير نفسها مش هتتمسح من اللينكات. متأكد؟')){try{localStorage.removeItem(RK)}catch(e){}drawRecs()}};
-$('wa').onclick=()=>{
-  if(repEmpty()){emptyMsg();return}
-  const a=analyze();
-  const en=isEN();
-  let t=(en?'Laptop inspection report (':'تقرير فحص لابتوب (')+new Date().toLocaleDateString(en?'en-GB':'ar-EG')+')'+'\n'+(en?'Verdict: ':'التقييم: ')+a.score+'/100 - '+(en?enVal(a.verdict):a.verdict)+'\n\n'+shareText();
-  if(window.__lastQR)t+='\n\n'+(en?'Full report: ':'التقرير كامل: ')+window.__lastQR;
-  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
-};
-$('lastrep').onclick=function(){let u='';try{u=localStorage.getItem('laptop-check-lastrep')||''}catch(e){}
-  if(!u){$('cpn').textContent='مفيش تقرير محفوظ لسه — اضغط "حلل واحفظ التقرير" الأول.';return}
-  $('cpn').textContent='فتحت آخر تقرير محفوظ.';window.open(u,'_blank');};
-$('cp').onclick=async()=>{
-  try{await navigator.clipboard.writeText(plain());$('cpn').textContent='اتنسخ.'}catch(e){
-    const ta=document.createElement('textarea');ta.value=plain();document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();$('cpn').textContent='اتنسخ.'}
-};
-$('rf').onclick=()=>{
-  const en=isEN(), inc=false;
-  const rows=reportLines().filter(([k])=>k!=='السعر المطلوب'&&(inc||k!=='صاحب الجهاز / رقم الفحص')).map(([k,v])=>{
-    const vv=(k==='السيريال'?maskSerial(v):v);
-    const kk=en?enKey(k):k, vvv=en?enVal(vv):vv;
-    let c='';if(vv==='سليم')c=' class="ok"';else if(vv==='عيب')c=' class="bad"';
-    return '<tr><td>'+esc(kk)+'</td><td'+c+'>'+esc(vvv)+'</td></tr>'}).join('');
-  const an=$('ana'); const mm=an&&an.textContent.match(/(\d+)\/100/);
-  const title=(en?'Laptop inspection report':'تقرير فحص لابتوب')+(S.model?' - '+S.model:'');
-  const pics=Object.keys(XP||{}).map(k=>'<figure><img src="'+XP[k]+'" alt=""><figcaption>'+esc(k)+'</figcaption></figure>').join('');
-  const notes=(S.notes||'').trim();
-  const html='<!doctype html><html dir="'+(en?'ltr':'rtl')+'" lang="'+(en?'en':'ar')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><style>'
-    +'body{font-family:Arial,"Segoe UI",Tahoma,sans-serif;margin:22px;color:#15171a;line-height:1.6}'
-    +'h1{font-size:19px;margin:0 0 4px}.sub{color:#666;font-size:12px;margin:0 0 14px}'
-    +'table{border-collapse:collapse;width:100%;max-width:780px}td{border-bottom:1px solid #ddd;padding:6px;font-size:14px;vertical-align:top}'
-    +'td:first-child{color:#555;width:38%}.ok{color:#0a7d3c;font-weight:700}.bad{color:#b00020;font-weight:700}'
-    +'h2{font-size:15px;margin:18px 0 6px}.notes{white-space:pre-wrap;border:1px solid #ddd;border-radius:8px;padding:8px;font-size:13px;max-width:760px}'
-    +'figure{display:inline-block;margin:6px 8px 6px 0;text-align:center;font-size:11px;color:#666}img{max-width:240px;border-radius:6px;border:1px solid #15171a;display:block}'
-    +'footer{margin-top:18px;color:#888;font-size:11px}@media print{@page{margin:12mm}body{margin:0}}</style></head><body>'
-    +'<h1>'+esc(title)+'</h1><p class="sub">'+new Date().toLocaleString(en?'en-GB':'ar-EG')+(mm?' — '+mm[1]+'/100':'')+'</p>'
-    +'<table>'+rows+'</table>'
-    +(notes?'<h2>'+(en?'Notes':'ملاحظات')+'</h2><div class="notes">'+esc(notes)+'</div>':'')
-    +(pics?'<h2>'+(en?'Photos':'صور')+'</h2>'+pics:'')
-    +'<footer>'+(en?'Serial shown by its last 4 digits. Works offline - just open the file.':'السيريال بآخر 4 أرقام بس. الملف بيفتح على أي جهاز من غير نت.')+'</footer></body></html>';
-  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
-  const url=URL.createObjectURL(blob);const link=document.createElement('a');
-  link.href=url;link.download=(en?'inspection-report':'تقرير-فحص')+(S.model?'-'+String(S.model).replace(/[^\w\u0600-\u06FF-]+/g,'_'):'')+'.html';
-  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
-  $('cpn').textContent='نزل ملف التقرير — بيفتح على أي جهاز من غير نت.';
-};
-
-
-
-
-
-
-
-/* ---------- battery health from powercfg ---------- */
-/* ---------- quick mode ---------- */
-const QK='laptop-check-quick-v1';
-const navOrig=[];
-function applyQuick(on){
-  document.body.classList.toggle('quickmode',on);
-  const p1=$('p1')?$('p1').querySelector('.nav .acc'):null;
-  const p3=$('p3')?$('p3').querySelector('.nav .acc'):null;
-  const p5=$('p5')?$('p5').querySelector('.nav .sec'):null;
-  if(p3){p3.setAttribute('data-go',on?'5':'4');p3.textContent=on?'التالي: التقرير':'التالي: الفحص الخارجي'}
-  if(p5){p5.setAttribute('data-go',on?'3':'4')}
-  const p3b=$('p3')?$('p3').querySelector('.nav .sec'):null;if(p3b)p3b.setAttribute('data-go','2');
-  try{localStorage.setItem(QK,on?'1':'0')}catch(e){}
-}
-if($('quick')){
-  let q=false;try{q=localStorage.getItem(QK)==='1'}catch(e){}
-  $('quick').checked=q;if(q)applyQuick(true);
-  $('quick').onchange=()=>{applyQuick($('quick').checked);if(curStep!==1&&document.body.classList.contains('quickmode'))go(3)};
+function renderTests(){
+  var html = "";
+  for(var i=0;i<TESTS.length;i++){
+    var t = TESTS[i];
+    var st = testState(t.id);
+    var res = t.kind === "parts" ? partsResult(t) : st.result;
+    html += "<div class='test' id='test-"+t.id+"'>"
+      + "<h3><span>"+esc(t.title)+"</span>"
+      + "<span class='pill "+RESULT_CLS[res]+"' id='pill-"+t.id+"'>"+RESULT_TXT[res]+"</span></h3>"
+      + "<p class='desc'>"+esc(t.desc)+"</p>"
+      + "<div class='area' id='area-"+t.id+"'></div>"
+      + "<textarea class='note-in' id='note-"+t.id+"' placeholder='ملاحظة على الاختبار (اختياري)'>"+esc(st.note||"")+"</textarea>"
+      + (t.kind === "parts" ? "" :
+          "<div class='verdict'>"
+        + "<button class='btn small ok"+(st.result==="pass"?" sel":"")+"' data-act='pass' data-id='"+t.id+"' type='button'>ناجح</button>"
+        + "<button class='btn small bad"+(st.result==="fail"?" sel":"")+"' data-act='fail' data-id='"+t.id+"' type='button'>راسب</button>"
+        + "<button class='btn small' data-act='clear' data-id='"+t.id+"' type='button'>ما اتعملش</button>"
+        + "<span class='ask'>النتيجة بتتسجل بعد اختيارك</span>"
+        + "</div>")
+      + "</div>";
+  }
+  $("tests").innerHTML = html;
+  for(var j=0;j<TESTS.length;j++) mountArea(TESTS[j]);
 }
 
-/* ---------- duplicate serial notice ---------- */
-function checkDup(){
-  const box=$('dupnote');if(!box)return;
-  const sn=(S.serial||'').trim();if(sn.length<3){box.style.display='none';return}
-  const last=sn.length>4?sn.slice(-4):sn;
-  const hit=recs().filter(r=>r.sn&&r.sn===last);
-  if(!hit.length){box.style.display='none';return}
-  const h=hit[0];
-  box.style.display='block';
-  box.innerHTML='الجهاز ده اتفحص قبل كده ('+new Date(h.at).toLocaleDateString('ar-EG')+' — '+esc(h.model||'بدون موديل')+'، '+((h.score!=null)?h.score+'/100':'بدون تقييم')+'). <a href="?r='+encodeURIComponent(h.id)+'">افتح التقرير القديم</a>';
-}
+function mountArea(t){
+  var host = $("area-"+t.id);
+  var st = testState(t.id);
 
-/* ---------- report as PNG ---------- */
-if($('png'))$('png').onclick=function(){
-  if(repEmpty()){emptyMsg();return}
-  const rows=[];document.querySelectorAll('#rep tr').forEach(tr=>{const c=tr.children;if(c.length>=2&&c[1].textContent.trim())rows.push([c[0].textContent.trim(),c[1].textContent.trim()])});
-  const W=1000,PAD=56,LINE=46;
-  const cv=document.createElement('canvas');
-  const H=PAD*2+120+rows.length*LINE+60;
-  cv.width=W;cv.height=H;
-  const x=cv.getContext('2d');
-  x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
-  x.fillStyle='#0f6b4f';x.fillRect(0,0,W,10);
-  x.direction='rtl';x.textBaseline='middle';
-  x.fillStyle='#171c22';x.font='bold 34px Tahoma, Arial';x.textAlign='right';
-  x.fillText('فحص.اللاب — تقرير فحص لابتوب',W-PAD,PAD+26);
-  x.font='20px Tahoma, Arial';x.fillStyle='#5d6773';
-  x.fillText(new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}),W-PAD,PAD+66);
-  let y=PAD+120;
-  rows.forEach(function(r,i){
-    if(i%2===0){x.fillStyle='#f6f8f8';x.fillRect(PAD/2,y-LINE/2+4,W-PAD,y-LINE/2+4)}
-    x.font='21px Tahoma, Arial';
-    x.fillStyle='#5d6773';x.textAlign='right';x.fillText(r[0],W-PAD,y);
-    x.fillStyle='#171c22';x.textAlign='left';x.fillText(r[1].slice(0,60),PAD,y);
-    y+=LINE;
-  });
-  x.textAlign='center';x.fillStyle='#5d6773';x.font='18px Tahoma, Arial';
-  x.fillText('فحص.اللاب — mohamedtharwat556.github.io/laptop-check',W/2,H-28);
-  cv.toBlob(function(b){dlFile('laptop-check-report-'+today()+'.png',b)},'image/png');
-};
+  if(t.kind === "screen"){
+    host.innerHTML = "<button class='btn small' type='button' id='go-"+t.id+"'>ابدأ الاختبار على الشاشة</button>"
+      + "<p class='muted' style='margin-top:6px'>اضغط في أي مكان للانتقال للون اللي بعده. Esc بيوقف.</p>";
+    $("go-"+t.id).addEventListener("click", function(){ runScreen(t); });
 
-
-/* ---------- log export + backup ---------- */
-function dlFile(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
-function today(){return new Date().toISOString().slice(0,10)}
-if($('recexp'))$('recexp').onclick=function(){
-  const a=recs().slice().sort(function(x,y){return (y.at||0)-(x.at||0)});
-  if(!a.length){$('recmsg').textContent='مفيش تقارير محفوظة تتصدّر لسه.';return}
-  const rows=[['التاريخ','الموديل','آخر 4 من السيريال','الدرجة','الحكم','ساعات الهارد','استهلاك الهارد %','حرارة الهارد','عيوب','لينك التقرير']];
-  a.forEach(function(r){
-    rows.push([new Date(r.at||Date.now()).toLocaleString('ar-EG'),r.model||'',r.sn||'',(r.score!=null?r.score:''),r.verdict||'',(r.status||'اتفحص'),(r.buy>0?r.buy:''),(r.sell>0?r.sell:''),((r.buy>0&&r.sell>0)?(r.sell-r.buy):''),location.origin+location.pathname+'?r='+r.id]);
-  });
-  const csv='\ufeff'+rows.map(function(row){return row.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
-  dlFile('laptop-check-log-'+today()+'.csv',new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  $('recmsg').textContent='اتصدّر '+a.length+' تقرير. الملف فيه آخر 4 أرقام من السيريال بس.';
-};
-if($('recbak'))$('recbak').onclick=function(){
-  let draft=null;try{draft=JSON.parse(localStorage.getItem(AS)||'null')}catch(e){}
-  const data={app:'laptop-check',v:1,at:Date.now(),reports:recs(),draft:draft};
-  dlFile('laptop-check-backup-'+today()+'.json',new Blob([JSON.stringify(data)],{type:'application/json'}));
-  $('recmsg').textContent='اتنزّلت النسخة: '+recs().length+' تقرير'+(draft?' + مسودة الفحص الحالية':'')+'.';
-};
-if($('recres'))$('recres').onclick=function(){$('recfile').click()};
-if($('recfile'))$('recfile').onchange=function(e){
-  const f=e.target.files&&e.target.files[0];if(!f)return;
-  const rd=new FileReader();
-  rd.onload=function(){
-    let d=null;try{d=JSON.parse(rd.result)}catch(err){}
-    if(!d||(!Array.isArray(d.reports)&&!d.draft)){$('recmsg').textContent='الملف ده مش نسخة احتياطية من الأداة.';e.target.value='';return}
-    const inc=Array.isArray(d.reports)?d.reports:[];
-    const map={};recs().forEach(function(r){map[r.id]=r});
-    let added=0;inc.forEach(function(r){if(r&&r.id&&!map[r.id]){map[r.id]=r;added++}});
-    const merged=Object.keys(map).map(function(k){return map[k]}).sort(function(x,y){return (y.at||0)-(x.at||0)}).slice(0,50);
-    try{localStorage.setItem(RK,JSON.stringify(merged))}catch(err){}
-    drawRecs();
-    if(d.draft&&confirm('فيه كمان مسودة فحص في النسخة. تفتحها دلوقتي؟ (هتستبدل اللي مكتوب حاليًا)')){
-      try{localStorage.setItem(AS,JSON.stringify(d.draft))}catch(err){}
-      location.reload();return;
+  }else if(t.kind === "keyboard"){
+    var keysHtml = "";
+    for(var i=0;i<KEYS.length;i++){
+      var k = KEYS[i];
+      var hit = st.detail && st.detail.indexOf(k[0]) !== -1;
+      keysHtml += "<span class='key"+(hit?" hit":"")+(k[2]?" manual":"")+"' data-code='"+k[0]+"'>"+k[1]+"</span>";
     }
-    $('recmsg').textContent='اتضاف '+added+' تقرير للسجل (بقى فيه '+merged.length+').';
-    e.target.value='';
-  };
-  rd.readAsText(f);
-};
+    host.innerHTML = "<div class='rowline'><button class='btn small' type='button' id='kb-start'>ابدأ التقاط المفاتيح</button>"
+      + "<button class='btn small' type='button' id='kb-stop'>وقف</button>"
+      + "<span class='muted' id='kb-count'></span></div>"
+      + "<div class='keys' id='kb-keys'>"+keysHtml+"</div>"
+      + "<p class='muted' id='kb-miss' style='margin-top:8px'></p>";
+    $("kb-start").addEventListener("click", function(){ kbStart(true); });
+    $("kb-stop").addEventListener("click", function(){ kbStart(false); });
+    kbPaint();
 
+  }else if(t.kind === "speaker"){
+    host.innerHTML = "<div class='rowline'>"
+      + "<button class='btn small' type='button' id='sp-l'>نغمة السماعة اليمين</button>"
+      + "<button class='btn small' type='button' id='sp-r'>نغمة السماعة الشمال</button>"
+      + "<span class='muted'>ارفع صوت الجهاز قبل التجربة.</span></div>";
+    $("sp-l").addEventListener("click", function(){ beep(440, 1); });
+    $("sp-r").addEventListener("click", function(){ beep(660, -1); });
 
-async function priceAI(){
-  const o=$('aiprice');o.style.display='block';o.className='ai note';o.textContent='بيقدّر السعر المقترح للسوق المصري...';
-  try{
-    const rep='مطلوب فقط تقدير سعر. اكتب سطر واحد بالشكل: السعر المقترح: من X إلى Y جنيه مصري. وبعده سبب في جملة واحدة. استخدم المواصفات ونتايج الفحص والبطارية والـSSD. سوق مصر مستعمل. الجهاز:\n'+shareText();
-    const r=await fto(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({label:'',report:rep})});
-    const d=await r.json();
-    if(!r.ok||!d.analysis||!/جنيه/.test(d.analysis))throw 0;
-    const m=d.analysis.match(/السعر المقترح[^\n]*جنيه[^\n]*(?:\n(?!\(تقدير)[^\n]+)?/);
-    if(!m)throw 0;
-    o.className='ai';o.textContent=m[0].trim().replace(/^[^\n]*?(?=من\s*[\d٠-٩])/,'السعر المقترح: ')+'\n(تقدير تقريبي، راجع أسعار السوق الحالية.)';
-  }catch(e){const x=priceEst();o.className='ai note';o.textContent='تقدير تقريبي من المواصفات: من '+x.lo.toLocaleString('en-US')+' إلى '+x.hi.toLocaleString('en-US')+' جنيه (الثقة '+x.conf+').'+priceMissHtml(x,' ')}
+  }else if(t.kind === "manual"){
+    var h = "";
+    for(var m=0;m<t.items.length;m++){
+      var it = t.items[m];
+      var ck = st.items && st.items[it] ? " checked" : "";
+      h += "<label class='rowline' style='margin:6px 0;font-size:.93rem'>"
+        + "<input type='checkbox' data-item='"+esc(it)+"' data-id='"+t.id+"'"+ck+">"
+        + "<span>"+esc(it)+"</span></label>";
+    }
+    host.innerHTML = h;
+
+  }else if(t.kind === "parts"){
+    var ph = "";
+    for(var p=0;p<t.items.length;p++){
+      var nm = t.items[p];
+      var cur = st.items[nm] || "";
+      ph += "<div class='part'><span class='nm'>"+esc(nm)+"</span><span class='opts'>"
+        + "<button class='opt ok"+(cur==="ok"?" on":"")+"' type='button' data-part='"+esc(nm)+"' data-pv='ok' data-id='"+t.id+"'>سليم</button>"
+        + "<button class='opt bad"+(cur==="bad"?" on":"")+"' type='button' data-part='"+esc(nm)+"' data-pv='bad' data-id='"+t.id+"'>فيه عيب</button>"
+        + "<button class='opt no"+(cur==="no"?" on":"")+"' type='button' data-part='"+esc(nm)+"' data-pv='no' data-id='"+t.id+"'>لم يُفحص</button>"
+        + "</span></div>";
+    }
+    host.innerHTML = ph + "<p class='part-sum' id='ps-"+t.id+"'>"+partsSummary(t)+"</p>";
+
+  }else if(t.kind === "camera"){
+    host.innerHTML = "<div class='rowline'><button class='btn small' type='button' id='cam-start'>تشغيل الكاميرا</button>"
+      + "<button class='btn small' type='button' id='cam-stop'>إيقاف</button></div>"
+      + "<p class='muted' id='cam-state' style='margin-top:6px'>الكاميرا مقفولة.</p>"
+      + "<video id='cam-video' playsinline muted style='margin-top:8px;display:none'></video>";
+    $("cam-start").addEventListener("click", camStart);
+    $("cam-stop").addEventListener("click", camStop);
+
+  }else if(t.kind === "mic"){
+    host.innerHTML = "<div class='rowline'><button class='btn small' type='button' id='mic-start'>تشغيل الميكروفون</button>"
+      + "<button class='btn small' type='button' id='mic-stop'>إيقاف</button></div>"
+      + "<p class='muted' id='mic-state' style='margin-top:6px'>الميكروفون مقفول.</p>"
+      + "<div class='meter'><i id='mic-bar'></i></div>";
+    $("mic-start").addEventListener("click", micStart);
+    $("mic-stop").addEventListener("click", micStop);
+  }
 }
 
-/* ---------- batch2: declared vs actual, tamper, stress, solid colors, ports ---------- */
-function fto(u,o,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||90000);return fetch(u,Object.assign({signal:c.signal},o||{})).finally(()=>clearTimeout(t))}
-const PORTS=['USB (كل المنافذ) شغالة','HDMI / شاشة خارجية شغال','الشاحن بيشحن والجهاز بيتعرف عليه','فتحة سماعة 3.5 شغالة','قارئ كروت SD شغال','Wi-Fi وبلوتوث شغالين','المروحة بتشتغل من غير صوت غريب','إضاءة الكيبورد شغالة (لو موجودة)','بصمة الإصبع أو Windows Hello شغال (لو موجود)']
-function drawPorts(){$('portlist').innerHTML=PORTS.map((t,i)=>`<div style="margin:8px 0">${t}<span class="seg" style="display:inline-flex;margin-right:8px" data-pt="${i}"><label class="ok"><input type="radio" name="pt${i}"><span>تمام</span></label><label class="bad"><input type="radio" name="pt${i}"><span>عيب</span></label></span></div>`).join('');
-  document.querySelectorAll('[data-pt]').forEach(b=>b.querySelectorAll('input').forEach((r,j)=>r.onchange=()=>{NX.port[PORTS[b.dataset.pt]]=j?'عيب':'تمام';drawRep();try{drawAna()}catch(e){}}))}
-drawPorts();
-$('strb').onclick=async()=>{
-  const b=$('strb'),st=$('strst'),bar=$('strbar');b.disabled=true;
-  const n=Math.max(1,Math.min(16,navigator.hardwareConcurrency||4)),SEC=parseInt($('strdur').value)||40;
-  const code='let c=0,t=performance.now();for(;;){let x=0;for(let i=0;i<200000;i++)x+=Math.sqrt(i)*Math.sin(i);c++;if(c%5==0)postMessage(c)}';
-  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
-  const ws=[],cnt=new Array(n).fill(0);
-  try{for(let i=0;i<n;i++){const w=new Worker(url);w.onmessage=e=>{cnt[i]=e.data};ws.push(w)}}catch(e){st.textContent='المتصفح مش سامح بالاختبار ده.';b.disabled=false;return}
-  const samples=[];let last=0,t0=Date.now();
-  await new Promise(res=>{const iv=setInterval(()=>{const tot=cnt.reduce((a,b)=>a+b,0);samples.push(tot-last);last=tot;const el=(Date.now()-t0)/1000;bar.style.width=Math.min(100,el/SEC*100)+'%';st.textContent='شغال... '+Math.round(el)+' / '+SEC+' ث';if(el>=SEC){clearInterval(iv);res()}},2000)});
-  ws.forEach(w=>w.terminate());URL.revokeObjectURL(url);
-  const k=Math.max(2,Math.floor(samples.length/4));const first=samples.slice(1,1+k).reduce((a,b)=>a+b,0)/k,end=samples.slice(-k).reduce((a,b)=>a+b,0)/k;
-  const drop=first>0?Math.max(0,Math.round((1-end/first)*100)):0;
-  NX.stress={drop:drop,cores:n,secs:SEC};
-  st.textContent='النتيجة: الأداء نزل '+drop+'% خلال الاختبار ('+n+' أنوية). '+(drop>=35?'ده معناه سخونة أو مروحة/معجون حراري ضعيف.':drop>=20?'نزول متوسط، راقب الحرارة.':'ثابت، كويس.');
-  b.disabled=false;b.textContent='أعد الاختبار';drawRep();try{drawAna()}catch(e){}
-};
-/* ---------- batch3: locks, discount, ad, draft persistence ---------- */
-const LOCKS=['ويندوز متفعّل (Settings > Activation)','مفيش باسورد على البيوس','مفيش قفل إدارة شركة أو MDM (شاشة "هذا الجهاز تديره مؤسسة")','Secure Boot وTPM شغالين (مطلوبين لويندوز 11)','الجهاز مش مسجّل مسروق (سيريال عند البائع يطابق العلبة والفاتورة)'];
-function drawLocks(){$('locklist').innerHTML=LOCKS.map((t,i)=>`<div style="margin:8px 0">${t}<span class="seg" style="display:inline-flex;margin-right:8px" data-lk="${i}"><label class="ok"><input type="radio" name="lk${i}"><span>تمام</span></label><label class="bad"><input type="radio" name="lk${i}"><span>عيب</span></label></span></div>`).join('');
-  document.querySelectorAll('[data-lk]').forEach(b=>b.querySelectorAll('input').forEach((r,j)=>r.onchange=()=>{NX.lock[LOCKS[b.dataset.lk]]=j?'عيب':'تمام';drawRep();try{drawAna()}catch(e){}}))}
-drawLocks();
-function syncNX(){
-  document.querySelectorAll('[data-acc]').forEach(c=>{c.checked=!!NX.acc[ACC[c.dataset.acc]]});
-  document.querySelectorAll('[data-hd]').forEach(c=>{c.checked=!!NX.hand[HANDS[c.dataset.hd]]});
-  [['pt',PORTS,'port'],['lk',LOCKS,'lock']].forEach(([k,arr,key])=>{document.querySelectorAll('[data-'+k+']').forEach(b=>{const v=NX[key][arr[b.dataset[k]]];if(v){const r=b.querySelectorAll('input')[v==='عيب'?1:0];if(r)r.checked=true}})})
+function runScreen(t){
+  var ov = $("ov"), lbl = $("ovLbl");
+  var idx = 0;
+  ov.classList.add("on");
+  if(document.documentElement.requestFullscreen){ try{ document.documentElement.requestFullscreen(); }catch(e){} }
+  function paint(){
+    var c = t.colors[idx];
+    ov.style.background = c[0];
+    lbl.textContent = c[1] + " - اضغط للتالي، أو Esc للخروج";
+  }
+  function done(){
+    ov.classList.remove("on");
+    ov.style.background = "#000";
+    lbl.textContent = "";
+    ov.removeEventListener("click", advance);
+    document.removeEventListener("keydown", onKey);
+    if(document.fullscreenElement && document.exitFullscreen){ try{ document.exitFullscreen(); }catch(e){} }
+    var n = $("note-"+t.id);
+    if(n) n.focus();
+  }
+  function advance(){
+    idx++;
+    if(idx >= t.colors.length){ done(); return; }
+    paint();
+  }
+  function onKey(e){
+    if(e.key === "Escape"){ e.preventDefault(); done(); return; }
+    if(e.key === " " || e.key === "Enter"){ e.preventDefault(); advance(); }
+  }
+  ov.addEventListener("click", advance);
+  document.addEventListener("keydown", onKey);
+  paint();
 }
 
-/* ---------- batch4: accessories, note chips, ram check, multitouch, duration ---------- */
-const ACC=['العلبة الأصلية','الشاحن الأصلي','فاتورة الشراء','ضمان ساري','حقيبة أو كابلات إضافية'];
-$('acclist').innerHTML=ACC.map((t,i)=>`<label style="display:block;margin:6px 0"><input type="checkbox" data-acc="${i}"> ${t}</label>`).join('');
-document.querySelectorAll('[data-acc]').forEach(c=>c.onchange=()=>{NX.acc[ACC[c.dataset.acc]]=c.checked;drawRep()});
-const CHIPS=['خدوش بسيطة على الغطا','لمعة على الكيبورد من الاستخدام','المفصلات سليمة','الشاحن بيسخن شوية','السعر قابل للتفاوض','محتاج تنضيف من جوه','بدون ضمان'];
-$('notechips').innerHTML=CHIPS.map(c=>'<button type="button" class="sec aib" data-chip="'+c+'" style="margin:3px">+ '+c+'</button>').join('');
-document.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{const n=$('notes');n.value=(n.value?n.value.trim()+'\n':'')+b.dataset.chip;n.dispatchEvent(new Event('input'));drawRep()});
-/* english for batch2-4 labels */
-(function(){
-  const pairs=[
-  [PORTS,['USB ports work','HDMI / external display works','Charger charges and is recognized','3.5mm jack works','SD card reader works','Wi-Fi and Bluetooth work','Fan runs without strange noise','Keyboard backlight works (if present)','Fingerprint / Windows Hello works (if present)']],
-  [LOCKS,['Windows activated','No BIOS password','No MDM / company management lock','Secure Boot and TPM enabled','Serial matches box and invoice (not stolen)']],
-  [ACC,['Original box','Original charger','Purchase invoice','Valid warranty','Bag or extra cables']]];
-  pairs.forEach(([ar,en])=>ar.forEach((a,i)=>{EN_K['قفل: '+a]='Lock: '+en[i];EN_K['منفذ: '+a]='Port: '+en[i];EN_V[a]=en[i]}));
-  Object.assign(EN_K,{'سنة صدور المعالج (تقريبي)':'CPU release year (approx.)','ويندوز 11 (من ناحية المعالج)':'Windows 11 (CPU support)','معدل تحديث الشاشة (تقريبي)':'Screen refresh rate (approx.)','حالة الشحن وقت الفحص':'Charge state at inspection','الدرجة':'Grade','جاهزية التسليم':'Hand-over readiness','الملحقات والأوراق':'Accessories & papers','فحص الرام السريع':'Quick RAM check','اللمس المتعدد':'Multi-touch','مدة الفحص':'Inspection time','اكتمال الفحص':'Completion','اختبار الحمل':'Load test','معلن مقابل حقيقي: المعالج':'Declared vs actual: CPU','معلن مقابل حقيقي: الرام':'Declared vs actual: RAM','معلن مقابل حقيقي: التخزين':'Declared vs actual: Storage'});
-  Object.assign(EN_V,{'مدعوم رسمياً':'Officially supported','غير مدعوم رسمياً':'Not officially supported','مطابق':'Match','غير مطابق':'Mismatch','لا يوجد':'None','تمام':'OK'});
-  const ALLP=[];pairs.forEach(([ar,en])=>ar.forEach((a,i)=>ALLP.push([a,en[i]])));
-  const _ev0=enVal;enVal=function(v){if(v==null)return v;let x=String(v);ALLP.forEach(([a,e])=>{if(x.indexOf(a)>=0)x=x.split(a).join(e)});x=x.split(' / ').join(', ').replace(/(\d+) دقيقة/,'$1 min');return _ev0(x)};
+var KEYS = [
+  ["Escape","Esc"],["F1","F1"],["F2","F2"],["F3","F3"],["F4","F4"],["F5","F5"],["F6","F6"],["F7","F7"],["F8","F8"],["F9","F9"],["F10","F10"],["F11","F11"],["F12","F12"],
+  ["Backquote","`"],["Digit1","1"],["Digit2","2"],["Digit3","3"],["Digit4","4"],["Digit5","5"],["Digit6","6"],["Digit7","7"],["Digit8","8"],["Digit9","9"],["Digit0","0"],["Minus","-"],["Equal","="],["Backspace","Backspace"],
+  ["Tab","Tab"],["KeyQ","Q"],["KeyW","W"],["KeyE","E"],["KeyR","R"],["KeyT","T"],["KeyY","Y"],["KeyU","U"],["KeyI","I"],["KeyO","O"],["KeyP","P"],["BracketLeft","["],["BracketRight","]"],["Backslash","\\"],
+  ["CapsLock","Caps"],["KeyA","A"],["KeyS","S"],["KeyD","D"],["KeyF","F"],["KeyG","G"],["KeyH","H"],["KeyJ","J"],["KeyK","K"],["KeyL","L"],["Semicolon",";"],["Quote","'"],["Enter","Enter"],
+  ["ShiftLeft","Shift"],["KeyZ","Z"],["KeyX","X"],["KeyC","C"],["KeyV","V"],["KeyB","B"],["KeyN","N"],["KeyM","M"],["Comma",","],["Period","."],["Slash","/"],["ShiftRight","Shift يمين"],
+  ["ControlLeft","Ctrl"],["MetaLeft","Win"],["AltLeft","Alt"],["Space","Space"],["AltRight","Alt يمين"],["ControlRight","Ctrl يمين"],
+  ["ArrowUp","↑"],["ArrowLeft","←"],["ArrowDown","↓"],["ArrowRight","→"],
+  ["Insert","Insert"],["Delete","Delete"],["Home","Home"],["End","End"],["PageUp","PgUp"],["PageDown","PgDn"],
+  ["Fn","Fn (بالإيد)",true]
+];
+
+var kbOn = false;
+
+function kbStart(on){
+  kbOn = !!on;
+  var b = $("kb-start");
+  if(b) b.textContent = on ? "الالتقاط شغال..." : "ابدأ التقاط المفاتيح";
+}
+function kbPaint(){
+  var st = testState("keyboard");
+  var hits = (st.detail || "").split(",").filter(function(x){ return x; });
+  var missing = [];
+  var total = 0, done = 0;
+  for(var i=0;i<KEYS.length;i++){
+    var k = KEYS[i];
+    if(k[2]) continue;
+    total++;
+    var el = document.querySelector(".key[data-code='"+k[0]+"']");
+    var hit = hits.indexOf(k[0]) !== -1;
+    if(hit){ done++; if(el) el.classList.add("hit"); }
+    else { if(el) el.classList.remove("hit"); missing.push(k[1]); }
+  }
+  var c = $("kb-count");
+  if(c) c.textContent = "اتسجل " + done + " من " + total + " مفتاح.";
+  var m = $("kb-miss");
+  if(m) m.textContent = missing.length ? ("ما استجابتش: " + missing.slice(0,40).join(", ") + (missing.length>40 ? " ..." : "")) : "كل المفاتيح استجابت.";
+}
+
+document.addEventListener("keydown", function(e){
+  if(!kbOn) return;
+  if(e.key === "Escape"){ kbStart(false); return; }
+  var known = false;
+  for(var i=0;i<KEYS.length;i++){ if(KEYS[i][0] === e.code){ known = true; break; } }
+  if(!known) return;
+  e.preventDefault();
+  var st = testState("keyboard");
+  var arr = (st.detail || "").split(",").filter(function(x){ return x; });
+  if(arr.indexOf(e.code) === -1){
+    arr.push(e.code);
+    st.detail = arr.join(",");
+    save();
+    kbPaint();
+  }
+}, true);
+
+function beep(freq, pan){
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return;
+  var ctx = new Ctx();
+  var osc = ctx.createOscillator();
+  var gain = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.value = freq;
+  var node = gain;
+  if(ctx.createStereoPanner){
+    var p = ctx.createStereoPanner();
+    p.pan.value = pan;
+    gain.connect(p);
+    node = p;
+  }
+  node.connect(ctx.destination);
+  var t = ctx.currentTime;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.15, t + 0.06);
+  gain.gain.setValueAtTime(0.15, t + 1.2);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+  osc.connect(gain);
+  osc.start(t);
+  osc.stop(t + 1.65);
+  osc.onended = function(){ try{ ctx.close(); }catch(e){} };
+}
+
+var camStream = null, micStream = null, micRAF = 0;
+
+function mediaReason(err){
+  var n = err && err.name ? err.name : "";
+  if(n === "NotAllowedError" || n === "SecurityError") return "الإذن مرفوض. اضغط على أيقونة الكاميرا أو الميكروفون جنب لينك الموقع واسمح، وبعدين جرّب تاني.";
+  if(n === "NotFoundError" || n === "OverconstrainedError") return "مفيش جهاز متوصل، أو مقفول من زرار الكاميرا في الجهاز.";
+  if(n === "NotReadableError") return "الجهاز مستخدم في برنامج تاني. اقفل البرنامج وجرّب تاني.";
+  return "المتصفح رفض الطلب" + (n ? " (" + n + ")" : "") + ".";
+}
+
+function camStart(){
+  var s = $("cam-state"), v = $("cam-video");
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    s.textContent = "المتصفح ده ما بيدعمش تشغيل الكاميرا من صفحة.";
+    return;
+  }
+  if(!window.isSecureContext){
+    s.textContent = "الكاميرا محتاجة الصفحة تفتح من لينك https أو من localhost. من فلاشة أو ملف على الجهاز المتصفح ما هيسمحش. افتح لينك الموقع وجرّب.";
+    return;
+  }
+  s.textContent = "بنطلب إذن الكاميرا...";
+  navigator.mediaDevices.getUserMedia({video:true, audio:false}).then(function(stream){
+    camStream = stream;
+    v.srcObject = stream;
+    v.style.display = "block";
+    var t = stream.getVideoTracks()[0];
+    s.textContent = "الكاميرا شغالة" + (t && t.label ? ": " + t.label : "") + ".";
+  }).catch(function(err){
+    s.textContent = "ما قدرناش نشغل الكاميرا. " + mediaReason(err);
+  });
+}
+function camStop(){
+  if(camStream){ camStream.getTracks().forEach(function(t){ t.stop(); }); camStream = null; }
+  var v = $("cam-video");
+  if(v){ v.srcObject = null; v.style.display = "none"; }
+  var s = $("cam-state");
+  if(s) s.textContent = "الكاميرا مقفولة.";
+}
+
+function micStart(){
+  var s = $("mic-state"), bar = $("mic-bar");
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    s.textContent = "المتصفح ده ما بيدعمش تشغيل الميكروفون من صفحة.";
+    return;
+  }
+  if(!window.isSecureContext){
+    s.textContent = "الميكروفون محتاج الصفحة تفتح من لينك https أو من localhost. من فلاشة أو ملف على الجهاز المتصفح ما هيسمحش. افتح لينك الموقع وجرّب.";
+    return;
+  }
+  s.textContent = "بنطلب إذن الميكروفون...";
+  navigator.mediaDevices.getUserMedia({audio:true, video:false}).then(function(stream){
+    micStream = stream;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx){ s.textContent = "المتصفح ما بيدعمش قياس الصوت."; return; }
+    var ctx = new Ctx();
+    var src = ctx.createMediaStreamSource(stream);
+    var an = ctx.createAnalyser();
+    an.fftSize = 1024;
+    src.connect(an);
+    var buf = new Uint8Array(an.fftSize);
+    var t = stream.getAudioTracks()[0];
+    s.textContent = "الميكروفون شغال" + (t && t.label ? ": " + t.label : "") + ". اتكلم وشوف الشريط.";
+    function loop(){
+      an.getByteTimeDomainData(buf);
+      var peak = 0;
+      for(var i=0;i<buf.length;i++){
+        var d = Math.abs(buf[i] - 128);
+        if(d > peak) peak = d;
+      }
+      var pct = Math.min(100, Math.round(peak / 128 * 160));
+      if(bar) bar.style.width = pct + "%";
+      micRAF = requestAnimationFrame(loop);
+    }
+    loop();
+  }).catch(function(err){
+    s.textContent = "ما قدرناش نشغل الميكروفون. " + mediaReason(err);
+  });
+}
+function micStop(){
+  if(micRAF){ cancelAnimationFrame(micRAF); micRAF = 0; }
+  if(micStream){ micStream.getTracks().forEach(function(t){ t.stop(); }); micStream = null; }
+  var b = $("mic-bar"); if(b) b.style.width = "0%";
+  var s = $("mic-state"); if(s) s.textContent = "الميكروفون مقفول.";
+}
+
+function testById(id){
+  for(var i=0;i<TESTS.length;i++){ if(TESTS[i].id === id) return TESTS[i]; }
+  return null;
+}
+
+document.addEventListener("click", function(e){
+  var el = e.target;
+
+  var pb = el.closest ? el.closest("[data-part]") : null;
+  if(pb){
+    var pid = pb.getAttribute("data-id");
+    var nm = pb.getAttribute("data-part");
+    var pv = pb.getAttribute("data-pv");
+    var pst = testState(pid);
+    pst.items[nm] = (pst.items[nm] === pv) ? "" : pv;
+    save();
+    var opts = pb.parentNode.querySelectorAll("[data-pv]");
+    for(var i=0;i<opts.length;i++){
+      var on = pst.items[nm] === opts[i].getAttribute("data-pv");
+      if(on) opts[i].classList.add("on"); else opts[i].classList.remove("on");
+    }
+    var t = testById(pid);
+    var sum = $("ps-"+pid);
+    if(sum) sum.textContent = partsSummary(t);
+    var res = partsResult(t);
+    var pill = $("pill-"+pid);
+    if(pill){ pill.className = "pill " + RESULT_CLS[res]; pill.textContent = RESULT_TXT[res]; }
+    updateSummary();
+    return;
+  }
+
+  var btn = el.closest ? el.closest("[data-act]") : null;
+  if(!btn) return;
+  var id = btn.getAttribute("data-id");
+  var act = btn.getAttribute("data-act");
+  var st = testState(id);
+  st.result = (act === "pass") ? "pass" : (act === "fail" ? "fail" : "");
+  save();
+  var pl = $("pill-"+id);
+  if(pl){ pl.className = "pill " + RESULT_CLS[st.result]; pl.textContent = RESULT_TXT[st.result]; }
+  var bs = btn.parentNode.querySelectorAll("button[data-act]");
+  for(var j=0;j<bs.length;j++){
+    bs[j].classList.remove("sel");
+    if(bs[j].getAttribute("data-act") === act && act !== "clear") bs[j].classList.add("sel");
+  }
+  updateSummary();
+});
+
+document.addEventListener("input", function(e){
+  var el = e.target;
+  if(el && el.id && el.id.indexOf("note-") === 0){
+    testState(el.id.slice(5)).note = el.value;
+    save();
+  }
+});
+
+document.addEventListener("change", function(e){
+  var el = e.target;
+  if(el && el.type === "checkbox" && el.getAttribute("data-item")){
+    var st = testState(el.getAttribute("data-id"));
+    st.items[el.getAttribute("data-item")] = el.checked;
+    save();
+  }
+});
+
+function updateSummary(){
+  var pass = 0, fail = 0, none = 0;
+  for(var i=0;i<TESTS.length;i++){
+    var t = TESTS[i];
+    var r = t.kind === "parts" ? partsResult(t) : testState(t.id).result;
+    if(r === "pass") pass++;
+    else if(r === "fail") fail++;
+    else none++;
+  }
+  $("summary").innerHTML =
+    "<div>ناجح: <b>" + pass + "</b></div>" +
+    "<div>راسب: <b>" + fail + "</b></div>" +
+    "<div>ما اتعملش: <b>" + none + "</b></div>";
+}
+
+function pad(n){ return (n<10?"0":"") + n; }
+function reportNumber(){
+  var d = new Date();
+  return "LC-" + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes());
+}
+
+function buildReport(){
+  var f = state.fields;
+  var rows = readings();
+  var html = "";
+
+  html += "<div class='head'><div>"
+    + "<div class='shop'>" + esc(f.shop || "اسم المحل") + "</div>"
+    + "<div>تقرير فحص جهاز</div>"
+    + "</div><div class='meta'>"
+    + "رقم التقرير: <span dir='ltr'>" + esc(reportNumber()) + "</span><br>"
+    + "التاريخ: " + esc(arabicDate(f.date)) + "<br>"
+    + "الفني: " + esc(f.tech || "غير مكتوب") + "<br>"
+    + "العميل: " + esc(f.customer || "غير مكتوب")
+    + "</div></div>";
+
+  html += "<h2>بيانات الجهاز</h2><table><tbody>"
+    + "<tr><th style='width:24%'>الماركة</th><td>" + esc(f.brand || "غير مكتوب") + "</td>"
+    + "<th style='width:18%'>الموديل</th><td dir='auto'>" + esc(f.model || "غير مكتوب") + "</td></tr>"
+    + "<tr><th>السيريال</th><td dir='auto'>" + esc(f.serial || "غير مكتوب") + "</td>"
+    + "<th>الحالة عند الاستلام</th><td>" + esc(f.state || "غير مكتوب") + "</td></tr>"
+    + "</tbody></table>";
+
+  html += "<h2>القراءات ومصدرها</h2><table><thead><tr><th style='width:34%'>البند</th><th style='width:42%'>القيمة</th><th>المصدر</th></tr></thead><tbody>";
+  var naList = [];
+  for(var i=0;i<rows.length;i++){
+    var r = rows[i];
+    if(r.label === "حالة الأدوات") continue;
+    var bd = BADGE[r.badge] || BADGE.n;
+    html += "<tr><td>" + esc(r.label) + "</td><td dir='auto'>" + esc(r.value || "غير متاح") + "</td><td>" + bd.txt + "</td></tr>";
+    if(r.badge === "n" && r.note) naList.push("<li><b>" + esc(r.label) + ":</b> " + esc(r.note) + "</li>");
+  }
+  html += "</tbody></table>";
+  if(naList.length){
+    html += "<p style='margin:2mm 0 0;font-size:9pt'>بنود غير متاحة وسببها:</p><ul class='naList'>" + naList.join("") + "</ul>";
+  }
+
+  html += "<h2>نتيجة الاختبارات</h2><table><thead><tr><th style='width:24%'>الاختبار</th><th style='width:12%'>النتيجة</th><th style='width:15%'>المصدر</th><th>ملاحظات</th></tr></thead><tbody>";
+  for(var j=0;j<TESTS.length;j++){
+    var t = TESTS[j];
+    var st = testState(t.id);
+    var res = t.kind === "parts" ? partsResult(t) : st.result;
+    var note = st.note || "";
+    if(t.kind === "keyboard" && st.detail){
+      var hits = st.detail.split(",").filter(function(x){ return x; });
+      var miss = [];
+      for(var k=0;k<KEYS.length;k++){
+        if(KEYS[k][2]) continue;
+        if(hits.indexOf(KEYS[k][0]) === -1) miss.push(KEYS[k][1]);
+      }
+      note = (note ? note + " - " : "") + (miss.length ? ("مفاتيح ما استجابتش: " + miss.join(", ")) : "كل المفاتيح استجابت");
+    }
+    if(t.kind === "manual" && st.items && res){
+      var unchecked = [];
+      for(var m=0;m<t.items.length;m++){ if(!st.items[t.items[m]]) unchecked.push(t.items[m]); }
+      if(unchecked.length) note = (note ? note + " - " : "") + ("ما اتأكدش: " + unchecked.join(", "));
+    }
+    if(t.kind === "parts") note = (note ? note + " - " : "") + partsSummary(t);
+    html += "<tr><td>" + esc(t.title) + "</td><td>" + RESULT_TXT[res] + "</td>"
+      + "<td>" + (res ? "تأكيد الفني" : "-") + "</td><td dir='auto'>" + esc(note) + "</td></tr>";
+  }
+  html += "</tbody></table>";
+
+  var bodyTest = testById("body");
+  var bst = testState("body");
+  html += "<h2>الفحص الخارجي</h2><table><thead><tr><th style='width:60%'>الجزء</th><th>الحالة</th></tr></thead><tbody>";
+  for(var q=0;q<bodyTest.items.length;q++){
+    var nm2 = bodyTest.items[q];
+    var v2 = bst.items[nm2];
+    var txt2 = v2 === "ok" ? "سليم" : (v2 === "bad" ? "فيه عيب" : "لم يُفحص");
+    html += "<tr><td>" + esc(nm2) + "</td><td>" + txt2 + "</td></tr>";
+  }
+  html += "</tbody></table>";
+
+  var pass = 0, fail = 0, none = 0;
+  for(var z=0;z<TESTS.length;z++){
+    var tz = TESTS[z];
+    var rz = tz.kind === "parts" ? partsResult(tz) : testState(tz.id).result;
+    if(rz === "pass") pass++; else if(rz === "fail") fail++; else none++;
+  }
+  html += "<p style='margin-top:3mm'>ناجح: " + pass + " - راسب: " + fail + " - ما اتعملش: " + none + "</p>";
+
+  html += "<h2>دقة القراءات</h2>"
+    + "<ul>"
+    + "<li><b>مقروء من المتصفح:</b> رقم قراه المتصفح من الجهاز وقت الفحص.</li>"
+    + "<li><b>مقروء من أداة الفحص:</b> رقم طلع من أداة الفحص اللي اشتغلت على الجهاز نفسه.</li>"
+    + "<li><b>تأكيد الفني:</b> نتيجة اختبار يدوي، مش قراءة آلية.</li>"
+    + "<li><b>غير متاح:</b> الجهاز أو المتصفح ما بيديش الرقم ده، والسبب مكتوب فوقه.</li>"
+    + "</ul>"
+    + "<p style='margin-top:1.5mm'>المتصفح ما بيقدرش يقرا: صحة البطارية ودورات الشحن، صحة القرص (SMART)، نوع الرام وسرعتها، ذاكرة كرت الشاشة، ودرجات الحرارة. الأرقام دي ما تظهرش هنا غير لو جاية من أداة الفحص أو من الفني. واختبارات الكاميرا والميكروفون محتاجة إن الصفحة تتفتح من لينك https.</p>";
+
+  html += "<div class='sig'><div>توقيع الفني</div><div>توقيع العميل</div></div>";
+  return html;
+}
+
+function printReport(){
+  readFields();
+  $("print").innerHTML = buildReport();
+  var old = document.title;
+  var f = state.fields;
+  document.title = (f.shop ? f.shop + " - " : "") + "تقرير فحص " + (f.brand ? f.brand + " " : "") + (f.model || "");
+  window.print();
+  setTimeout(function(){ document.title = old; }, 1500);
+}
+
+function bindFields(){
+  var ids = ["f-shop","f-tech","f-brand","f-model","f-serial","f-customer","f-date","f-state"];
+  for(var i=0;i<ids.length;i++){
+    (function(id){
+      var el = $(id);
+      el.addEventListener("input", readFields);
+      el.addEventListener("change", readFields);
+    })(ids[i]);
+  }
+}
+
+function initBattery(){
+  if(!navigator.getBattery) return;
+  navigator.getBattery().then(function(b){
+    state.battery.supported = true;
+    function upd(){
+      state.battery.level = b.level;
+      state.battery.charging = b.charging;
+      renderReadings();
+    }
+    upd();
+    b.addEventListener("levelchange", upd);
+    b.addEventListener("chargingchange", upd);
+  }).catch(function(){});
+}
+
+function resetAll(){
+  if(!window.confirm("هتمسح البيانات والنتائج كلها وتبدأ من الأول. متأكد؟")) return;
+  try{ localStorage.removeItem(STORE); }catch(e){}
+  state.fields = {shop:"", tech:"", brand:"", model:"", serial:"", customer:"", date:todayValue(), state:""};
+  state.tool = {raw:"", data:null};
+  state.tests = {};
+  $("toolIn").value = "";
+  $("toolState").textContent = "مافيش ناتج ملصوق.";
+  writeFields();
+  renderReadings();
+  renderTests();
+  updateSummary();
+  save();
+  window.scrollTo(0,0);
+}
+
+function init(){
+  load();
+  writeFields();
+  bindFields();
+  if(state.tool.raw){
+    $("toolIn").value = state.tool.raw;
+    if(state.tool.data) $("toolState").textContent = "الناتج الملصوق محفوظ من قبل.";
+  }
+  renderReadings();
+  renderTests();
+  updateSummary();
+  initBattery();
+  $("toolParse").addEventListener("click", applyTool);
+  $("toolClear").addEventListener("click", function(){
+    $("toolIn").value = "";
+    state.tool = {raw:"", data:null};
+    $("toolState").textContent = "مافيش ناتج ملصوق.";
+    renderReadings();
+    save();
+  });
+  $("btnPrint").addEventListener("click", printReport);
+  $("btnReset").addEventListener("click", resetAll);
+  window.addEventListener("online", renderReadings);
+  window.addEventListener("offline", renderReadings);
+}
+
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+
 })();
-
-/* ---------- batch6: grade, negotiation points, hand-over checklist ---------- */
-function gradeOf(a){const b=a.bad.length;if(a.warn.length>=5&&b===0)return '? (فحص ناقص)';if(a.score>=90&&b===0&&a.warn.length<3)return 'A';if(a.score>=90&&b===0)return 'B';if(a.score>=75&&b<=1)return 'B';if(a.score>=60)return 'C';return 'D'}
-const HANDS=['تسجيل الخروج من كل الحسابات (Microsoft / Google)','مسح البيانات الشخصية وويندوز نضيف','الشاحن والملحقات متجمعة','الجهاز اتنضف','الجهاز اتصوّر قبل التسليم','الإيصال أو الضمان جاهز'];
-$('handlist').innerHTML=HANDS.map((t,i)=>`<label style="display:block;margin:6px 0"><input type="checkbox" data-hd="${i}"> ${t}</label>`).join('');
-document.querySelectorAll('[data-hd]').forEach(c=>c.onchange=()=>{NX.hand[HANDS[c.dataset.hd]]=c.checked;drawRep()});
-/* ---------- batch7: buyback offer, refresh rate, charging state ---------- */
-NX.hz=null;NX.chg=null;
-(function(){let n=0,t0=0;function f(t){if(!t0)t0=t;n++;if(t-t0<1000)requestAnimationFrame(f);else{const hz=Math.round(n/((t-t0)/1000));NX.hz=hz;try{drawRep()}catch(e){}}}try{requestAnimationFrame(f)}catch(e){}})();
-try{if(navigator.getBattery)navigator.getBattery().then(b=>{NX.chg={level:Math.round(b.level*100),charging:b.charging};try{drawRep()}catch(e){}})}catch(e){}
-
-/* ---------- batch8: completion helper, CPU age, Windows 11 check ---------- */
-function completionPct(){const tot=TESTS.length+EXT.length+3;const dn=TESTS.filter(k=>T[k]&&T[k]!=='لم يُفحص').length+EXT.filter(k=>X[k]&&X[k]!=='لم يُفحص').length+(S.cpu?1:0)+(S.ramGB?1:0)+(S.disk?1:0);return Math.round(dn/tot*100)}
-function cpuGenNum(){const m=(S.cpu||'').match(/i[3579]-(\d{4,5})/i);if(!m)return null;const n=m[1];if(n.length===5)return +n.slice(0,2);const two=+n.slice(0,2);return (two>=10&&two<=19)?two:+n[0]}
-const GEN_YEAR={2:2011,3:2012,4:2013,5:2014,6:2015,7:2016,8:2017,9:2018,10:2019,11:2020,12:2021,13:2022,14:2023};
-
-/* ---------- batch9: price tag, backup stamp ---------- */
-if($('recbak')){const ob=$('recbak').onclick;$('recbak').onclick=function(){try{localStorage.setItem('laptop-check-lastbak',String(Date.now()))}catch(e){}try{drawRecs()}catch(e){}return ob&&ob.apply(this,arguments)}}
-/* ---------- batch10: fair price, fit, inspection no ---------- */
-function inspNo(){const sn=(S.serial||'').trim();const d=new Date();const p2=n=>String(n).padStart(2,'0');return 'INSP-'+String(d.getFullYear()).slice(2)+p2(d.getMonth()+1)+p2(d.getDate())+'-'+(sn.length>=4?sn.slice(-4):'0000')}
-function numOf(v){const m=String(v==null?'':v).replace(/[^\d.]/g,'');return m?parseFloat(m):0}
-function cpuBase(){
-  const c=(S.cpu||'').toLowerCase();const g=cpuGenNum();
-  if(/i9/.test(c))return 19000;
-  if(/i7/.test(c))return g?(g>=12?17000:g>=10?13500:g>=8?10500:8000):9000;
-  if(/i5/.test(c))return g?(g>=12?13000:g>=10?10500:g>=8?8500:6500):7000;
-  if(/i3/.test(c))return g?(g>=10?7500:5500):5500;
-  if(/ryzen 7/.test(c))return 13000;if(/ryzen 5/.test(c))return 10000;if(/ryzen 3/.test(c))return 7000;
-  if(/celeron|pentium|athlon/.test(c))return 4000;
-  return 0;
-}
-if($('fairbtn'))$('fairbtn').onclick=()=>{
-  const e=priceModel(),out=$('fairout');
-  const rp=numOf($('repair')?$('repair').value:0);
-  const lo=Math.max(1000,e.lo-rp),hi=Math.max(1500,e.hi-rp);
-  out.textContent='تقدير محلي: من '+lo.toLocaleString('en-US')+' إلى '+hi.toLocaleString('en-US')+' جنيه. مستوى الثقة: '+e.conf+'. تقريبي، ومبني على '+e.tier+' والرام والهارد وصحة البطارية'+(rp?' ومصروف الإصلاح':'')+'. مش سعر السوق النهائي.'+priceMissHtml(e,' ');
-};
-if($('repairstxt'))$('repairstxt').onclick=async function(){
-  const all=recs().filter(r=>(r.bad||[]).length>0);
-  const m=$('recstats');
-  if(!all.length){if(m)m.textContent=(m.textContent||'')+'\nمفيش أجهزة عليها عيوب مسجلة.';return}
-  const txt='تقارير فيها عيوب:\n'+all.map(function(r,i){return (i+1)+'. '+(r.model||'جهاز')+(r.score!=null?' - تقييم '+r.score+'/100':'')+' - عيوب: '+(r.bad||[]).join('، ')}).join('\n')+'\nكل جهاز فيه عيوب مسجلة في الفحص.';
-  window.__lastRepair=txt;const b=this;
-  try{await Promise.race([navigator.clipboard.writeText(txt),new Promise((_,rj)=>setTimeout(rj,1500))])}catch(e){try{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e2){}}
-  b.textContent='اتنسخت ✔';setTimeout(()=>{b.textContent='انسخ قايمة الصيانة'},2500);
-};
-if($('fitbtn'))$('fitbtn').onclick=()=>{
-  const ram=numOf(S.ramGB);const c=(S.cpu||'').toLowerCase();const disk=(S.disk||'').toLowerCase();const g=cpuGenNum();
-  let use;
-  if(ram>=16&&(/i7|i9/.test(c)||(g&&g>=10))&&/ssd|nvme/.test(disk))use='ينفع للبرمجة والتصميم والشغل التقيل.';
-  else if(ram>=8&&/ssd|nvme/.test(disk))use='ينفع للدراسة والشغل المكتبي والتصفح.';
-  else if(/hdd/.test(disk))use='للاستخدام الخفيف بس: الهارد HDD بطيء.';
-  else use='استخدام خفيف: تصفح وملفات، مش للشغل التقيل.';
-  const bh=numOf(S.batteryHealth);
-  const bat=!bh?'صحة البطارية مش متسجلة. اكتبها في المواصفات عشان تعرف تعيش قد إيه.':(bh>=80?'البطارية تعيش سنة أو أكتر.':bh>=60?'البطارية تعيش من 6 لـ12 شهر.':bh>=40?'البطارية تعيش شهور قليلة حسب الاستخدام.':'البطارية قربت تخلص، احسبها في السعر.');
-  $('useout').innerHTML='<b>الاستخدام:</b> '+esc(use)+'<br><b>البطارية:</b> '+esc(bat)+'<br><b>رقم الفحص:</b> '+esc(inspNo());
-};
-/* ---------- AI + save ---------- */
-$('aib').onclick=async()=>{
-  const filled=(S.cpu&&S.ramGB)||TESTS.filter(k=>T[k]).length>=3||EXT.filter(k=>X[k]).length>=2;
-  if(!filled){$('aiout').className='ai note';$('aiout').textContent='لسه مفيش بيانات كفاية. املأ المواصفات أو نتايج 3 اختبارات على الأقل، وبعدها احفظ التقرير.';return}
-  const b=$('aib');b.disabled=true;b.textContent='بيحلل...';$('aiout').className='ai note';$('aiout').textContent='بيحلل التقرير، ممكن ياخد لحد دقيقة...';
-  try{
-    const r=await fto(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({label:'',report:shareText()})});
-    const d=await r.json();
-    if(!r.ok)throw new Error(d.error||r.status);
-    $('aiout').className='ai';
-    $('aiout').textContent=d.analysis||('التحليل مش متاح دلوقتي ('+(d.aiError?'الخدمة مشغولة':'')+'). التقرير اتحفظ، جرب تاني بعد شوية.');
-    priceAI();
-    if(d.id){const u=location.origin+location.pathname+'?r='+d.id;$('lnk').innerHTML='<a href="'+u+'">لينك التقرير المحفوظ</a>';drawQR(u);drawRep();try{localStorage.setItem('laptop-check-lastrep',u)}catch(e){}saveRec({id:d.id,at:Date.now(),model:(S.model||''),score:analyze().score,sh:S.smartHours,sw:S.smartWear,st:S.smartTemp,swr:S.smartWritten,sn:(function(){const s2=(S.serial||'').trim();return s2.length>4?s2.slice(-4):s2})(),verdict:analyze().verdict,inote:($('inotes')?$('inotes').value:''),bad:(analyze().bad||[]).slice(0,6)})}
-  }catch(e){$('aiout').className='ai note';$('aiout').textContent='حصل خطأ في الاتصال. اتأكد من النت وجرب تاني.'}
-  b.disabled=false;b.textContent='حلل واحفظ تاني';
-};
-
-
-/* ---------- voice note ---------- */
-let mr=null,chunks=[],vt0=0,vtimer=null;
-$('voicemic').onclick=async()=>{
-  const st=$('voicest');
-  if(mr&&mr.state==='recording'){mr.stop();return}
-  if(!navigator.mediaDevices||!window.MediaRecorder){st.textContent='المتصفح ده مش بيسجل صوت. جرب Chrome أو Edge.';return}
-  try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-    chunks=[];mr=new MediaRecorder(stream);
-    mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-    mr.onstop=()=>{
-      clearInterval(vtimer);$('voicemic').textContent='🎤 سجّل ملاحظة صوتية';$('voicemic').classList.remove('acc');
-      stream.getTracks().forEach(t=>t.stop());
-      if(!chunks.length){st.textContent='التسجيل فاضي، جرب تاني.';return}
-      const blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'});
-      const u=URL.createObjectURL(blob);
-      $('voiceaud').src=u;$('voicedl').href=u;
-      const secs=Math.round((Date.now()-vt0)/1000);
-      $('voiceout').style.display='block';
-      st.textContent='اتسجلت ('+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+')';
-    };
-    mr.start();vt0=Date.now();$('voicemic').textContent='⏹ وقّف التسجيل';$('voicemic').classList.add('acc');$('voiceout').style.display='none';
-    vtimer=setInterval(()=>{const s2=Math.round((Date.now()-vt0)/1000);st.textContent='بيسجل... '+Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0')},500);
-  }catch(e){st.textContent='مفيش إذن ميكروفون. اسمح للموقع بالمايك من إعدادات المتصفح وجرب تاني.'}
-};
-
-/* ---------- market price estimate ---------- */
-function priceModel(){
-  const cpu=(S.cpu||'').trim(),ram=parseFloat(S.ramGB)||0,disk=S.disk||'',gpu=S.gpu||'';
-  const miss=[];let base=0,tier='',cpuKnown=true;
-  let m=cpu.match(/i([3579])[- ]?(\d{4,5})([A-Z]\d)?/i);
-  if(m){const fam=+m[1],n=m[2];let gen=n.length===5?+n.slice(0,2):(m[3]&&+n.slice(0,2)>=10&&+n.slice(0,2)<=14?+n.slice(0,2):+n[0]);
-    base=(3000+gen*900)*(fam===3?0.8:fam===5?1:fam===7?1.25:1.5);tier='Intel Core i'+fam+' جيل '+gen}
-  else if(/Core\s*\(?TM\)?\s*Ultra\s*([579])/i.test(cpu)){const f=+cpu.match(/Ultra\s*([579])/i)[1];base=(3000+13*900)*(f===5?1:f===7?1.25:1.5);tier='Intel Core Ultra '+f}
-  else if(/Xeon/i.test(cpu)){const v=cpu.match(/\bv(\d)\b/i);const gen=v?+v[1]+1:(/E-2\d{3}/i.test(cpu)?8:6);base=(3000+gen*900)*1.4;tier='Intel Xeon (موبايل/ورك ستيشن) تقريبا زي i7 جيل '+gen}
-  else{const a=cpu.match(/Ryzen\s+([3579])\s+(?:PRO\s+)?(\d{4})/i);
-    if(a){const fam=+a[1],ser=+a[2][0];base=(3000+ser*900)*(fam===3?0.85:fam===5?1:fam===7?1.25:1.5);tier='AMD Ryzen '+fam+' سلسلة '+ser}
-    else if(/Celeron|Pentium|Atom|Athlon|Core\(TM\)\s*2|\bN\d{3,4}\b/i.test(cpu)){base=2500;tier='معالج اقتصادي/قديم'}
-    else if(cpu){base=6500;tier='معالج مش متصنف ('+cpu.slice(0,40)+')، افترضت مستوى متوسط';cpuKnown=false;miss.push({f:'المعالج مش متصنف',imp:3500})}
-    else{base=6500;tier='المعالج مش معروف، افترضت مستوى متوسط';cpuKnown=false;miss.push({f:'المعالج',imp:4500})}}
-  let pts=cpuKnown?40:cpu?15:0;
-  if(ram>0){if(ram>4)base+=(ram-4)*350;pts+=20}else{base+=4*350;miss.push({f:'الرام',imp:2800})}
-  if(disk){if(/SSD|NVMe|M\.2/i.test(disk)){base+=1200;if(/1\s?TB|1000|9\d\dGB/i.test(disk))base+=700}else if(/HDD/i.test(disk))base-=600;else{base+=600;miss.push({f:'نوع الهارد (SSD ولا HDD)',imp:1800})}pts+=20}
-  else{base+=600;miss.push({f:'الهارد',imp:1800})}
-  if(gpu){if(/geforce|rtx|gtx|radeon\s*(rx|pro)|quadro\s*(?!P\d{3}\b)/i.test(gpu)){base+=2500}pts+=10}else miss.push({f:'كارت الشاشة',imp:1500});
-  const bh=parseFloat(S.batteryHealth);
-  if(!isNaN(bh)){if(bh<60)base-=1200;else if(bh>=85)base+=600;pts+=10}else miss.push({f:'صحة البطارية',imp:1200});
-  let sc=null;try{sc=analyze().score}catch(e){}
-  if(sc!=null){if(sc<60)base-=1500;else if(sc>=90)base+=500}
-  if(base<1500)base=1500;
-  const spread=miss.reduce((a,x)=>a+x.imp,0)/2;
-  const lo=Math.max(1000,Math.round((base*0.85-spread)/500)*500),hi=Math.round((base*1.15+spread)/500)*500;
-  const conf=pts>=80?'عالية':pts>=55?'متوسطة':'منخفضة';
-  return {lo:lo,hi:hi,tier:tier,score:sc==null?0:sc,conf:conf,miss:miss};
-}
-function priceEst(){return priceModel()}
-function priceMissHtml(e,nl){
-  if(!e.miss.length)return '';
-  const t=e.miss.map(x=>x.f+' (ممكن يغيّر السعر حوالي '+x.imp.toLocaleString('en-US')+' جنيه)').join('، ');
-  return (nl||'')+'ناقص: '+t+'.'
-}
-function priceQuery(){
-  const q=[(S.maker||''),(S.model||'')].join(' ').trim()||(S.cpu||'').trim();
-  return q;
-}
-$('priceb').onclick=()=>{
-  const e=priceEst(),o=$('priceout'),lk=$('pricelinks');
-  const ram=parseFloat(S.ramGB);
-  o.style.display='block';o.className='ai';
-  o.innerHTML='<b class="ltr">'+e.lo.toLocaleString('en-US')+' - '+e.hi.toLocaleString('en-US')+' EGP</b> - مستوى الثقة: <b>'+e.conf+'</b><br>'
-    +'أساسه: '+esc(e.tier)+(ram?' - رام '+esc(S.ramGB)+' جيجا':'')+(S.disk?' - '+esc(S.disk):'')
-    +' - الحالة '+e.score+'/100.'+(e.miss.length?'<br>'+esc(priceMissHtml(e)):'')+'<br><span class="note">ده تقدير آلي من المواصفات، مش سعر السوق الحقيقي. السعر الحقيقي بيتحدد من عروض فعليه زي OLX و أمازون.</span>';
-  const q=priceQuery();
-  const u1='https://www.olx.com.eg/items/q-'+encodeURIComponent(q).replace(/%20/g,'-');
-  const u2='https://www.amazon.eg/s?k='+encodeURIComponent(q);
-  const u3='https://www.google.com/search?q='+encodeURIComponent(q+' سعر مستعمل مصر');
-  lk.style.display='flex';
-  lk.innerHTML='<a class="sec" href="'+u1+'" target="_blank" rel="noopener">عروض OLX</a><a class="sec" href="'+u2+'" target="_blank" rel="noopener">أمازون مصر</a><a class="sec" href="'+u3+'" target="_blank" rel="noopener">بحث جوجل</a>';
-};
-$('priceq').onclick=async()=>{
-  const q=priceQuery()||'';
-  if(!q){$('priceout').style.display='block';$('priceout').className='ai note';$('priceout').textContent='مفيش موديل أو معالج يتنسخ.';return}
-  try{await navigator.clipboard.writeText(q)}catch(e){const ta=document.createElement('textarea');ta.value=q;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
-  $('priceq').textContent='اتنسخ: '+q;
-};
-
-async function loadShared(id){
-  $('sharedbar').style.display='block';
-  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
-  $('p5').classList.add('on');document.querySelector('.steps').style.display='none';
-  try{
-    const r=await fetch(API+'?id='+encodeURIComponent(id));const d=await r.json();
-    if(!r.ok)throw 0;
-    $('ana').innerHTML='';
-    $('aicard').querySelector('.row').style.display='none';
-    document.querySelectorAll('#aicard label').forEach(e=>e.style.display='none');
-    $('aiout').className='ai';$('aiout').textContent=d.analysis||'مفيش تحليل ذكاء اصطناعي في التقرير ده.';
-    $('rep').innerHTML=d.report.split('\n').map(l=>{const i=l.indexOf(': ');return `<tr><td>${esc(l.slice(0,i))}</td><td>${esc(l.slice(i+2))}</td></tr>`}).join('');
-    document.querySelectorAll('#p5 .fld,#p5 .nav,#p5 .row').forEach(e=>e.style.display='none');
-    document.querySelector('#p5 .lead').textContent=(d.label?d.label+' - ':'')+new Date(d.created_at).toLocaleString('ar-EG');
-  }catch(e){$('rep').innerHTML='<tr><td>التقرير مش موجود.</td></tr>'}
-}
-$('newchk').onclick=()=>{if(confirm('هتبدأ فحص جديد وكل اللي كتبته وصورته هيتمسح. متأكد؟')){clearDraft();location.href=location.pathname}};
-$('newchk2').onclick=$('newchk').onclick;
-$('newchk3').onclick=$('newchk').onclick;
-initAuto();drawKb();drawSpecs();drawRecs();drawUsb();drawProgs();go(1);
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
-  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-}
-const sp=new URLSearchParams(location.search).get('r');
-if(sp)loadShared(sp);
-else if(restoreDraft()){go(restoredStep);drawRep();$('cpn').textContent='رجّعت لك شغل محفوظ على الجهاز من آخر مرة.'}
 </script>
 </body>
 </html>
