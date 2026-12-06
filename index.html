@@ -355,6 +355,7 @@ function gpuName(){
     var m = name.match(/^ANGLE \((.+?)\)$/);
     if(m) name = m[1];
     name = name.replace(/\s*(Direct3D|OpenGL|D3D11|vs_\d+_\d+|ps_\d+_\d+).*$/i, "").trim();
+    name = name.replace(/[,\s]+$/, "").replace(/\s{2,}/g, " ");
     return name;
   }catch(e){ return ""; }
 }
