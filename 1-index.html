@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5c46">
+<title>فحص اللابتوب - قراءات واختبارات وتقرير</title>
+<meta name="description" content="فحص لابتوب: قراءات من الجهاز، اختبارات بتأكيد الفني، وتقرير للعميل يطبع من غير إنترنت.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<style>
+:root{
+  --bg:#f3f6f4; --card:#ffffff; --ink:#15211c; --muted:#5c6b64; --line:#dde5e1;
+  --brand:#1f5c46; --brand-2:#2c7a5b;
+  --ok:#1d6b45; --ok-soft:#e6f2ec; --bad:#9d2b2b; --bad-soft:#fbeaea;
+  --na:#7a6a3a; --na-soft:#faf3e2; --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI","Tahoma","Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;
+  font-size:16px; line-height:1.65; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 14px 72px}
+a{color:var(--brand)}
+h1,h2,h3{margin:0;line-height:1.35}
+p{margin:0}
+
+header.top{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;margin-bottom:14px
+}
+header.top h1{font-size:1.35rem;font-weight:700}
+header.top .sub{color:var(--muted);font-size:.92rem;margin-top:6px}
+
+nav.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding-bottom:2px}
+nav.steps a{
+  flex:0 0 auto;text-decoration:none;color:var(--muted);background:var(--card);
+  border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.9rem;white-space:nowrap
+}
+nav.steps a.on{color:#fff;background:var(--brand);border-color:var(--brand)}
+
+section.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;margin-bottom:14px
+}
+section.card > h2{font-size:1.08rem;margin-bottom:4px}
+section.card > .hint{color:var(--muted);font-size:.88rem;margin-bottom:12px}
+
+.grid{display:grid;gap:12px}
+@media(min-width:700px){.grid.two{grid-template-columns:1fr 1fr}}
+
+label.f{display:block;font-size:.88rem;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=date],select,textarea{
+  width:100%;font-family:inherit;font-size:16px;color:var(--ink);
+  background:#fbfcfb;border:1px solid var(--line);border-radius:9px;padding:10px 11px
+}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand-2);outline-offset:1px}
+
+.btn{
+  font-family:inherit;font-size:.95rem;border-radius:9px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);padding:10px 16px;cursor:pointer
+}
+.btn:hover{border-color:var(--brand-2)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-2);border-color:var(--brand-2)}
+.btn.ok{background:var(--ok-soft);border-color:#bcd9c9;color:var(--ok)}
+.btn.bad{background:var(--bad-soft);border-color:#e3bcbc;color:var(--bad)}
+.btn.sel.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.sel.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.small{padding:6px 12px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:default}
+
+.badge{display:inline-block;font-size:.78rem;padding:2px 9px;border-radius:999px;border:1px solid;white-space:nowrap}
+.b-m{color:var(--ok);background:var(--ok-soft);border-color:#bcd9c9}
+.b-t{color:#1d4f7a;background:#e8f0f8;border-color:#bfd5e8}
+.b-n{color:var(--na);background:var(--na-soft);border-color:#e6d6ae}
+
+table.read{width:100%;border-collapse:collapse;font-size:.93rem}
+table.read th,table.read td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+table.read th{font-weight:600;color:var(--muted);font-size:.84rem}
+table.read td.val{font-weight:600}
+table.read td.why{color:var(--muted);font-size:.84rem}
+
+.test{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:#fcfdfc}
+.test h3{font-size:1rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.test .desc{color:var(--muted);font-size:.88rem;margin:6px 0 10px}
+.test .area{margin:10px 0}
+.test .verdict{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.test .verdict .ask{font-size:.88rem;color:var(--muted);margin-right:auto}
+.pill{font-size:.8rem;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:#fff}
+.pill.pass{color:#fff;background:var(--ok);border-color:var(--ok)}
+.pill.fail{color:#fff;background:var(--bad);border-color:var(--bad)}
+.pill.skip{color:var(--na);background:var(--na-soft);border-color:#e6d6ae}
+.note-in{font-size:.9rem}
+
+.part{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.part:last-child{border-bottom:0}
+.part .nm{font-size:.93rem;flex:1 1 190px}
+.part .opts{display:flex;gap:6px;flex-wrap:wrap}
+.part .opt{font-family:inherit;font-size:.82rem;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+.part .opt.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.part .opt.bad.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.part .opt.no.on{background:var(--na-soft);border-color:#e6d6ae;color:var(--na)}
+.part-sum{font-size:.86rem;color:var(--muted);margin-top:8px}
+
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.key{
+  font-family:ui-monospace,Consolas,monospace;font-size:.8rem;min-width:44px;text-align:center;
+  border:1px solid var(--line);border-radius:6px;padding:5px 7px;background:#fff;color:var(--muted)
+}
+.key.hit{background:var(--brand);border-color:var(--brand);color:#fff}
+.key.manual{background:#f6f3e9;border-style:dashed}
+
+.screen-ov{
+  position:fixed;inset:0;z-index:9999;display:none;background:#000;cursor:pointer;
+  align-items:center;justify-content:center;flex-direction:column
+}
+.screen-ov.on{display:flex}
+.screen-ov .lbl{position:absolute;bottom:18px;right:18px;left:18px;text-align:center;font-size:.9rem;color:#666;background:rgba(255,255,255,.85);padding:8px;border-radius:8px}
+
+video{width:100%;max-width:520px;border-radius:10px;background:#000;display:block}
+.meter{height:14px;background:#e7ece9;border-radius:999px;overflow:hidden;max-width:520px;margin-top:8px}
+.meter > i{display:block;height:100%;width:0;background:var(--brand-2);transition:width .06s linear}
+
+.rowline{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted);font-size:.88rem}
+.sum{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 0}
+.sum div{background:#f7faf8;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.9rem}
+
+@media(max-width:560px){
+  table.read thead{display:none}
+  table.read tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}
+  table.read td{display:block;border:0;padding:2px 0}
+  table.read td.why{font-size:.82rem}
+  .wrap{padding:12px 10px 60px}
+  section.card{padding:14px 13px}
+}
+
+#print{display:none}
+
+@media print{
+  @page{size:A4;margin:11mm}
+  body{background:#fff;font-size:10pt}
+  .app,header.top,nav.steps,.no-print{display:none !important}
+  .screen-ov{display:none !important}
+  #print{display:block;color:#000}
+  #print h1{font-size:18pt;margin:0 0 2mm}
+  #print h2{font-size:11.5pt;margin:4mm 0 1.5mm;border-bottom:1px solid #000;padding-bottom:1mm;page-break-after:avoid}
+  #print table{width:100%;border-collapse:collapse;font-size:9.5pt}
+  #print th,#print td{border:1px solid #999;padding:1.3mm 1.5mm;text-align:right;vertical-align:top}
+  #print th{background:#eee;font-weight:700}
+  #print thead{display:table-header-group}
+  #print tr{page-break-inside:avoid}
+  #print .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:2mm;margin-bottom:3mm}
+  #print .head .shop{font-size:15pt;font-weight:700}
+  #print .head .meta{font-size:9.5pt;text-align:left;line-height:1.6}
+  #print .sig{display:flex;gap:10mm;margin-top:7mm}
+  #print .sig div{flex:1;border-top:1px solid #000;padding-top:2mm;font-size:9.5pt}
+  #print .naList{font-size:9pt;margin:1mm 0 0;padding-inline-start:5mm}
+  #print .naList li{margin-bottom:.6mm}
+  #print ul{margin:2mm 0;padding-inline-start:6mm}
+  #print li{margin-bottom:1mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap app">
+
+<header class="top">
+  <h1>فحص اللابتوب</h1>
+  <p class="sub">قراءات المتصفح بتظهر زي ما هي، واللي المتصفح ما يقدرش يقراه بيتكتب "غير متاح" مع السبب. كل اختبار بيتسجل لما الفني يأكد نتيجته. الصفحة شغالة من غير إنترنت.</p>
+</header>
+
+<nav class="steps">
+  <a href="#s1" class="on">1. بيانات الجهاز</a>
+  <a href="#s2">2. القراءات</a>
+  <a href="#s3">3. الاختبارات</a>
+  <a href="#s4">4. التقرير</a>
+</nav>
+
+<section class="card" id="s1">
+  <h2>بيانات الجهاز</h2>
+  <p class="hint">اكتب اللي انت شايفه على الجهاز نفسه. البيانات دي بتظهر في التقرير.</p>
+  <div class="grid two">
+    <div>
+      <label class="f" for="f-shop">اسم المحل</label>
+      <input id="f-shop" type="text" autocomplete="off" placeholder="اسم المحل زي ما يطلع في التقرير">
+    </div>
+    <div>
+      <label class="f" for="f-tech">اسم الفني</label>
+      <input id="f-tech" type="text" autocomplete="off" placeholder="اللي هيوقع على التقرير">
+    </div>
+    <div>
+      <label class="f" for="f-brand">الماركة</label>
+      <select id="f-brand">
+        <option value="">اختار الماركة</option>
+        <option>Dell</option>
+        <option>HP</option>
+        <option>Lenovo</option>
+        <option>Acer</option>
+        <option>Asus</option>
+        <option>Apple</option>
+        <option>Toshiba</option>
+        <option>MSI</option>
+        <option>Samsung</option>
+        <option>أخرى</option>
+      </select>
+    </div>
+    <div>
+      <label class="f" for="f-model">الموديل</label>
+      <input id="f-model" type="text" autocomplete="off" placeholder="مثال: Latitude 7390">
+    </div>
+    <div>
+      <label class="f" for="f-serial">السيريال</label>
+      <input id="f-serial" type="text" autocomplete="off" placeholder="من تحت الجهاز أو من الستيكر">
+    </div>
+    <div>
+      <label class="f" for="f-customer">اسم العميل</label>
+      <input id="f-customer" type="text" autocomplete="off" placeholder="اختياري">
+    </div>
+    <div>
+      <label class="f" for="f-date">تاريخ الفحص</label>
+      <input id="f-date" type="date">
+    </div>
+    <div>
+      <label class="f" for="f-state">حالة الجهاز عند الاستلام</label>
+      <input id="f-state" type="text" autocomplete="off" placeholder="مثال: يعمل، بطارية ضعيفة، خدوش">
+    </div>
+  </div>
+</section>
+
+<section class="card" id="s2">
+  <h2>القراءات</h2>
+  <p class="hint">كل سطر مكتوب جنبه مصدره: مقروء من المتصفح، مقروء من أداة الفحص، أو غير متاح مع سبب.</p>
+  <table class="read">
+    <thead>
+      <tr><th>البند</th><th>القيمة</th><th>المصدر</th><th>ملاحظة</th></tr>
+    </thead>
+    <tbody id="readBody"></tbody>
+  </table>
+
+  <div style="margin-top:20px">
+    <h3 style="font-size:1rem;margin-bottom:4px">قراءات أداة الفحص</h3>
+    <p class="hint" style="margin-bottom:8px">المتصفح ما يقدرش يقرا الرام الحقيقية ولا صحة القرص ولا دورات البطارية. لو شغّلت <b>run-check.bat</b> على الجهاز، الصق ناتج الأداة هنا كله. اللي هيقراه هيتسجل كمقروء من الأداة، واللي ما اتقراش هيفضل "غير متاح".</p>
+    <textarea id="toolIn" spellcheck="false" placeholder="الصق ناتج أداة الفحص هنا، وبعدين اضغط قراءة الناتج"></textarea>
+    <div class="rowline" style="margin-top:8px">
+      <button class="btn small" id="toolParse" type="button">قراءة الناتج</button>
+      <button class="btn small" id="toolClear" type="button">مسح</button>
+      <span class="muted" id="toolState">مافيش ناتج ملصوق.</span>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="s3">
+  <h2>الاختبارات</h2>
+  <p class="hint">الاختبار بيفضل "ما اتعملش" لحد ما تختار ناجح أو راسب. الاختبارات اللي فيها صوت أو كاميرا لازم تسمح للمتصفح الأول.</p>
+  <div id="tests"></div>
+</section>
+
+<section class="card" id="s4">
+  <h2>التقرير</h2>
+  <p class="hint">التقرير بيتطبع من نفس الصفحة، من غير إنترنت. لو الطابعة متوصلة بالجهاز هيطلع ورقة فيها المحل والجهاز ونتيجة كل اختبار ومصدر كل رقم.</p>
+  <div class="sum" id="summary"></div>
+  <div class="rowline" style="margin-top:14px">
+    <button class="btn primary" id="btnPrint" type="button">طباعة التقرير</button>
+    <button class="btn" id="btnReset" type="button">مسح كل حاجة والبدء من الأول</button>
+  </div>
+  <p class="muted" style="margin-top:10px">لو عايز تحفظ نسخة: من نافذة الطباعة اختار "حفظ كـ PDF".</p>
+</section>
+</div>
+
+<div class="screen-ov" id="ov"><div class="lbl" id="ovLbl"></div></div>
+<div id="print"></div>
+
+<script>
+(function(){
+"use strict";
+
+var STORE = "laptopcheck.v3";
+var $ = function(id){ return document.getElementById(id); };
+
+var state = {
+  fields: {shop:"", tech:"", brand:"", model:"", serial:"", customer:"", date:"", state:""},
+  tool: {raw:"", data:null},
+  tests: {},
+  battery: {supported:false, level:null, charging:null}
+};
+
+function save(){
+  try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(STORE);
+    if(!raw) return;
+    var o = JSON.parse(raw);
+    if(o && typeof o === "object"){
+      if(o.fields) state.fields = Object.assign(state.fields, o.fields);
+      if(o.tool) state.tool = Object.assign(state.tool, o.tool);
+      if(o.tests) state.tests = o.tests;
+    }
+  }catch(e){}
+}
+
+function todayValue(){
+  var d = new Date();
+  var m = String(d.getMonth()+1); if(m.length<2) m = "0"+m;
+  var day = String(d.getDate()); if(day.length<2) day = "0"+day;
+  return d.getFullYear()+"-"+m+"-"+day;
+}
+function arabicDate(v){
+  if(!v) return "غير مكتوب";
+  var parts = v.split("-");
+  var d = new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2]));
+  if(isNaN(d.getTime())) return v;
+  try{ return d.toLocaleDateString("ar-EG", {year:"numeric", month:"long", day:"numeric"}); }
+  catch(e){ return v; }
+}
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"]/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];
+  });
+}
+
+function browserName(){
+  var ua = navigator.userAgent;
+  if(/Edg\//.test(ua)) return "Microsoft Edge";
+  if(/OPR\//.test(ua)) return "Opera";
+  if(/Firefox\//.test(ua)) return "Firefox";
+  if(/Chrome\//.test(ua)) return "Chrome";
+  if(/Safari\//.test(ua)) return "Safari";
+  return "متصفح غير معروف";
+}
+function platformName(){
+  var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+  if(/Win/i.test(p)) return "Windows";
+  if(/Mac/i.test(p)) return "macOS";
+  if(/Linux|X11/i.test(p)) return "Linux";
+  if(/Android/i.test(p)) return "Android";
+  if(/iPhone|iPad|iPod/i.test(p)) return "iOS";
+  return p || "غير معروف";
+}
+function gpuName(){
+  try{
+    var c = document.createElement("canvas");
+    var gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+    if(!gl) return "";
+    var ext = gl.getExtension("WEBGL_debug_renderer_info");
+    var name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    if(!name) return "";
+    name = String(name);
+    var m = name.match(/^ANGLE \((.+?)\)$/);
+    if(m) name = m[1];
+    name = name.replace(/\s*(Direct3D|OpenGL|D3D11|vs_\d+_\d+|ps_\d+_\d+).*$/i, "").trim();
+    return name;
+  }catch(e){ return ""; }
+}
+function netType(){
+  var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if(!c || !c.effectiveType) return "";
+  var map = {"slow-2g":"بطيئة جدا", "2g":"بطيئة", "3g":"متوسطة", "4g":"سريعة"};
+  return map[c.effectiveType] || c.effectiveType;
+}
+function toolValue(key){
+  var d = state.tool.data;
+  return d && d[key] ? d[key] : "";
+}
+
+function readings(){
+  var rows = [];
+  var d = state.tool.data || {};
+  var hasTool = !!state.tool.data;
+
+  rows.push({
+    label:"دقة الشاشة اللي المتصفح بيستخدمها",
+    value: screen.width + " × " + screen.height + " بكسل",
+    badge:"m",
+    note:"تكبير العرض " + Math.round((window.devicePixelRatio||1)*100) + "%. لو ويندوز مكبّر العرض، الرقم ده ممكن يختلف عن دقة الشاشة الأصلية."
+  });
+
+  rows.push({ label:"النظام والمتصفح", value: platformName() + " - " + browserName(), badge:"m", note:"" });
+
+  rows.push({
+    label:"عدد مسارات المعالج",
+    value: (navigator.hardwareConcurrency ? navigator.hardwareConcurrency + " مسار" : ""),
+    badge: navigator.hardwareConcurrency ? "m" : "n",
+    note: navigator.hardwareConcurrency ? "ده عدد المسارات اللي المتصفح شايفها، مش اسم المعالج." : "المتصفح ما بيعرضش الرقم."
+  });
+
+  rows.push({
+    label:"اسم المعالج",
+    value: toolValue("cpu"),
+    badge: toolValue("cpu") ? "t" : "n",
+    note: toolValue("cpu") ? "" : "المتصفح ما بيقراش اسم المعالج. شغّل أداة الفحص على الجهاز."
+  });
+
+  var g = gpuName();
+  var softGpu = /swiftshader|software|llvmpipe|basic render/i.test(g);
+  rows.push({
+    label:"كرت الشاشة",
+    value: softGpu ? "" : g,
+    badge: (g && !softGpu) ? "m" : "n",
+    note: softGpu ? "المتصفح شغال على كرت شاشة برمجي، فاسم الكارت الحقيقي مش ظاهر."
+      : (g ? "الاسم زي ما التعريف بيوصفه للمتصفح." : "المتصفح ما قدرش يقرا اسم الكارت.")
+  });
+
+  rows.push({
+    label:"ذاكرة كرت الشاشة", value:"", badge:"n",
+    note:"المتصفح ما بيعرضش ذاكرة الكارت. تتقري من أداة الفحص أو من إعدادات العرض في ويندوز."
+  });
+
+  rows.push({
+    label:"الرام", value: toolValue("ram"),
+    badge: toolValue("ram") ? "t" : "n",
+    note: toolValue("ram") ? "" : "المتصفح بيدّي رقم مقرّب مش الحقيقي، فمش بنعرضه. شغّل أداة الفحص."
+  });
+
+  var disks = d.disks && d.disks.length ? d.disks.join(" | ") : "";
+  rows.push({
+    label:"القرص", value: disks, badge: disks ? "t" : "n",
+    note: disks ? "" : "المتصفح ما بيقراش نوع القرص ولا سعته الحقيقية. شغّل أداة الفحص."
+  });
+
+  var smart = d.smart && d.smart.length ? d.smart.join(" | ") : "";
+  rows.push({
+    label:"صحة القرص (استهلاك و ساعات)", value: smart, badge: smart ? "t" : "n",
+    note: smart ? "" : "المتصفح ما بيقراش SMART نهائي. محتاج أداة الفحص بصلاحية مسؤول."
+  });
+
+  var b = state.battery;
+  if(b.supported && b.level != null){
+    rows.push({
+      label:"البطارية دلوقتي",
+      value: Math.round(b.level*100) + "% " + (b.charging ? "(موصولة بالشاحن وبتشحن)" : "(مش بتشحن)"),
+      badge:"m",
+      note:"نسبة اللحظة دي بس. المتصفح ما بيقراش صحة البطارية."
+    });
+  }else{
+    rows.push({
+      label:"البطارية دلوقتي", value:"", badge:"n",
+      note:"المتصفح ده ما بيدعمش قراءة البطارية. تقراها من أيقونة ويندوز أو من أداة الفحص."
+    });
+  }
+
+  rows.push({
+    label:"صحة البطارية", value: toolValue("battery"),
+    badge: toolValue("battery") ? "t" : "n",
+    note: toolValue("battery") ? "" : "المتصفح ما بيقراش سعة التصميم ولا السعة الحالية. محتاج أداة الفحص أو powercfg /batteryreport."
+  });
+
+  rows.push({
+    label:"دورات شحن البطارية", value: toolValue("cycles"),
+    badge: toolValue("cycles") ? "t" : "n",
+    note: toolValue("cycles") ? "" : "ما تتقراش من المتصفح. محتاج أداة الفحص."
+  });
+
+  rows.push({
+    label:"درجة الحرارة", value:"", badge:"n",
+    note:"المتصفح ما بيقراش حرارة المعالج ولا القرص. تتقري بأداة الفحص أو بلمس الهوا الخارج من المروحة."
+  });
+
+  var nt = netType();
+  rows.push({
+    label:"الشبكة",
+    value: (navigator.onLine ? "متصل" : "غير متصل") + (nt ? " - سرعة تقديرية: " + nt : ""),
+    badge:"m",
+    note:"قوة الإشارة ما تتقراش من المتصفح."
+  });
+
+  rows.push({
+    label:"اللغة والمنطقة الزمنية",
+    value: (navigator.language || "") + " - " + (function(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(e){ return ""; } })(),
+    badge:"m", note:""
+  });
+
+  rows.push({
+    label:"حالة الأدوات", value: hasTool ? "اتقرا ناتج أداة الفحص" : "",
+    badge: hasTool ? "t" : "n",
+    note: hasTool ? "" : "لسه ما اتلصقش ناتج أداة الفحص، فبنود كتير هتطلع غير متاحة."
+  });
+
+  return rows;
+}
+
+var BADGE = {
+  m: {cls:"b-m", txt:"مقروء من المتصفح"},
+  t: {cls:"b-t", txt:"مقروء من أداة الفحص"},
+  n: {cls:"b-n", txt:"مفيش قراءة"}
+};
+
+function renderReadings(){
+  var rows = readings();
+  var html = "";
+  for(var i=0;i<rows.length;i++){
+    var r = rows[i];
+    var bd = BADGE[r.badge] || BADGE.n;
+    var val = r.value ? esc(r.value) : "غير متاح";
+    html += "<tr>"
+      + "<td>" + esc(r.label) + "</td>"
+      + "<td class='val' dir='auto'" + (r.value ? "" : " style='font-weight:400;color:#7a6a3a'") + ">" + val + "</td>"
+      + "<td><span class='badge " + bd.cls + "'>" + bd.txt + "</span></td>"
+      + "<td class='why' dir='auto'>" + esc(r.note || "") + "</td>"
+      + "</tr>";
+  }
+  $("readBody").innerHTML = html;
+}
+
+function parseTool(text){
+  var out = {};
+  var disks = [], smart = [];
+  var lines = String(text||"").split(/\r?\n/);
+  for(var i=0;i<lines.length;i++){
+    var line = lines[i].trim();
+    if(!line) continue;
+    var m = line.match(/^([A-Za-z][A-Za-z ]{2,12})\s*:\s*(.+)$/);
+    if(!m) continue;
+    var k = m[1].trim().toLowerCase();
+    var v = m[2].trim();
+    if(!v) continue;
+    if(k === "model") out.model = v;
+    else if(k === "serial") out.serial = v;
+    else if(k === "os") out.os = v;
+    else if(k === "cpu") out.cpu = v;
+    else if(k === "ram") out.ram = v;
+    else if(k === "gpu") out.gpu = v;
+    else if(k === "disk") disks.push(v);
+    else if(k === "smart") smart.push(v);
+    else if(k === "battery") out.battery = v;
+    else if(k === "cycles") out.cycles = v;
+  }
+  if(disks.length) out.disks = disks;
+  if(smart.length) out.smart = smart;
+  return Object.keys(out).length ? out : null;
+}
+
+var BRANDS = /^(Dell|HP|Hewlett-Packard|Lenovo|Acer|Asus|ASUS|Apple|Toshiba|MSI|Samsung|Fujitsu|Sony)\b/i;
+
+function applyTool(){
+  var txt = $("toolIn").value;
+  state.tool.raw = txt;
+  var d = parseTool(txt);
+  state.tool.data = d;
+  var msg = "مافيش ناتج ملصوق.";
+  if(txt.trim() && !d){
+    msg = "ملقيتش سطور مفهومة في الناتج. الصق الناتج كله زي ما هو من نافذة الأداة.";
+  }else if(d){
+    var n = 0;
+    for(var k in d) n++;
+    msg = "اتقرا " + n + " بند من ناتج الأداة.";
+    if(!$("f-model").value && d.model){
+      $("f-model").value = d.model.replace(/^(Dell|HP|Hewlett-Packard|Lenovo|Acer|Asus|ASUS|Apple|Toshiba|MSI|Samsung|Fujitsu|Sony)\s+/i, "");
+    }
+    if(!$("f-brand").value && d.model){
+      var bm = d.model.match(BRANDS);
+      if(bm){
+        var want = bm[1].toLowerCase(), sel = $("f-brand");
+        for(var si=0; si<sel.options.length; si++){
+          if(sel.options[si].value.toLowerCase() === want){ sel.selectedIndex = si; break; }
+        }
+      }
+    }
+    if(!$("f-serial").value && d.serial) $("f-serial").value = d.serial;
+    readFields();
+  }
+  $("toolState").textContent = msg;
+  renderReadings();
+  save();
+}
+
+function readFields(){
+  state.fields.shop = $("f-shop").value;
+  state.fields.tech = $("f-tech").value;
+  state.fields.brand = $("f-brand").value;
+  state.fields.model = $("f-model").value;
+  state.fields.serial = $("f-serial").value;
+  state.fields.customer = $("f-customer").value;
+  state.fields.date = $("f-date").value;
+  state.fields.state = $("f-state").value;
+  save();
+}
+function writeFields(){
+  $("f-shop").value = state.fields.shop || "";
+  $("f-tech").value = state.fields.tech || "";
+  $("f-brand").value = state.fields.brand || "";
+  $("f-model").value = state.fields.model || "";
+  $("f-serial").value = state.fields.serial || "";
+  $("f-customer").value = state.fields.customer || "";
+  $("f-date").value = state.fields.date || todayValue();
+  $("f-state").value = state.fields.state || "";
+}
+
+var TESTS = [
+  {id:"screen", kind:"screen", title:"ألوان الشاشة",
+   desc:"الشاشة هتتقلب على أحمر وأخضر وأزرق وأبيض وأسود ورمادي. في كل لون بص على الشاشة كلها: مفيش بقع، خطوط، أو اختلاف في الإضاءة.",
+   colors:[["#ff0000","أحمر"],["#00ff00","أخضر"],["#0000ff","أزرق"],["#ffffff","أبيض"],["#000000","أسود"],["#808080","رمادي"]]},
+
+  {id:"pixels", kind:"screen", title:"البكسلات الميتة",
+   desc:"نفس الطريقة بس أقرب للشاشة. دوّر بعينك على أي نقطة سودة أو ملونة ثابتة مكانها.",
+   colors:[["#000000","أسود"],["#ffffff","أبيض"],["#ff0000","أحمر"],["#00ff00","أخضر"],["#0000ff","أزرق"]]},
+
+  {id:"keyboard", kind:"keyboard", title:"الكيبورد",
+   desc:"اضغط كل مفتاح على الكيبورد مرة. المفتاح اللي بيتسجل بيتلون. المفاتيح اللي ما استجابتش بتظهر في الآخر، واللي المتصفح ما يقدرش يشوفها (زي Fn) بتتفحص بإيدك."},
+
+  {id:"speaker", kind:"speaker", title:"السماعات",
+   desc:"شغّل النغمة اليمين وبعدها الشمال. لازم تسمعها من الناحية اللي مكتوبة، وبدون تقطيع أو زنة."},
+
+  {id:"ports", kind:"manual", title:"المنافذ والشاحن",
+   desc:"وصّل حاجة في كل منفذ واتأكد إنها بتشتغل.",
+   items:["منافذ USB بتقرا فلاشة","HDMI بيطلع صورة على شاشة","جاك السماعة بيشتغل","قارئ الكروت بيقرا كارت","مدخل الشاحن بيثبت ومش بيهز"]},
+
+  {id:"camera", kind:"camera", title:"الكاميرا",
+   desc:"لما تسمح للمتصفح، صورة الكاميرا هتظهر هنا. اتأكد إنها واضحة ومفيهاش خطوط."},
+
+  {id:"mic", kind:"mic", title:"الميكروفون",
+   desc:"اتكلم قدام الجهاز. الشريط لازم يتحرك مع صوتك."},
+
+  {id:"battery", kind:"manual", title:"البطارية والشاحن",
+   desc:"افصل الشاحن وجرّب، وبعدين وصّله تاني.",
+   items:["الجهاز شغال على البطارية لوحده","نسبة البطارية بتزيد وهو موصول","الشاحن مش بيسخن بشكل غريب","البطارية بتقعد وقت معقول"]},
+
+  {id:"disk", kind:"manual", title:"الهارد وصحته",
+   desc:"لو شغّلت أداة الفحص، استخدم أرقامها في الحكم هنا.",
+   items:["الهارد بيقرا ويكتب بدون أصوات غريبة","نتيجة الأداة على صحة القرص كويسة","مساحة القرص كافية للعميل"]},
+
+  {id:"wifi", kind:"manual", title:"الواي فاي",
+   desc:"اتوصل بشبكة حقيقية وجرّب تفتح صفحات.",
+   items:["اتوصل بشبكة واي فاي","الصفحات بتفتح","الإشارة بتوصل لغرفة بعيدة"]},
+
+  {id:"heat", kind:"manual", title:"الحرارة والمراوح",
+   desc:"شغّل الجهاز دقيقة تحت ضغط وشوف الهوا والصوت.",
+   items:["المراوح بتلف بدون صوت مزعج","الجهاز مش بيسخن زيادة","مفيش ريحة شياط"]},
+
+  {id:"body", kind:"parts", title:"الفحص الخارجي",
+   desc:"بص على كل جزء من بره واختار حالته. الأجزاء دي بتظهر في التقرير باسمها ونتيجتها.",
+   items:["الغطا الخلفي (الظهر)","الشاشة من برا (إطار وزجاج)","سطح الكيبورد والتاتش باد","المفصلات (افتح واقفل)","المنافذ (USB, HDMI, شاحن, سماعة)","القاعدة من تحت (الفتحات والمسامير)","الجوانب والزوايا","الشاحن والكابل","ملصقات وبيانات الجهاز (سيريال)"]}
+];
+
+function testState(id){
+  if(!state.tests[id]) state.tests[id] = {result:"", note:"", detail:"", items:{}};
+  var t = state.tests[id];
+  if(!t.items) t.items = {};
+  return t;
+}
+
+var RESULT_TXT = {"":"ما اتعملش", pass:"ناجح", fail:"راسب"};
+var RESULT_CLS = {"":"skip", pass:"pass", fail:"fail"};
+
+function partsResult(t){
+  var st = testState(t.id);
+  var bad = 0, ok = 0;
+  for(var i=0;i<t.items.length;i++){
+    var v = st.items[t.items[i]];
+    if(v === "bad") bad++;
+    else if(v === "ok") ok++;
+  }
+  if(bad) return "fail";
+  if(ok === t.items.length) return "pass";
+  return "";
+}
+function partsSummary(t){
+  var st = testState(t.id);
+  var ok = 0, bad = 0, no = 0;
+  for(var i=0;i<t.items.length;i++){
+    var v = st.items[t.items[i]];
+    if(v === "ok") ok++; else if(v === "bad") bad++; else no++;
+  }
+  return "اتفحص " + (ok + bad) + " من " + t.items.length + " - سليم " + ok + " / فيه عيب " + bad + " / لم يُفحص " + no;
+}
+
+function renderTests(){
+  var html = "";
+  for(var i=0;i<TESTS.length;i++){
+    var t = TESTS[i];
+    var st = testState(t.id);
+    var res = t.kind === "parts" ? partsResult(t) : st.result;
+    html += "<div class='test' id='test-"+t.id+"'>"
+      + "<h3><span>"+esc(t.title)+"</span>"
+      + "<span class='pill "+RESULT_CLS[res]+"' id='pill-"+t.id+"'>"+RESULT_TXT[res]+"</span></h3>"
+      + "<p class='desc'>"+esc(t.desc)+"</p>"
+      + "<div class='area' id='area-"+t.id+"'></div>"
+      + "<textarea class='note-in' id='note-"+t.id+"' placeholder='ملاحظة على الاختبار (اختياري)'>"+esc(st.note||"")+"</textarea>"
+      + (t.kind === "parts" ? "" :
+          "<div class='verdict'>"
+        + "<button class='btn small ok"+(st.result==="pass"?" sel":"")+"' data-act='pass' data-id='"+t.id+"' type='button'>ناجح</button>"
+        + "<button class='btn small bad"+(st.result==="fail"?" sel":"")+"' data-act='fail' data-id='"+t.id+"' type='button'>راسب</button>"
+        + "<button class='btn small' data-act='clear' data-id='"+t.id+"' type='button'>ما اتعملش</button>"
+        + "<span class='ask'>النتيجة بتتسجل بعد اختيارك</span>"
+        + "</div>")
+      + "</div>";
+  }
+  $("tests").innerHTML = html;
+  for(var j=0;j<TESTS.length;j++) mountArea(TESTS[j]);
+}
+
+function mountArea(t){
+  var host = $("area-"+t.id);
+  var st = testState(t.id);
+
+  if(t.kind === "screen"){
+    host.innerHTML = "<button class='btn small' type='button' id='go-"+t.id+"'>ابدأ الاختبار على الشاشة</button>"
+      + "<p class='muted' style='margin-top:6px'>اضغط في أي مكان للانتقال للون اللي بعده. Esc بيوقف.</p>";
+    $("go-"+t.id).addEventListener("click", function(){ runScreen(t); });
+
+  }else if(t.kind === "keyboard"){
+    var keysHtml = "";
+    for(var i=0;i<KEYS.length;i++){
+      var k = KEYS[i];
+      var hit = st.detail && st.detail.indexOf(k[0]) !== -1;
+      keysHtml += "<span class='key"+(hit?" hit":"")+(k[2]?" manual":"")+"' data-code='"+k[0]+"'>"+k[1]+"</span>";
+    }
+    host.innerHTML = "<div class='rowline'><button class='btn small' type='button' id='kb-start'>ابدأ التقاط المفاتيح</button>"
+      + "<button class='btn small' type='button' id='kb-stop'>وقف</button>"
+      + "<span class='muted' id='kb-count'></span></div>"
+      + "<div class='keys' id='kb-keys'>"+keysHtml+"</div>"
+      + "<p class='muted' id='kb-miss' style='margin-top:8px'></p>";
+    $("kb-start").addEventListener("click", function(){ kbStart(true); });
+    $("kb-stop").addEventListener("click", function(){ kbStart(false); });
+    kbPaint();
+
+  }else if(t.kind === "speaker"){
+    host.innerHTML = "<div class='rowline'>"
+      + "<button class='btn small' type='button' id='sp-l'>نغمة السماعة اليمين</button>"
+      + "<button class='btn small' type='button' id='sp-r'>نغمة السماعة الشمال</button>"
+      + "<span class='muted'>ارفع صوت الجهاز قبل التجربة.</span></div>";
+    $("sp-l").addEventListener("click", function(){ beep(440, 1); });
+    $("sp-r").addEventListener("click", function(){ beep(660, -1); });
+
+  }else if(t.kind === "manual"){
+    var h = "";
+    for(var m=0;m<t.items.length;m++){
+      var it = t.items[m];
+      var ck = st.items && st.items[it] ? " checked" : "";
+      h += "<label class='rowline' style='margin:6px 0;font-size:.93rem'>"
+        + "<input type='checkbox' data-item='"+esc(it)+"' data-id='"+t.id+"'"+ck+">"
+        + "<span>"+esc(it)+"</span></label>";
+    }
+    host.innerHTML = h;
+
+  }else if(t.kind === "parts"){
+    var ph = "";
+    for(var p=0;p<t.items.length;p++){
+      var nm = t.items[p];
+      var cur = st.items[nm] || "";
+      ph += "<div class='part'><span class='nm'>"+esc(nm)+"</span><span class='opts'>"
+        + "<button class='opt ok"+(cur==="ok"?" on":"")+"' type='button' data-part='"+esc(nm)+"' data-pv='ok' data-id='"+t.id+"'>سليم</button>"
+        + "<button class='opt bad"+(cur==="bad"?" on":"")+"' type='button' data-part='"+esc(nm)+"' data-pv='bad' data-id='"+t.id+"'>فيه عيب</button>"
+        + "<button class='opt no"+(cur==="no"?" on":"")+"' type='button' data-part='"+esc(nm)+"' data-pv='no' data-id='"+t.id+"'>لم يُفحص</button>"
+        + "</span></div>";
+    }
+    host.innerHTML = ph + "<p class='part-sum' id='ps-"+t.id+"'>"+partsSummary(t)+"</p>";
+
+  }else if(t.kind === "camera"){
+    host.innerHTML = "<div class='rowline'><button class='btn small' type='button' id='cam-start'>تشغيل الكاميرا</button>"
+      + "<button class='btn small' type='button' id='cam-stop'>إيقاف</button></div>"
+      + "<p class='muted' id='cam-state' style='margin-top:6px'>الكاميرا مقفولة.</p>"
+      + "<video id='cam-video' playsinline muted style='margin-top:8px;display:none'></video>";
+    $("cam-start").addEventListener("click", camStart);
+    $("cam-stop").addEventListener("click", camStop);
+
+  }else if(t.kind === "mic"){
+    host.innerHTML = "<div class='rowline'><button class='btn small' type='button' id='mic-start'>تشغيل الميكروفون</button>"
+      + "<button class='btn small' type='button' id='mic-stop'>إيقاف</button></div>"
+      + "<p class='muted' id='mic-state' style='margin-top:6px'>الميكروفون مقفول.</p>"
+      + "<div class='meter'><i id='mic-bar'></i></div>";
+    $("mic-start").addEventListener("click", micStart);
+    $("mic-stop").addEventListener("click", micStop);
+  }
+}
+
+function runScreen(t){
+  var ov = $("ov"), lbl = $("ovLbl");
+  var idx = 0;
+  ov.classList.add("on");
+  if(document.documentElement.requestFullscreen){ try{ document.documentElement.requestFullscreen(); }catch(e){} }
+  function paint(){
+    var c = t.colors[idx];
+    ov.style.background = c[0];
+    lbl.textContent = c[1] + " - اضغط للتالي، أو Esc للخروج";
+  }
+  function done(){
+    ov.classList.remove("on");
+    ov.style.background = "#000";
+    lbl.textContent = "";
+    ov.removeEventListener("click", advance);
+    document.removeEventListener("keydown", onKey);
+    if(document.fullscreenElement && document.exitFullscreen){ try{ document.exitFullscreen(); }catch(e){} }
+    var n = $("note-"+t.id);
+    if(n) n.focus();
+  }
+  function advance(){
+    idx++;
+    if(idx >= t.colors.length){ done(); return; }
+    paint();
+  }
+  function onKey(e){
+    if(e.key === "Escape"){ e.preventDefault(); done(); return; }
+    if(e.key === " " || e.key === "Enter"){ e.preventDefault(); advance(); }
+  }
+  ov.addEventListener("click", advance);
+  document.addEventListener("keydown", onKey);
+  paint();
+}
+
+var KEYS = [
+  ["Escape","Esc"],["F1","F1"],["F2","F2"],["F3","F3"],["F4","F4"],["F5","F5"],["F6","F6"],["F7","F7"],["F8","F8"],["F9","F9"],["F10","F10"],["F11","F11"],["F12","F12"],
+  ["Backquote","`"],["Digit1","1"],["Digit2","2"],["Digit3","3"],["Digit4","4"],["Digit5","5"],["Digit6","6"],["Digit7","7"],["Digit8","8"],["Digit9","9"],["Digit0","0"],["Minus","-"],["Equal","="],["Backspace","Backspace"],
+  ["Tab","Tab"],["KeyQ","Q"],["KeyW","W"],["KeyE","E"],["KeyR","R"],["KeyT","T"],["KeyY","Y"],["KeyU","U"],["KeyI","I"],["KeyO","O"],["KeyP","P"],["BracketLeft","["],["BracketRight","]"],["Backslash","\\"],
+  ["CapsLock","Caps"],["KeyA","A"],["KeyS","S"],["KeyD","D"],["KeyF","F"],["KeyG","G"],["KeyH","H"],["KeyJ","J"],["KeyK","K"],["KeyL","L"],["Semicolon",";"],["Quote","'"],["Enter","Enter"],
+  ["ShiftLeft","Shift"],["KeyZ","Z"],["KeyX","X"],["KeyC","C"],["KeyV","V"],["KeyB","B"],["KeyN","N"],["KeyM","M"],["Comma",","],["Period","."],["Slash","/"],["ShiftRight","Shift يمين"],
+  ["ControlLeft","Ctrl"],["MetaLeft","Win"],["AltLeft","Alt"],["Space","Space"],["AltRight","Alt يمين"],["ControlRight","Ctrl يمين"],
+  ["ArrowUp","↑"],["ArrowLeft","←"],["ArrowDown","↓"],["ArrowRight","→"],
+  ["Insert","Insert"],["Delete","Delete"],["Home","Home"],["End","End"],["PageUp","PgUp"],["PageDown","PgDn"],
+  ["Fn","Fn (بالإيد)",true]
+];
+
+var kbOn = false;
+
+function kbStart(on){
+  kbOn = !!on;
+  var b = $("kb-start");
+  if(b) b.textContent = on ? "الالتقاط شغال..." : "ابدأ التقاط المفاتيح";
+}
+function kbPaint(){
+  var st = testState("keyboard");
+  var hits = (st.detail || "").split(",").filter(function(x){ return x; });
+  var missing = [];
+  var total = 0, done = 0;
+  for(var i=0;i<KEYS.length;i++){
+    var k = KEYS[i];
+    if(k[2]) continue;
+    total++;
+    var el = document.querySelector(".key[data-code='"+k[0]+"']");
+    var hit = hits.indexOf(k[0]) !== -1;
+    if(hit){ done++; if(el) el.classList.add("hit"); }
+    else { if(el) el.classList.remove("hit"); missing.push(k[1]); }
+  }
+  var c = $("kb-count");
+  if(c) c.textContent = "اتسجل " + done + " من " + total + " مفتاح.";
+  var m = $("kb-miss");
+  if(m) m.textContent = missing.length ? ("ما استجابتش: " + missing.slice(0,40).join(", ") + (missing.length>40 ? " ..." : "")) : "كل المفاتيح استجابت.";
+}
+
+document.addEventListener("keydown", function(e){
+  if(!kbOn) return;
+  if(e.key === "Escape"){ kbStart(false); return; }
+  var known = false;
+  for(var i=0;i<KEYS.length;i++){ if(KEYS[i][0] === e.code){ known = true; break; } }
+  if(!known) return;
+  e.preventDefault();
+  var st = testState("keyboard");
+  var arr = (st.detail || "").split(",").filter(function(x){ return x; });
+  if(arr.indexOf(e.code) === -1){
+    arr.push(e.code);
+    st.detail = arr.join(",");
+    save();
+    kbPaint();
+  }
+}, true);
+
+function beep(freq, pan){
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return;
+  var ctx = new Ctx();
+  var osc = ctx.createOscillator();
+  var gain = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.value = freq;
+  var node = gain;
+  if(ctx.createStereoPanner){
+    var p = ctx.createStereoPanner();
+    p.pan.value = pan;
+    gain.connect(p);
+    node = p;
+  }
+  node.connect(ctx.destination);
+  var t = ctx.currentTime;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.15, t + 0.06);
+  gain.gain.setValueAtTime(0.15, t + 1.2);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+  osc.connect(gain);
+  osc.start(t);
+  osc.stop(t + 1.65);
+  osc.onended = function(){ try{ ctx.close(); }catch(e){} };
+}
+
+var camStream = null, micStream = null, micRAF = 0;
+
+function mediaReason(err){
+  var n = err && err.name ? err.name : "";
+  if(n === "NotAllowedError" || n === "SecurityError") return "الإذن مرفوض. اضغط على أيقونة الكاميرا أو الميكروفون جنب لينك الموقع واسمح، وبعدين جرّب تاني.";
+  if(n === "NotFoundError" || n === "OverconstrainedError") return "مفيش جهاز متوصل، أو مقفول من زرار الكاميرا في الجهاز.";
+  if(n === "NotReadableError") return "الجهاز مستخدم في برنامج تاني. اقفل البرنامج وجرّب تاني.";
+  return "المتصفح رفض الطلب" + (n ? " (" + n + ")" : "") + ".";
+}
+
+function camStart(){
+  var s = $("cam-state"), v = $("cam-video");
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    s.textContent = "المتصفح ده ما بيدعمش تشغيل الكاميرا من صفحة.";
+    return;
+  }
+  if(!window.isSecureContext){
+    s.textContent = "الكاميرا محتاجة الصفحة تفتح من لينك https أو من localhost. من فلاشة أو ملف على الجهاز المتصفح ما هيسمحش. افتح لينك الموقع وجرّب.";
+    return;
+  }
+  s.textContent = "بنطلب إذن الكاميرا...";
+  navigator.mediaDevices.getUserMedia({video:true, audio:false}).then(function(stream){
+    camStream = stream;
+    v.srcObject = stream;
+    v.style.display = "block";
+    var t = stream.getVideoTracks()[0];
+    s.textContent = "الكاميرا شغالة" + (t && t.label ? ": " + t.label : "") + ".";
+  }).catch(function(err){
+    s.textContent = "ما قدرناش نشغل الكاميرا. " + mediaReason(err);
+  });
+}
+function camStop(){
+  if(camStream){ camStream.getTracks().forEach(function(t){ t.stop(); }); camStream = null; }
+  var v = $("cam-video");
+  if(v){ v.srcObject = null; v.style.display = "none"; }
+  var s = $("cam-state");
+  if(s) s.textContent = "الكاميرا مقفولة.";
+}
+
+function micStart(){
+  var s = $("mic-state"), bar = $("mic-bar");
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    s.textContent = "المتصفح ده ما بيدعمش تشغيل الميكروفون من صفحة.";
+    return;
+  }
+  if(!window.isSecureContext){
+    s.textContent = "الميكروفون محتاج الصفحة تفتح من لينك https أو من localhost. من فلاشة أو ملف على الجهاز المتصفح ما هيسمحش. افتح لينك الموقع وجرّب.";
+    return;
+  }
+  s.textContent = "بنطلب إذن الميكروفون...";
+  navigator.mediaDevices.getUserMedia({audio:true, video:false}).then(function(stream){
+    micStream = stream;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx){ s.textContent = "المتصفح ما بيدعمش قياس الصوت."; return; }
+    var ctx = new Ctx();
+    var src = ctx.createMediaStreamSource(stream);
+    var an = ctx.createAnalyser();
+    an.fftSize = 1024;
+    src.connect(an);
+    var buf = new Uint8Array(an.fftSize);
+    var t = stream.getAudioTracks()[0];
+    s.textContent = "الميكروفون شغال" + (t && t.label ? ": " + t.label : "") + ". اتكلم وشوف الشريط.";
+    function loop(){
+      an.getByteTimeDomainData(buf);
+      var peak = 0;
+      for(var i=0;i<buf.length;i++){
+        var d = Math.abs(buf[i] - 128);
+        if(d > peak) peak = d;
+      }
+      var pct = Math.min(100, Math.round(peak / 128 * 160));
+      if(bar) bar.style.width = pct + "%";
+      micRAF = requestAnimationFrame(loop);
+    }
+    loop();
+  }).catch(function(err){
+    s.textContent = "ما قدرناش نشغل الميكروفون. " + mediaReason(err);
+  });
+}
+function micStop(){
+  if(micRAF){ cancelAnimationFrame(micRAF); micRAF = 0; }
+  if(micStream){ micStream.getTracks().forEach(function(t){ t.stop(); }); micStream = null; }
+  var b = $("mic-bar"); if(b) b.style.width = "0%";
+  var s = $("mic-state"); if(s) s.textContent = "الميكروفون مقفول.";
+}
+
+function testById(id){
+  for(var i=0;i<TESTS.length;i++){ if(TESTS[i].id === id) return TESTS[i]; }
+  return null;
+}
+
+document.addEventListener("click", function(e){
+  var el = e.target;
+
+  var pb = el.closest ? el.closest("[data-part]") : null;
+  if(pb){
+    var pid = pb.getAttribute("data-id");
+    var nm = pb.getAttribute("data-part");
+    var pv = pb.getAttribute("data-pv");
+    var pst = testState(pid);
+    pst.items[nm] = (pst.items[nm] === pv) ? "" : pv;
+    save();
+    var opts = pb.parentNode.querySelectorAll("[data-pv]");
+    for(var i=0;i<opts.length;i++){
+      var on = pst.items[nm] === opts[i].getAttribute("data-pv");
+      if(on) opts[i].classList.add("on"); else opts[i].classList.remove("on");
+    }
+    var t = testById(pid);
+    var sum = $("ps-"+pid);
+    if(sum) sum.textContent = partsSummary(t);
+    var res = partsResult(t);
+    var pill = $("pill-"+pid);
+    if(pill){ pill.className = "pill " + RESULT_CLS[res]; pill.textContent = RESULT_TXT[res]; }
+    updateSummary();
+    return;
+  }
+
+  var btn = el.closest ? el.closest("[data-act]") : null;
+  if(!btn) return;
+  var id = btn.getAttribute("data-id");
+  var act = btn.getAttribute("data-act");
+  var st = testState(id);
+  st.result = (act === "pass") ? "pass" : (act === "fail" ? "fail" : "");
+  save();
+  var pl = $("pill-"+id);
+  if(pl){ pl.className = "pill " + RESULT_CLS[st.result]; pl.textContent = RESULT_TXT[st.result]; }
+  var bs = btn.parentNode.querySelectorAll("button[data-act]");
+  for(var j=0;j<bs.length;j++){
+    bs[j].classList.remove("sel");
+    if(bs[j].getAttribute("data-act") === act && act !== "clear") bs[j].classList.add("sel");
+  }
+  updateSummary();
+});
+
+document.addEventListener("input", function(e){
+  var el = e.target;
+  if(el && el.id && el.id.indexOf("note-") === 0){
+    testState(el.id.slice(5)).note = el.value;
+    save();
+  }
+});
+
+document.addEventListener("change", function(e){
+  var el = e.target;
+  if(el && el.type === "checkbox" && el.getAttribute("data-item")){
+    var st = testState(el.getAttribute("data-id"));
+    st.items[el.getAttribute("data-item")] = el.checked;
+    save();
+  }
+});
+
+function updateSummary(){
+  var pass = 0, fail = 0, none = 0;
+  for(var i=0;i<TESTS.length;i++){
+    var t = TESTS[i];
+    var r = t.kind === "parts" ? partsResult(t) : testState(t.id).result;
+    if(r === "pass") pass++;
+    else if(r === "fail") fail++;
+    else none++;
+  }
+  $("summary").innerHTML =
+    "<div>ناجح: <b>" + pass + "</b></div>" +
+    "<div>راسب: <b>" + fail + "</b></div>" +
+    "<div>ما اتعملش: <b>" + none + "</b></div>";
+}
+
+function pad(n){ return (n<10?"0":"") + n; }
+function reportNumber(){
+  var d = new Date();
+  return "LC-" + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes());
+}
+
+function buildReport(){
+  var f = state.fields;
+  var rows = readings();
+  var html = "";
+
+  html += "<div class='head'><div>"
+    + "<div class='shop'>" + esc(f.shop || "اسم المحل") + "</div>"
+    + "<div>تقرير فحص جهاز</div>"
+    + "</div><div class='meta'>"
+    + "رقم التقرير: <span dir='ltr'>" + esc(reportNumber()) + "</span><br>"
+    + "التاريخ: " + esc(arabicDate(f.date)) + "<br>"
+    + "الفني: " + esc(f.tech || "غير مكتوب") + "<br>"
+    + "العميل: " + esc(f.customer || "غير مكتوب")
+    + "</div></div>";
+
+  html += "<h2>بيانات الجهاز</h2><table><tbody>"
+    + "<tr><th style='width:24%'>الماركة</th><td>" + esc(f.brand || "غير مكتوب") + "</td>"
+    + "<th style='width:18%'>الموديل</th><td dir='auto'>" + esc(f.model || "غير مكتوب") + "</td></tr>"
+    + "<tr><th>السيريال</th><td dir='auto'>" + esc(f.serial || "غير مكتوب") + "</td>"
+    + "<th>الحالة عند الاستلام</th><td>" + esc(f.state || "غير مكتوب") + "</td></tr>"
+    + "</tbody></table>";
+
+  html += "<h2>القراءات ومصدرها</h2><table><thead><tr><th style='width:34%'>البند</th><th style='width:42%'>القيمة</th><th>المصدر</th></tr></thead><tbody>";
+  var naList = [];
+  for(var i=0;i<rows.length;i++){
+    var r = rows[i];
+    if(r.label === "حالة الأدوات") continue;
+    var bd = BADGE[r.badge] || BADGE.n;
+    html += "<tr><td>" + esc(r.label) + "</td><td dir='auto'>" + esc(r.value || "غير متاح") + "</td><td>" + bd.txt + "</td></tr>";
+    if(r.badge === "n" && r.note) naList.push("<li><b>" + esc(r.label) + ":</b> " + esc(r.note) + "</li>");
+  }
+  html += "</tbody></table>";
+  if(naList.length){
+    html += "<p style='margin:2mm 0 0;font-size:9pt'>بنود غير متاحة وسببها:</p><ul class='naList'>" + naList.join("") + "</ul>";
+  }
+
+  html += "<h2>نتيجة الاختبارات</h2><table><thead><tr><th style='width:24%'>الاختبار</th><th style='width:12%'>النتيجة</th><th style='width:15%'>المصدر</th><th>ملاحظات</th></tr></thead><tbody>";
+  for(var j=0;j<TESTS.length;j++){
+    var t = TESTS[j];
+    var st = testState(t.id);
+    var res = t.kind === "parts" ? partsResult(t) : st.result;
+    var note = st.note || "";
+    if(t.kind === "keyboard" && st.detail){
+      var hits = st.detail.split(",").filter(function(x){ return x; });
+      var miss = [];
+      for(var k=0;k<KEYS.length;k++){
+        if(KEYS[k][2]) continue;
+        if(hits.indexOf(KEYS[k][0]) === -1) miss.push(KEYS[k][1]);
+      }
+      note = (note ? note + " - " : "") + (miss.length ? ("مفاتيح ما استجابتش: " + miss.join(", ")) : "كل المفاتيح استجابت");
+    }
+    if(t.kind === "manual" && st.items && res){
+      var unchecked = [];
+      for(var m=0;m<t.items.length;m++){ if(!st.items[t.items[m]]) unchecked.push(t.items[m]); }
+      if(unchecked.length) note = (note ? note + " - " : "") + ("ما اتأكدش: " + unchecked.join(", "));
+    }
+    if(t.kind === "parts") note = (note ? note + " - " : "") + partsSummary(t);
+    html += "<tr><td>" + esc(t.title) + "</td><td>" + RESULT_TXT[res] + "</td>"
+      + "<td>" + (res ? "تأكيد الفني" : "-") + "</td><td dir='auto'>" + esc(note) + "</td></tr>";
+  }
+  html += "</tbody></table>";
+
+  var bodyTest = testById("body");
+  var bst = testState("body");
+  html += "<h2>الفحص الخارجي</h2><table><thead><tr><th style='width:60%'>الجزء</th><th>الحالة</th></tr></thead><tbody>";
+  for(var q=0;q<bodyTest.items.length;q++){
+    var nm2 = bodyTest.items[q];
+    var v2 = bst.items[nm2];
+    var txt2 = v2 === "ok" ? "سليم" : (v2 === "bad" ? "فيه عيب" : "لم يُفحص");
+    html += "<tr><td>" + esc(nm2) + "</td><td>" + txt2 + "</td></tr>";
+  }
+  html += "</tbody></table>";
+
+  var pass = 0, fail = 0, none = 0;
+  for(var z=0;z<TESTS.length;z++){
+    var tz = TESTS[z];
+    var rz = tz.kind === "parts" ? partsResult(tz) : testState(tz.id).result;
+    if(rz === "pass") pass++; else if(rz === "fail") fail++; else none++;
+  }
+  html += "<p style='margin-top:3mm'>ناجح: " + pass + " - راسب: " + fail + " - ما اتعملش: " + none + "</p>";
+
+  html += "<h2>دقة القراءات</h2>"
+    + "<ul>"
+    + "<li><b>مقروء من المتصفح:</b> رقم قراه المتصفح من الجهاز وقت الفحص.</li>"
+    + "<li><b>مقروء من أداة الفحص:</b> رقم طلع من أداة الفحص اللي اشتغلت على الجهاز نفسه.</li>"
+    + "<li><b>تأكيد الفني:</b> نتيجة اختبار يدوي، مش قراءة آلية.</li>"
+    + "<li><b>غير متاح:</b> الجهاز أو المتصفح ما بيديش الرقم ده، والسبب مكتوب فوقه.</li>"
+    + "</ul>"
+    + "<p style='margin-top:1.5mm'>المتصفح ما بيقدرش يقرا: صحة البطارية ودورات الشحن، صحة القرص (SMART)، نوع الرام وسرعتها، ذاكرة كرت الشاشة، ودرجات الحرارة. الأرقام دي ما تظهرش هنا غير لو جاية من أداة الفحص أو من الفني. واختبارات الكاميرا والميكروفون محتاجة إن الصفحة تتفتح من لينك https.</p>";
+
+  html += "<div class='sig'><div>توقيع الفني</div><div>توقيع العميل</div></div>";
+  return html;
+}
+
+function printReport(){
+  readFields();
+  $("print").innerHTML = buildReport();
+  var old = document.title;
+  var f = state.fields;
+  document.title = (f.shop ? f.shop + " - " : "") + "تقرير فحص " + (f.brand ? f.brand + " " : "") + (f.model || "");
+  window.print();
+  setTimeout(function(){ document.title = old; }, 1500);
+}
+
+function bindFields(){
+  var ids = ["f-shop","f-tech","f-brand","f-model","f-serial","f-customer","f-date","f-state"];
+  for(var i=0;i<ids.length;i++){
+    (function(id){
+      var el = $(id);
+      el.addEventListener("input", readFields);
+      el.addEventListener("change", readFields);
+    })(ids[i]);
+  }
+}
+
+function initBattery(){
+  if(!navigator.getBattery) return;
+  navigator.getBattery().then(function(b){
+    state.battery.supported = true;
+    function upd(){
+      state.battery.level = b.level;
+      state.battery.charging = b.charging;
+      renderReadings();
+    }
+    upd();
+    b.addEventListener("levelchange", upd);
+    b.addEventListener("chargingchange", upd);
+  }).catch(function(){});
+}
+
+function resetAll(){
+  if(!window.confirm("هتمسح البيانات والنتائج كلها وتبدأ من الأول. متأكد؟")) return;
+  try{ localStorage.removeItem(STORE); }catch(e){}
+  state.fields = {shop:"", tech:"", brand:"", model:"", serial:"", customer:"", date:todayValue(), state:""};
+  state.tool = {raw:"", data:null};
+  state.tests = {};
+  $("toolIn").value = "";
+  $("toolState").textContent = "مافيش ناتج ملصوق.";
+  writeFields();
+  renderReadings();
+  renderTests();
+  updateSummary();
+  save();
+  window.scrollTo(0,0);
+}
+
+function init(){
+  load();
+  writeFields();
+  bindFields();
+  if(state.tool.raw){
+    $("toolIn").value = state.tool.raw;
+    if(state.tool.data) $("toolState").textContent = "الناتج الملصوق محفوظ من قبل.";
+  }
+  renderReadings();
+  renderTests();
+  updateSummary();
+  initBattery();
+  $("toolParse").addEventListener("click", applyTool);
+  $("toolClear").addEventListener("click", function(){
+    $("toolIn").value = "";
+    state.tool = {raw:"", data:null};
+    $("toolState").textContent = "مافيش ناتج ملصوق.";
+    renderReadings();
+    save();
+  });
+  $("btnPrint").addEventListener("click", printReport);
+  $("btnReset").addEventListener("click", resetAll);
+  window.addEventListener("online", renderReadings);
+  window.addEventListener("offline", renderReadings);
+}
+
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+
+})();
+</script>
+</body>
+</html>
